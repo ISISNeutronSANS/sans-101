@@ -22,7 +22,7 @@
 :root{--bg:#f6f8fa;--panel:#fff;--ink:#14212b;--mute:#5a6b78;--line:#d3dce3;--accent:#1156b1;--accent2:#c2410c; --accent3:#509cff ;--soft:#e2f0f1;--grid:#e6ebef;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}
-nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 nav button.themebtn:hover{border-color:var(--accent)}
 *{box-sizing:border-box}
 html{scroll-padding-top:70px}
@@ -30,9 +30,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans
 header,main{max-width:1000px;margin:0 auto;padding:0 20px}
 nav .in{max-width:1400px;margin:0 auto;padding:0 20px}
 nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
-nav .in{display:flex;gap:clamp(14px,1.8vw,26px);overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-nav a{padding:14px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+nav .in{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(10px,1.1vw,16px);white-space:nowrap;padding-top:6px;padding-bottom:6px}
+nav a{padding:8px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
 nav a:hover,nav a:focus-visible{color:var(--accent)}
+@media(max-width:760px){nav{position:static}}
 h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
 h1{font-size:clamp(30px,5vw,46px);margin:40px 0 10px}
 h2{font-size:28px;margin:0 0 6px}
@@ -67,8 +68,10 @@ code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:.9em}
 .legend>span{display:inline-flex;align-items:center}
 .legend .key{width:26px;height:3px}
 #cMap,#cMap2{width:200px;max-width:100%;border-radius:4px}
-#maps{gap:12px;flex-wrap:wrap;margin-top:10px}
-#maps figure{margin:0}
+#maps{gap:12px;margin-top:10px}
+#maps figure{margin:0;flex:0 1 200px;min-width:0}
+#maps figure[hidden]{display:none}
+#maps canvas{width:100%}
 #maps figcaption{margin-top:4px}
 .gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
 #stage{position:relative;min-width:720px;line-height:0}
@@ -83,6 +86,20 @@ code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:.9em}
 .info p{margin:0 0 6px;max-width:none}
 footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 
+.tofspec{align-items:center;margin-top:8px}
+.tofspec .note{margin:0}
+@media(max-width:760px){.tofspec .note{order:1}}
+.ksl{margin:0 0 10px 25px}
+.ksl label{display:block;margin:0}
+.ksl .note{display:flex;justify-content:space-between;margin:0;font-size:12px}
+#cDet,#cFl{cursor:crosshair}
+#fTime[hidden],#fSevBox[hidden]{display:none}
+#dZoom{position:fixed;z-index:30;width:150px;height:150px;border:2px solid #fff;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+#dZoom[hidden]{display:none}
+#flares .rplots>*{min-width:0}
+#flares p{margin:0 0 10px}
+#flares pre{margin:0;padding:10px 12px;background:var(--soft);border-radius:4px;overflow-x:auto;font-size:13px;line-height:1.5}
+#flares a{color:var(--accent)}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
 .rplots{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:760px){.rgrid,.rplots{grid-template-columns:1fr}}
@@ -124,7 +141,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 </head>
 <body>
 <nav><div class="in">
-<a href="#pipeline">Pipeline</a><a href="#tof">Time of flight</a><a href="#corrections">Corrections</a><a href="#detector">Detector and mask</a><a href="#binning">Q binning</a><a href="#resolution">Resolution</a><a href="#multi">Multiple scattering</a><a href="#transmission">Transmission</a><a href="#scaledbg">Scaled background</a><a href="#gui">Mantid GUI</a><a href="#files">File checklist</a>
+<a href="#pipeline">Pipeline</a><a href="#tof">Time of flight</a><a href="#corrections">Corrections</a><a href="#detector">Detector and mask</a><a href="#flares">Flares</a><a href="#binning">Q binning</a><a href="#resolution">Resolution</a><a href="#multi">Multiple scattering</a><a href="#transmission">Transmission</a><a href="#scaledbg">Scaled background</a><a href="#gui">Mantid GUI</a><a href="#files">File checklist</a>
 <button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
 <header>
 <h1>Reducing ISIS SANS data</h1>
@@ -153,7 +170,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 
 <section id="tof">
 <h2>Time of flight</h2>
-<p>SANS2D uses a pulsed source, so every neutron arrives at the detector at a time that depends on its wavelength: slow (long wavelength) neutrons arrive later. Each time channel is therefore a different wavelength. Move the slider to flick through the channels, as you would in the Mantid instrument viewer. The sample here is simulated: a single, imperfectly ordered domain of a large hexagonal phase of cylinders, which gives spots at fixed Q.</p>
+<p>ISIS uses a pulsed source, so every neutron arrives at the detector at a time that depends on its wavelength: slow neutrons (long wavelength) arrive later, therefore each time channel is a different wavelength. Move the slider to flick through the channels, which you can do with your data using the Mantid instrument viewer. Our example here is a simulation of a large hexagonal phase of cylinders, which gives spots at fixed Q.</p>
 <div class="box"><div class="row">
 <div><canvas id="cTof" width="240" height="240" aria-label="Simulated detector image of an oriented hexagonal phase at the chosen time of flight" style="max-width:360px;width:100%;image-rendering:pixelated;border-radius:4px;background:#0b1620"></canvas>
 </div>
@@ -170,8 +187,11 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 <label><input type="checkbox" id="tInt"> Integrate over the whole time of flight (8 to 100 ms)</label>
 <label><input type="checkbox" id="tNorm"> Divide by the incident neutron spectrum</label>
 <p class="note" style="margin:12px 0 0">Example spectrum from the pixel that sits on the first-order spot at the chosen time, currently <b id="tfPx"></b> from the beam centre. The pixel follows the spot as you move the slider, so the first-order peak stays under the marker and the other peaks are the higher-order spots crossing that same pixel.</p>
-<canvas id="cTofP" width="560" height="260" aria-label="Example counts against time of flight for one pixel" style="margin-top:8px"></canvas>
-<p class="note" id="tfNote"></p></div></div></div>
+</div></div>
+<div class="row tofspec">
+<p class="note" id="tfNote"></p>
+<canvas id="cTofP" width="560" height="260" aria-label="Example counts against time of flight for one pixel"></canvas>
+</div></div>
 </section>
 
 <section id="corrections">
@@ -180,15 +200,26 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 <div class="box"><div class="row">
 <div>
 <label><input type="checkbox" id="kBkg" checked> Subtract flat background</label>
+<div class="ksl"><label>Background subtracted: <b id="bHDV">matched to sample</b></label>
+<input type="range" id="bHD" min="-50" max="50" step="5" value="0" aria-label="H or D content of the subtracted flat background, as a percentage change in its level">
+<div class="note"><span>more D (lower)</span><span>more H (higher)</span></div></div>
 <label><input type="checkbox" id="kCan" checked> Subtract empty can</label>
+<div class="ksl"><label>Can subtracted: <b id="cSV">correct amount</b></label>
+<input type="range" id="cS" min="-30" max="30" step="1" value="0" aria-label="Change in the amount of empty can subtracted, percent">
+<div class="note"><span>under-subtract</span><span>over-subtract</span></div></div>
 <label><input type="checkbox" id="kTrans" checked> Correct for transmission</label>
+<div class="ksl"><label>Error in the transmission used: <b id="tErrV">0%</b></label>
+<input type="range" id="tErr" min="-30" max="30" step="1" value="0" aria-label="Transmission error percent">
+<div class="note"><span>too low</span><span>too high</span></div></div>
 <label><input type="checkbox" id="kScale" checked> Scale to absolute units</label>
-<div style="margin-top:14px"><label style="display:block">Error in the transmission used: <b id="tErrV">0%</b></label>
-<input type="range" id="tErr" min="-30" max="30" value="0" aria-label="Transmission error percent"></div>
-<p class="note" id="cNote"></p>
+<div class="ksl"><label>Error in the scale factor: <b id="sErrV">0%</b></label>
+<input type="range" id="sErr" min="-30" max="30" step="1" value="0" aria-label="Scale factor error percent">
+<div class="note"><span>too low</span><span>too high</span></div></div>
 </div>
 <div><canvas id="cCorr" width="560" height="340" aria-label="Effect of corrections on I(Q)"></canvas>
-<div class="note"><span class="key" style="background:var(--ink)"></span>true &nbsp; <span class="key" style="background:var(--accent2)"></span>your reduction</div></div>
+<div class="note"><span class="key" style="background:var(--ink)"></span>true &nbsp; <span class="key" style="background:var(--accent2)"></span>your reduction</div>
+<p class="note" id="cNote"></p>
+<button type="button" id="cReset" style="margin-top:4px">Reset to ideal</button></div>
 </div></div>
 </section>
 
@@ -204,6 +235,39 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 <input type="range" id="mask" min="2" max="24" value="8">
 <p class="note" id="dNote"></p><button id="dReset">Reset centre</button></div>
 </div></div>
+</section>
+
+<section id="flares">
+<h2>Masking out flares</h2>
+<p>A flare is a streak or spot of unwanted neutrons on top of your scattering. If it is left in, it is averaged into I(Q) along with everything else, giving bumps, steps or a lifted background that have nothing to do with your sample. Some are fixed in space, some only appear at certain times of flight, so check both before you reduce.</p>
+<div class="box" style="margin-bottom:14px">
+<label style="display:block;margin-bottom:12px">Flare <select id="fType"><option value="cell">Misaligned cuvette (streak to one side)</option><option value="men">Meniscus in the beam (vertical streak)</option><option value="tof">Time-of-flight flare (spot at certain times only)</option></select></label>
+<p class="note" id="flDesc" style="margin:-4px 0 12px"></p>
+<div class="row">
+<div><canvas id="cFl" width="384" height="384" aria-label="Simulated detector image with a flare. Drag to draw a mask box"></canvas>
+<p class="note">Drag on the image to draw a mask box. You can draw more than one.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="fUndo">Undo last box</button><button type="button" id="fClear">Clear all masks</button></div></div>
+<div><canvas id="cFlPlot" width="560" height="300" aria-label="Radial average with the flare and masks applied"></canvas>
+<div class="legend"><span><i class="key" style="background:var(--ink)"></i>true</span><span><i class="key" style="background:var(--accent2)"></i>radial average</span></div>
+<p class="note" id="flNote"></p>
+<div id="fSevBox">
+<label style="display:block"><span id="fSevName">Cell misalignment</span>: <b id="fSevV"></b></label>
+<input type="range" id="fSev" min="0" max="100" step="5" value="40" aria-label="Severity of the flare, from none to severe">
+</div>
+<div id="fTime" hidden>
+<label style="display:block"><input type="checkbox" id="fAll" checked> Show all times summed (8 to 100 ms)</label>
+<label style="display:block">Time channel shown: <b id="fTV"></b></label>
+<input type="range" id="fT" min="8" max="100" step="1" value="20" aria-label="Time channel shown in milliseconds">
+<label><input type="checkbox" id="fMT"> Apply a time mask</label>
+<label style="display:block">Mask from: <b id="f0V"></b></label>
+<input type="range" id="f0" min="8" max="100" step="1" value="20" aria-label="Start of time mask in milliseconds">
+<label style="display:block">Mask to: <b id="f1V"></b></label>
+<input type="range" id="f1" min="8" max="100" step="1" value="30" aria-label="End of time mask in milliseconds">
+</div>
+</div>
+</div>
+<p class="note">A simplified simulation of a micelle sample with no structure factor: the flares are drawn by hand, and the sample pattern is kept the same in every time channel.</p>
+</div>
 </section>
 
 <section id="binning">
@@ -467,6 +531,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 </div>
 </section>
 
+<canvas id="dZoom" width="300" height="300" hidden aria-hidden="true"></canvas>
 </main>
 <footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">Illustrative simulated data. Detector geometry and Q range are representative only; refer to the instrument page and the Mantid documentation for the settings used on your experiment.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
 
@@ -511,12 +576,16 @@ function lamI(q,sg){if(!LH){LH=[];var mx=0,n,x;for(n=1;n*LQ1<1.2;n++){x=n*Math.P
 /* ---- corrections ---- */
 function meas(Q,k,errPct,tf){tf=tf||TRUE;
   var v=(TS*tf(Q)+CAN(Q)+BK)*C, Tu=TS*(1+errPct/100);
-  if(k.bkg)v-=BK*C; if(k.can)v-=CAN(Q)*C; if(k.trans)v/=Tu; if(k.scale)v/=C;
+  if(k.bkg)v-=BK*C*(1+(k.hd||0)/100); if(k.can)v-=CAN(Q)*C*(1+(k.cs||0)/100); if(k.trans)v/=Tu; if(k.scale)v*=(1+(k.se||0)/100)/C;
   return v}
 var cCorr=$("cCorr");
 function drawCorr(){
-  var k={bkg:$("kBkg").checked,can:$("kCan").checked,trans:$("kTrans").checked,scale:$("kScale").checked},e=+$("tErr").value;
-  $("tErrV").textContent=(e>0?"+":"")+e+"%";
+  var k={bkg:$("kBkg").checked,can:$("kCan").checked,trans:$("kTrans").checked,scale:$("kScale").checked,hd:+$("bHD").value,cs:+$("cS").value,se:+$("sErr").value},e=+$("tErr").value;
+  $("bHD").disabled=!k.bkg;$("cS").disabled=!k.can;$("tErr").disabled=!k.trans;$("sErr").disabled=!k.scale;
+  $("bHDV").textContent=!k.bkg?"none":k.hd?Math.abs(k.hd)+"% "+(k.hd>0?"higher (more H)":"lower (more D)"):"matched to sample";
+  var pc=function(v){return (v>0?"+":"")+v+"%"};
+  $("tErrV").textContent=k.trans?pc(e):"not applied";$("sErrV").textContent=k.scale?pc(k.se):"not applied";
+  $("cSV").textContent=!k.can?"none":k.cs?Math.abs(k.cs)+"% too "+(k.cs>0?"much":"little"):"correct amount";
   var yr=k.scale?[1e-3,1e2]:[1e-2,1e4];
   plot(cCorr,[{f:TRUE,color:css("--ink"),w:1.5},{f:function(q){return meas(q,k,e)},color:css("--accent2")}],{xr:XR,yr:yr});
   var n=[];
@@ -524,10 +593,16 @@ function drawCorr(){
   if(!k.trans)n.push("Without the transmission correction, intensity is too low by the factor T.");
   if(!k.can)n.push("The empty can adds scattering that dominates at high Q.");
   if(!k.bkg)n.push("A flat background lifts the high-Q tail and hides the oscillations.");
-  if(e)n.push("A "+Math.abs(e)+"% transmission error shifts the whole curve by about "+Math.abs(e)+"%.");
+  if(k.bkg&&k.hd>0)n.push("The background has more H than needed, so its level is too high: you over-subtract and the high-Q minima are pushed down.");
+  if(k.bkg&&k.hd<0)n.push("The background has more D than needed, so its level is too low: you under-subtract and the leftover background fills in the high-Q minima.");
+  if(k.can&&k.cs>0)n.push("Subtracting too much empty can pushes the curve down, mostly in the high-Q minima.");
+  if(k.can&&k.cs<0)n.push("Subtracting too little empty can leaves extra scattering that fills in the high-Q minima.");
+  if(k.scale&&k.se)n.push("A "+Math.abs(k.se)+"% scale factor error moves the whole curve "+(k.se>0?"up":"down")+" without changing its shape, so concentrations or volume fractions from it would be wrong.");
+  if(k.trans&&e)n.push("A "+Math.abs(e)+"% transmission error shifts the whole curve by about "+Math.abs(e)+"%.");
   $("cNote").textContent=n.join(" ")||"All corrections applied: the red line sits on the true curve.";
 }
-["kBkg","kCan","kTrans","kScale","tErr"].forEach(function(i){$(i).addEventListener("input",drawCorr)});
+["kBkg","kCan","kTrans","kScale","tErr","bHD","cS","sErr"].forEach(function(i){$(i).addEventListener("input",drawCorr)});
+$("cReset").onclick=function(){["kBkg","kCan","kTrans","kScale"].forEach(function(i){$(i).checked=true});["bHD","cS","tErr","sErr"].forEach(function(i){$(i).value=0});drawCorr()};
 
 /* ---- pipeline stepper ---- */
 var STEPS1=[
@@ -577,7 +652,7 @@ function showStep(i){var S=steps();cur=Math.min(i,S.length-1);var s=S[cur],ink=c
     $("stText").textContent="Isotropic particles scatter the same way in every direction: the rings are circular and any slice of the 2D map gives the same I(Q). Elongated or aligned particles scatter differently along different directions: the rings become ellipses and the horizontal and vertical slices separate.";
     $("stWhy").textContent="Why it matters: a 1D reduction averages around each ring, so it cannot tell these two samples apart. Use a 2D reduction when you expect alignment, for example from flow, shear, a magnetic field or stretching.";
     drawMap(k3,$("cMap"),1);drawMap(k3,$("cMap2"),EL);
-    $("mapNote").textContent="Top: isotropic sample. Bottom: elongated particles. Lines mark the sectors plotted on the right.";
+    $("mapNote").textContent="Left: isotropic sample. Right: elongated particles. Lines mark the sectors plotted on the right.";
     plot(cP,[{f:function(q){return fullAvg(k3,q,1)},color:ink,w:2.5},{f:function(q){return secAvg(k3,q,0,Math.PI/12,7,EL)},color:a1},{f:function(q){return secAvg(k3,q,Math.PI/2,Math.PI/12,7,EL)},color:a2,dash:[6,4]}],{xr:XR,yr:y3});
     legend([{c:ink,t:"Isotropic sample (any direction)"},{c:a1,t:"Anisotropic, horizontal sector (±15°)"},{c:a2,t:"Anisotropic, vertical sector (±15°)",dash:1}]);
     $("pNote").textContent="Drag the slider to change how elongated the particles are. At 1.00 the two samples are identical.";return}
@@ -638,12 +713,27 @@ function avg(c,mr){var nb=45,lo=Math.log(0.004),hi=Math.log(0.3),s=new Float64Ar
   for(var y=0;y<N;y++)for(var x=0;x<N;x++){var r=Math.hypot(x+.5-c.x,y+.5-c.y);if(r<mr)continue;var q=r*QP;if(q<0.004||q>=0.3)continue;
     var b=Math.floor((Math.log(q)-lo)/(hi-lo)*nb);s[b]+=raw[y*N+x];n[b]++}
   var p=[];for(var b=0;b<nb;b++)if(n[b])p.push({x:Math.exp(lo+(b+.5)*(hi-lo)/nb),y:s[b]/n[b]});return p}
+/* magnifier that follows the pointer: 5x view with a fine cross at the pointer (or at your centre while dragging) */
+var dBase=document.createElement("canvas"),dZ=$("dZoom"),ZOOM=5;
+function showZoom(e){var r=cD.getBoundingClientRect(),p=pos(e),S=cD.width/N,D=150,g=dZ.getContext("2d"),W=dZ.width,
+  k=r.width/cD.width*ZOOM*(W/D),h=W/2,at=function(q){return{x:h+(q.x-p.x)*S*k,y:h+(q.y-p.y)*S*k}};
+  if(!drag&&(p.x<0||p.y<0||p.x>N||p.y>N)){dZ.hidden=true;return}
+  g.fillStyle="#0b1620";g.fillRect(0,0,W,W);g.imageSmoothingEnabled=false;
+  g.drawImage(dBase,h-p.x*S*k,h-p.y*S*k,dBase.width*k,dBase.height*k);
+  var u=at(UC),t=at(TC);g.lineWidth=2;g.strokeStyle="#fff";g.beginPath();g.arc(u.x,u.y,+$("mask").value*S*k,0,7);g.stroke();
+  g.fillStyle="#fff";g.strokeStyle="#000";g.beginPath();g.arc(t.x,t.y,6,0,7);g.fill();g.stroke();
+  [["#000",5],["#ffb020",2]].forEach(function(s){g.strokeStyle=s[0];g.lineWidth=s[1];g.beginPath();
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){g.moveTo(h+d[0]*10,h+d[1]*10);g.lineTo(h+d[0]*44,h+d[1]*44)});g.stroke()});
+  var gap=e.pointerType==="touch"?60:24,x=e.clientX+gap,y=e.clientY-D-gap;
+  if(x+D>document.documentElement.clientWidth)x=e.clientX-D-gap;if(y<60)y=e.clientY+gap;
+  dZ.style.left=Math.max(0,x)+"px";dZ.style.top=y+"px";dZ.hidden=false}
+function hideZoom(){dZ.hidden=true}
 function drawDet(){
   var mr=+$("mask").value;$("mV").textContent=mr;
   var c=cD.getContext("2d"),S=cD.width/N,im=c.createImageData(cD.width,cD.height),lo=Math.log10(0.01),hi=Math.log10(30);
   for(var y=0;y<cD.height;y++)for(var x=0;x<cD.width;x++){var v=raw[Math.floor(y/S)*N+Math.floor(x/S)],t=Math.min(1,Math.max(0,(Math.log10(v)-lo)/(hi-lo))),o=(y*cD.width+x)*4;
     var vc=vir(t);im.data[o]=vc[0];im.data[o+1]=vc[1];im.data[o+2]=vc[2];im.data[o+3]=255}
-  c.putImageData(im,0,0);
+  c.putImageData(im,0,0);dBase.width=cD.width;dBase.height=cD.height;dBase.getContext("2d").putImageData(im,0,0);
   c.lineWidth=2;c.strokeStyle="#fff";c.beginPath();c.arc(UC.x*S,UC.y*S,mr*S,0,7);c.fillStyle="rgba(255,255,255,.3)";c.fill();c.stroke();
   c.fillStyle="#fff";c.beginPath();c.arc(TC.x*S,TC.y*S,3,0,7);c.fill();
   c.strokeStyle="#ffb020";c.beginPath();c.moveTo(UC.x*S-9,UC.y*S);c.lineTo(UC.x*S+9,UC.y*S);c.moveTo(UC.x*S,UC.y*S-9);c.lineTo(UC.x*S,UC.y*S+9);c.stroke();
@@ -651,11 +741,73 @@ function drawDet(){
   var off=Math.hypot(UC.x-TC.x,UC.y-TC.y);
   $("dNote").innerHTML=off<0.8?"Centre is within a pixel of the true value: "+($("dSam").value==="lam"?"the peaks are sharp.":"the minima line up."):"<span class='warn'>Centre is "+off.toFixed(1)+" pixels off.</span> "+($("dSam").value==="lam"?"The peaks broaden and drop. A good centre gives sharp peaks.":"Minima fill in and shift. A good centre gives sharp minima.")}
 function pos(e){var r=cD.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N}}
-cD.addEventListener("pointerdown",function(e){e.preventDefault();drag=true;cD.setPointerCapture(e.pointerId);UC=pos(e);drawDet()});
-cD.addEventListener("pointermove",function(e){if(drag){UC=pos(e);drawDet()}});
-cD.addEventListener("pointerup",function(){drag=false});cD.addEventListener("pointercancel",function(){drag=false});
+cD.addEventListener("pointerdown",function(e){e.preventDefault();drag=true;cD.setPointerCapture(e.pointerId);UC=pos(e);drawDet();showZoom(e)});
+cD.addEventListener("pointermove",function(e){if(drag){UC=pos(e);drawDet()}showZoom(e)});
+cD.addEventListener("pointerup",function(e){drag=false;if(e.pointerType==="touch")hideZoom()});
+cD.addEventListener("pointercancel",function(){drag=false;hideZoom()});
+cD.addEventListener("pointerleave",function(){if(!drag)hideZoom()});
+cD.addEventListener("lostpointercapture",function(e){drag=false;var r=cD.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hideZoom()});
+window.addEventListener("scroll",hideZoom,{passive:true});
 document.addEventListener("pointerdown",function(e){if(e.target.matches&&e.target.matches("input[type=range]"))window.getSelection().removeAllRanges()},true);
 $("mask").addEventListener("input",drawDet);$("dSam").addEventListener("input",function(){rebuildRaw();drawDet()});$("dReset").onclick=function(){UC={x:64,y:64};drawDet()};
+
+/* ---- flares ---- */
+var FN=128,FC=64,cF=$("cFl"),cFP=$("cFlPlot"),fBox={cell:[],men:[],tof:[]},fDrag=null,FW=[52,60];
+/* micelle-like sample: polydisperse spheres (mean radius 22 A), no structure factor, plus a small flat background */
+function mic(q){var s=0,w=0;for(var k=-6;k<=6;k++){var u=k/2.5,R=22*(1+0.18*u),g=Math.exp(-0.5*u*u)*Math.pow(R/22,6),x=q*R,F=3*(Math.sin(x)-x*Math.cos(x))/(x*x*x);s+=g*F*F;w+=g}return 1.5*s/w+0.03}
+/* extra intensity from the flare at pixel offset (dx,dy) from the beam centre */
+function flareAt(type,dx,dy,m){
+  if(type==="cell")return dx>4?0.5*m*(1+2*m*m)*Math.exp(-dx/(10+20*m))*Math.exp(-0.5*dy*dy/3.5):0;
+  if(type==="men")return dy<-4?0.5*m*(1+2*m*m)*Math.exp(dy/(10+20*m))*Math.exp(-0.5*dx*dx/3.5):0;
+  var a=Math.hypot(dx-27,dy+20),b=Math.hypot(dx+14,dy-36);return 12*(Math.exp(-0.5*a*a/9)+0.7*Math.exp(-0.5*b*b/9))}
+var FDESC={
+ cell:"A tilted or badly seated cell can reflect or refract some of the beam off a side wall, giving a faint streak running out to one side of the beam centre. Realign and remeasure if you can; otherwise mask it.",
+ men:"If the cell is under-filled, the curved liquid surface (meniscus) sits in the beam and deflects neutrons into a vertical streak. Top up the cell or move it so the meniscus is out of the beam; otherwise mask it.",
+ tof:"Spots that appear in only some time channels, for example Bragg reflections from crystalline material in the beam such as ice, which occur only at certain wavelengths. Find when they appear, then mask that time window."};
+function drawFl(){
+ 
+  $("flDesc").textContent=FDESC[$("fType").value];
+  var type=$("fType").value,tof=type==="tof",all=$("fAll").checked,t=+$("fT").value,mt=$("fMT").checked,a=+$("f0").value,b=+$("f1").value,lo=Math.min(a,b),hi=Math.max(a,b);
+  $("fTime").hidden=!tof;$("fSevBox").hidden=tof;
+  var m=+$("fSev").value/100;$("fSevName").textContent=type==="men"?"Meniscus in the beam":"Cell misalignment";
+  $("fSevV").textContent=m?Math.round(m*100)+"%":type==="men"?"none":"aligned";$("fT").disabled=all;$("f0").disabled=$("f1").disabled=!mt;
+  $("fTV").textContent=all?"all summed":t+" ms";$("f0V").textContent=a+" ms";$("f1V").textContent=b+" ms";
+  /* frac: share of the data being used or shown that contains the flare */
+  var cut=mt?Math.max(0,Math.min(hi,FW[1])-Math.max(lo,FW[0])):0,len=92-(mt?hi-lo:0),left=FW[1]-FW[0]-cut,
+      fAv=!tof?1:len>0?left/len:0,inM=mt&&t>=lo&&t<=hi,fShow=!tof?1:all?fAv:(t>=FW[0]&&t<=FW[1]&&!inM?1:0),none=tof&&len<=0;
+  var boxes=fBox[type].concat(fDrag?[fDrag]:[]),nb=45,l0=Math.log(0.004),l1=Math.log(0.3),s=new Float64Array(nb),n=new Float64Array(nb);
+  var c=cF.getContext("2d"),S=cF.width/FN,lg0=Math.log10(0.01),lg1=Math.log10(3),tot=0,gone=0,used=0,masked=0;
+  for(var y=0;y<FN;y++)for(var x=0;x<FN;x++){
+    var dx=x+.5-FC,dy=y+.5-FC,r=Math.hypot(dx,dy),q=r*QP,base=mic(Math.max(r,1)*QP),f=flareAt(type,dx,dy,m);
+    var hid=boxes.some(function(m){return x+.5>=m.x0&&x+.5<=m.x1&&y+.5>=m.y0&&y+.5<=m.y1});
+    var vc=vir(Math.min(1,Math.max(0,(Math.log10(base+f*fShow)-lg0)/(lg1-lg0))));
+    c.fillStyle="rgb("+(vc[0]|0)+","+(vc[1]|0)+","+(vc[2]|0)+")";c.fillRect(x*S,y*S,S,S);
+    tot+=f;used++;if(hid){gone+=f;masked++;continue}
+    if(r<4||q<0.004||q>=0.3)continue;var k=Math.floor((Math.log(q)-l0)/(l1-l0)*nb);s[k]+=base+f*fAv;n[k]++}
+  c.fillStyle="rgba(255,255,255,.35)";c.strokeStyle="#fff";c.lineWidth=2;
+  boxes.forEach(function(m){c.fillRect(m.x0*S,m.y0*S,(m.x1-m.x0)*S,(m.y1-m.y0)*S);c.strokeRect(m.x0*S,m.y0*S,(m.x1-m.x0)*S,(m.y1-m.y0)*S)});
+  c.fillStyle="#0b1620";c.beginPath();c.arc(FC*S,FC*S,4*S,0,7);c.fill();
+  var pts=[];if(!none)for(var k=0;k<nb;k++)if(n[k])pts.push({x:Math.exp(l0+(k+.5)*(l1-l0)/nb),y:s[k]/n[k]});
+  plot(cFP,[{f:mic,color:css("--ink"),w:1.5},{pts:pts,color:css("--accent2")}],{xr:XR,yr:[1e-2,1e1]});
+  var share=!tot?100:(1-(1-gone/tot)*(tof?left/(FW[1]-FW[0]):1))*100,msg;
+  if(none)msg="The time mask covers every time channel, so there is no data left.";
+  else if(!tot)msg=(type==="men"?"No meniscus in the beam":"The cell is aligned")+": there is no streak, so nothing needs masking.";
+  else if(share<1)msg=tof?"The spots add false intensity to I(Q). Untick the summed view and step through the time channels to find when they appear.":"The streak adds a little intensity, lifting I(Q) above the true curve. Draw a box over it.";
+  else if(share<95)msg="About "+Math.round(share)+"% of the flare is masked. Some is still getting into I(Q).";
+  else msg="The flare is almost entirely masked, and the points return to the true curve.";
+  if(!none&&masked)msg+=" Boxes remove "+(masked/used*100).toFixed(1)+"% of the detector pixels"+(masked/used>0.15?": that is a lot of good data to throw away.":".");
+  if(tof&&mt&&!none)msg+=" The time mask removes "+Math.round((hi-lo)/92*100)+"% of the time range from every pixel.";
+  $("flNote").textContent=msg}
+function fPos(e){var r=cF.getBoundingClientRect(),k=function(v){return Math.max(0,Math.min(FN,v*FN))};return{x:k((e.clientX-r.left)/r.width),y:k((e.clientY-r.top)/r.height)}}
+var fStart=null;
+function fRect(e){var p=fPos(e);return{x0:Math.min(p.x,fStart.x),x1:Math.max(p.x,fStart.x),y0:Math.min(p.y,fStart.y),y1:Math.max(p.y,fStart.y)}}
+cF.addEventListener("pointerdown",function(e){e.preventDefault();cF.setPointerCapture(e.pointerId);fStart=fPos(e)});
+cF.addEventListener("pointermove",function(e){if(fStart){fDrag=fRect(e);drawFl()}});
+cF.addEventListener("pointerup",function(e){if(!fStart)return;var m=fRect(e);if(m.x1-m.x0>1&&m.y1-m.y0>1)fBox[$("fType").value].push(m);fStart=fDrag=null;drawFl()});
+cF.addEventListener("pointercancel",function(){fStart=fDrag=null;drawFl()});
+["fSev","fType","fAll","fT","fMT","f0","f1"].forEach(function(i){$(i).addEventListener("input",drawFl)});
+$("fUndo").onclick=function(){fBox[$("fType").value].pop();drawFl()};
+$("fClear").onclick=function(){fBox[$("fType").value]=[];$("fMT").checked=false;drawFl()};
 
 /* ---- binning ---- */
 var cB=$("cBin");
@@ -830,12 +982,15 @@ function rTip(){var c=$("rSam").value==="cry";$("rSam").parentNode.setAttribute(
 $("rSam").addEventListener("input",rTip);rTip();
 ["rL2","rL1","rD1","rD2","rPx","rT","rB","rLam","rTof","rSam","rA","rX","rXL"].forEach(function(i){$(i).addEventListener("input",drawRes)});
 
-function all(){showStep(cur);drawMS();drawTof();drawCorr();drawDet();drawBin();drawRes();calcT();drawFiles()}
+function all(){showStep(cur);drawMS();drawTof();drawCorr();drawDet();drawFl();drawBin();drawRes();calcT();drawFiles()}
 all();
 window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",all);window.addEventListener("themechange",all);
 })();
 </script>
 <script>
+/* keep section headings clear of the menu bar, however many rows it wraps to */
+(function(){var n=document.querySelector("nav");function pad(){document.documentElement.style.scrollPaddingTop=(getComputedStyle(n).position==="sticky"?n.offsetHeight+12:12)+"px"}
+pad();window.addEventListener("resize",pad);window.addEventListener("load",pad)})();
 (function(){var r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),b=document.getElementById("theme");
 function dark(){var t=r.dataset.theme;return t?t==="dark":m.matches}
 function label(){var d=dark();document.getElementById("themeIcon").textContent=d?"☀️":"🌙";document.getElementById("themeLabel").textContent=d?"Light mode":"Dark mode"}
