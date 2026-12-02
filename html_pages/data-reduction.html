@@ -196,7 +196,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 
 <section id="corrections">
 <h2>Corrections explorer</h2>
-<p>Switch individual corrections on and off to see why each matters. The black line is the true sample scattering the reduction is trying to recover.</p>
+<p>Here you can see the effect of some of the main effects on a dataset that you would observe during the reduction process. Have a look at the impact, with some advice on how to fix it.</p>
 <div class="box"><div class="row">
 <div>
 <label><input type="checkbox" id="kBkg" checked> Subtract flat background</label>
@@ -589,17 +589,17 @@ function drawCorr(){
   var yr=k.scale?[1e-3,1e2]:[1e-2,1e4];
   plot(cCorr,[{f:TRUE,color:css("--ink"),w:1.5},{f:function(q){return meas(q,k,e)},color:css("--accent2")}],{xr:XR,yr:yr});
   var n=[];
-  if(!k.scale)n.push("Without scaling, intensity is in arbitrary units and cannot be compared with other samples or instruments.");
-  if(!k.trans)n.push("Without the transmission correction, intensity is too low by the factor T.");
-  if(!k.can)n.push("The empty can adds scattering that dominates at high Q.");
-  if(!k.bkg)n.push("A flat background lifts the high-Q tail and hides the oscillations.");
-  if(k.bkg&&k.hd>0)n.push("The background has more H than needed, so its level is too high: you over-subtract and the high-Q minima are pushed down.");
-  if(k.bkg&&k.hd<0)n.push("The background has more D than needed, so its level is too low: you under-subtract and the leftover background fills in the high-Q minima.");
-  if(k.can&&k.cs>0)n.push("Subtracting too much empty can pushes the curve down, mostly in the high-Q minima.");
-  if(k.can&&k.cs<0)n.push("Subtracting too little empty can leaves extra scattering that fills in the high-Q minima.");
+  if(!k.scale)n.push("Without scaling, intensity is in arbitrary units and cannot be compared with other samples or instruments. <a style='color:var(--accent)'><strong>Advice: ask your local contact if you're concerned with scaling.</strong></a>");
+  if(!k.trans)n.push("Without the transmission correction, intensity is too low by the factor T. <a style='color:var(--accent)'><strong>Advice: check your transmission data, comparing sample and can.</strong></a>");
+  if(!k.can)n.push("The empty can adds scattering that dominates at high Q. <a style='color:var(--accent)'><strong>Advice: check for under- or over-subtraction.</strong></a>");
+  if(!k.bkg)n.push("A flat background lifts the high-Q tail and hides the oscillations. <a style='color:var(--accent)'><strong>Advice: Check the deuteration level of the solvent matches the sample, and then do the background subtraction.</strong></a>");
+  if(k.bkg&&k.hd>0)n.push("The background has more H than needed, so its level is too high: you over-subtract and the high-Q minima are pushed down. <a style='color:var(--accent)'><strong>Advice: try scaled background subtraction!</strong></a>");
+  if(k.bkg&&k.hd<0)n.push("The background has more D than needed, so its level is too low: you under-subtract and the leftover background fills in the high-Q minima. <a style='color:var(--accent)'><strong>Advice: check the right background is subtracted!</strong></a>");
+  if(k.can&&k.cs>0)n.push("Subtracting too much background pushes the curve down, mostly in the high-Q minima. <a style='color:var(--accent)'><strong>Advice: try scaled background subtraction!</strong></a>");
+  if(k.can&&k.cs<0)n.push("Subtracting too little background leaves extra scattering that fills in the high-Q minima. <a style='color:var(--accent)'><strong>Advice: check the right background is subtracted!</strong></a>");
   if(k.scale&&k.se)n.push("A "+Math.abs(k.se)+"% scale factor error moves the whole curve "+(k.se>0?"up":"down")+" without changing its shape, so concentrations or volume fractions from it would be wrong.");
   if(k.trans&&e)n.push("A "+Math.abs(e)+"% transmission error shifts the whole curve by about "+Math.abs(e)+"%.");
-  $("cNote").textContent=n.join(" ")||"All corrections applied: the red line sits on the true curve.";
+  $("cNote").innerHTML=n.join(" ")||"All corrections applied: the red line sits on the true curve.";
 }
 ["kBkg","kCan","kTrans","kScale","tErr","bHD","cS","sErr"].forEach(function(i){$(i).addEventListener("input",drawCorr)});
 $("cReset").onclick=function(){["kBkg","kCan","kTrans","kScale"].forEach(function(i){$(i).checked=true});["bHD","cS","tErr","sErr"].forEach(function(i){$(i).value=0});drawCorr()};
