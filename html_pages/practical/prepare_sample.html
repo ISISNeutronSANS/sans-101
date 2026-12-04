@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../device-redirect.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparing samples activity</title>
+<meta name="author" content="Lauren Matthews">
+<meta name="copyright" content="(c) 2026 Lauren Matthews">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!--
+  ISIS SANS 101
+  Copyright (c) 2026 Lauren Matthews.
+  Developed with the assistance of Claude (Anthropic).
+  Text and figures: CC BY-SA 4.0. Source code: MIT License (see LICENSE.txt at the site root).
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#14212b;--mute:#5a6b78;--line:#d3dce3;--accent:#0b6e79;--accent2:#c2410c;--soft:#e2f0f1;--grid:#e6ebef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}
+nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav button.themebtn:hover{border-color:var(--accent)}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+header,main,nav .in{max-width:1000px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+nav .in{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+nav a{padding:14px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,5vw,46px);margin:40px 0 10px}
+h2{font-size:28px;margin:0 0 6px}
+h3{font-size:18px;margin:24px 0 6px}
+.lede{color:var(--mute);max-width:none;margin:0 0 30px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section>p{max-width:none;color:var(--mute);margin:0 0 18px}
+a{color:var(--accent)}
+strong{color:var(--accent);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.box h3:first-child{margin-top:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button:hover:disabled{border-color:var(--line)}
+button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:500}
+.mute{color:var(--mute)}
+section>p+.box{margin-top:0}
+/* the sample changer and script table need more room than the text column */
+@media(min-width:1041px){.wide{width:min(1360px,100vw - 40px);margin-inline:calc(50% - min(680px,50vw - 20px))}}
+.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{min-height:1.6em;margin:10px 0 0}.bad{color:var(--accent2);font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+[hidden]{display:none!important}footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
+canvas{display:block;width:100%;max-width:440px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+input[type=range]{width:220px;vertical-align:middle;padding:0}
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a href="../practical_course.html">← Practical course</a>
+<a href="#choose">1. Choose</a><a href="#make">2. Prepare</a><a href="#measure">3. Characterise</a><a href="#summary" id="sumLink" hidden>4. Summary</a>
+<button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
+<header>
+<h1>Prepare a sample</h1>
+<p class="lede">Make a sample, then characterise it before it goes anywhere near a beamline. How carefully you prepare it changes what you measure.</p>
+</header>
+<main>
+<section id="choose" style="border-top:0;padding-top:0">
+<h2>1. Choose a sample</h2>
+<div class="box"><div class="flex" id="samples"></div></div>
+</section>
+<section id="make" hidden>
+<h2>2. Prepare it</h2><p id="brief"></p>
+<div class="box two"><div><canvas id="bench" width="440" height="300" role="img"></canvas></div>
+<div><div id="controls"></div><p class="msg" id="makeMsg" aria-live="polite"></p></div></div>
+</section>
+<section id="measure" hidden>
+<h2 id="mTitle"></h2><p id="mBrief"></p>
+<div class="box"><div id="mBody"></div><div id="verdict" aria-live="polite"></div></div>
+</section>
+<section id="summary" hidden>
+<h2>4. What this tells you for SANS</h2>
+<p id="progress" aria-live="polite"></p>
+<div class="box" id="sumBox" hidden><div style="overflow-x:auto"><table id="sumTable" style="min-width:640px"></table></div>
+<p style="margin-bottom:0">Pre-characterisation helps you decide whether a sample is worth beamtime, how to prepare and load it, and where to start your analysis. It does not replace the SANS measurement.</p></div>
+</section>
+</main>
+<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">This is a training illustration: follow your instrument scientist's instructions on the beamline.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function btn(x,f,c){var b=el("button",x,c);b.type="button";b.onclick=f;return b}
+function row(){var d=el("div",null,"flex");d.style.marginBottom="10px";[].forEach.call(arguments,function(a){d.appendChild(a)});return d}
+function say(id,x,bad){$(id).textContent=x;$(id).className="msg"+(bad?" bad":"")}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+/* seeded random numbers, so pictures stay the same when redrawn */
+function rng(a){return function(){a=(a*16807)%2147483647;return a/2147483647}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()))*Math.cos(6.283*r())}
+
+var S={
+ gel:{name:"Hydrogel",brief:"Spread the precursor solution evenly in the mould, then cure it with UV light.",method:"Microscopy"},
+ powder:{name:"Powder",brief:"Grind the powder with a pestle and mortar until the grains are fine and even.",method:"Microscopy"},
+ lipo:{name:"Liposomes",brief:"Push the lipid suspension back and forth through a 100 nm membrane. It starts in the left syringe.",method:"DLS"},
+ surf:{name:"Surfactant solution",brief:"Make about 5 g of a 1 wt% solution: weigh the powder, weigh the water, then add the water to the powder.",method:"SAXS"}
+};
+var sds=false,key,st,redraw=function(){},plots=function(){};
+
+Object.keys(S).forEach(function(k){var b=btn(S[k].name,function(){start(k)});b.id="pick_"+k;$("samples").appendChild(b)});
+
+function start(k){
+ key=k;st={spread:0,uv:0,grinds:0,passes:0,done:false};
+ Object.keys(S).forEach(function(x){$("pick_"+x).setAttribute("aria-pressed",String(x===k))});
+ $("make").hidden=false;$("measure").hidden=true;plots=function(){};
+ $("brief").textContent=S[k].brief;$("controls").innerHTML="";say("makeMsg","");
+ $("bench").setAttribute("aria-label","Bench view: "+S[k].name);
+ BUILD[k]($("controls"));redraw();$("make").scrollIntoView({behavior:"smooth"})}
+
+function finishButton(label,check){
+ return btn(label,function(){
+  var problem=check();if(problem){say("makeMsg",problem,true);return}
+  st.done=true;[].forEach.call($("controls").querySelectorAll("button,input"),function(e){e.disabled=true});
+  say("makeMsg","Sample ready. Now characterise it below.");measure()},"go")}
+
+/* ---------- bench drawing helpers ---------- */
+function ctx(){var c=$("bench").getContext("2d");c.clearRect(0,0,440,300);c.font="14px IBM Plex Sans, sans-serif";c.textAlign="center";c.lineWidth=2;c.strokeStyle=css("--mute");c.fillStyle=css("--ink");return c}
+function disc(c,x,y,r,f){c.beginPath();c.arc(x,y,r,0,6.283);c.fillStyle=f;c.fill()}
+
+var BUILD={
+gel:function(box){
+ var spread=btn("Spread once",function(){st.spread++;say("makeMsg",st.spread<4?"The solution is still uneven.":"The layer looks level.");redraw()});
+ var t=el("input");t.type="range";t.min=0;t.max=120;t.value=30;var out=el("span","30 s");
+ t.oninput=function(){out.textContent=t.value+" s"};
+ var lab=el("label","UV exposure ");lab.appendChild(t);lab.appendChild(out);
+ var cure=btn("Switch on UV",function(){
+  st.uv=+t.value;if(!st.uv){say("makeMsg","Set an exposure time first.",true);return}
+  spread.disabled=true;say("makeMsg","Exposed for "+st.uv+" s. You can expose it again with a new time, which replaces this one in the simulation.");redraw()});
+ box.appendChild(row(spread));box.appendChild(row(lab));box.appendChild(row(cure,finishButton("Take to the microscope",function(){return st.uv?"":"It is still a liquid. Cure it first."})));
+ redraw=function(){var c=ctx(),i,x;
+  c.strokeRect(70,150,300,80);
+  var bump=Math.max(0,4-st.spread)*11;
+  c.beginPath();c.moveTo(72,228);
+  for(x=72;x<=368;x+=4)c.lineTo(x,190-bump*Math.exp(-Math.pow((x-170)/60,2))+bump*.4*Math.exp(-Math.pow((x-300)/40,2)));
+  c.lineTo(368,228);c.closePath();c.fillStyle=st.uv?"#3aa9b4":"#8fd8df";c.fill();
+  if(st.uv){c.fillStyle="rgba(139,92,246,.25)";c.beginPath();c.moveTo(190,60);c.lineTo(250,60);c.lineTo(370,188);c.lineTo(70,188);c.fill()}
+  c.fillStyle=css("--mute");c.fillRect(185,35,70,25);c.fillStyle=css("--ink");c.fillText("UV lamp",220,25);
+  c.fillText(st.uv?"Exposed "+st.uv+" s":"Liquid precursor in mould",220,262)}},
+
+powder:function(box){
+ function grind(n){st.grinds+=n;say("makeMsg",st.grinds<15?"Large lumps remain.":st.grinds<40?"Finer, but you can still feel some grit.":"It looks fine and smooth. Looks can mislead, so check it.");redraw()}
+ box.appendChild(row(btn("Grind (5 circles)",function(){grind(5)}),btn("Grind hard (20 circles)",function(){grind(20)})));
+ box.appendChild(row(finishButton("Take to the microscope",function(){return st.grinds?"":"You have not ground it yet."})));
+ redraw=function(){var c=ctx(),r=rng(7),i;
+  c.beginPath();c.moveTo(80,140);c.quadraticCurveTo(220,330,360,140);c.stroke();
+  var size=Math.max(2.5,18*Math.exp(-st.grinds/22)),n=Math.min(500,Math.round(1800/(size*size))+40);
+  for(i=0;i<n;i++){var x=(r()-.5)*190,y=r()*(48-x*x/260);disc(c,220+x,226-y,size*(.4+r()*.8),r()<.5?"#c9b28a":"#a98f62")}
+  c.save();c.translate(250+Math.sin(st.grinds)*30,150);c.rotate(.5);c.fillStyle="#d8dde1";c.fillRect(-10,-100,20,110);disc(c,0,16,20,"#d8dde1");c.restore();
+  c.fillStyle=css("--ink");c.fillText(st.grinds+" grinding circles",220,275)}},
+
+lipo:function(box){
+ function push(from){
+  var at=st.passes%2?"right":"left";
+  if(from!==at){say("makeMsg","That syringe is empty. Push from the "+at+".",true);return}
+  st.passes++;say("makeMsg","Pass "+st.passes+" complete.");redraw()}
+ box.appendChild(row(btn("Push left → right",function(){push("left")}),btn("Push right → left",function(){push("right")})));
+ box.appendChild(row(finishButton("Take to DLS",function(){return st.passes?"":"Nothing has been through the membrane yet."})));
+ redraw=function(){var c=ctx(),right=st.passes%2,r=rng(11);
+  [[30,!right],[250,right]].forEach(function(p){
+   c.strokeRect(p[0],125,160,50);
+   if(p[1]){c.fillStyle="rgba(232,180,76,"+Math.max(.25,.9-st.passes*.06)+")";c.fillRect(p[0]+2,127,156,46)}});
+  c.fillStyle=css("--mute");c.fillRect(190,110,60,80);c.fillStyle=css("--accent2");c.fillRect(218,115,4,70);
+  c.fillStyle=css("--ink");c.fillText("100 nm membrane",220,95);c.fillText("Left",110,205);c.fillText("Right",330,205);
+  c.fillText("Passes: "+st.passes,220,250)}},
+
+surf:function(box){
+ st.pan=0;st.zero=0;st.vessel=null;st.powder=0;st.water=0;st.beaker=0;st.mixed=false;
+ var read=el("p");read.style.cssText="font:600 28px monospace;margin:0 0 10px";
+ function gross(){return st.vessel==="vial"?12+st.powder+(st.mixed?st.water:0):st.vessel==="beaker"?30+st.beaker:0}
+ function put(v){if(st.mixed){say("makeMsg","The solution is already made.",true);return}st.vessel=v;say("makeMsg","");redraw()}
+ function need(v){if(st.vessel!==v){say("makeMsg","Put the "+(v==="vial"?"sample vial":"water beaker")+" on the balance first.",true);return false}return true}
+ var pick=function(label,val){var b=btn(label,function(){sds=val;start("surf")});b.setAttribute("aria-pressed",String(sds===val));return b};
+ box.appendChild(row(pick("Generic surfactant",false),pick("Example: SDS (scatters well in SAXS)",true)));
+ box.appendChild(read);
+ box.appendChild(row(btn("Put sample vial on",function(){put("vial")}),btn("Put water beaker on",function(){put("beaker")}),btn("Tare",function(){st.zero=gross();redraw()})));
+ box.appendChild(row(btn("Powder +0.010 g",function(){if(need("vial")&&!st.mixed){st.powder+=.01;redraw()}}),btn("Powder +0.001 g",function(){if(need("vial")&&!st.mixed){st.powder+=.001;redraw()}})));
+ box.appendChild(row(btn("Water +1.000 g",function(){if(need("beaker")){st.beaker+=1;redraw()}}),btn("Water +0.050 g",function(){if(need("beaker")){st.beaker+=.05;redraw()}})));
+ box.appendChild(row(btn("Add water to powder",function(){
+  if(st.mixed)return;
+  if(!st.powder||!st.beaker){say("makeMsg","Weigh both the powder and the water first.",true);return}
+  st.water=st.beaker;st.beaker=0;st.mixed=true;st.vessel="vial";st.zero=12;
+  var wt=100*st.powder/(st.powder+st.water);
+  say("makeMsg","Mixed: "+st.powder.toFixed(3)+" g in "+st.water.toFixed(3)+" g water = "+wt.toFixed(2)+" wt%.",Math.abs(wt-1)>.05);redraw()}),
+  btn("Empty and start again",function(){start("surf")}),
+  finishButton("Take to SAXS",function(){return st.mixed?"":"Add the water to the powder first."})));
+ redraw=function(){var c=ctx(),g=gross()-st.zero;read.textContent=(Math.abs(g)<.0005?0:g).toFixed(3)+" g";
+  c.fillStyle=css("--mute");c.fillRect(110,225,220,35);c.fillRect(150,210,140,10);
+  if(st.vessel==="vial"){c.strokeRect(190,110,60,98);
+   if(st.mixed){c.fillStyle="rgba(143,211,232,.7)";c.fillRect(192,140,56,66)}
+   else if(st.powder){var h=Math.min(60,st.powder*600);c.fillStyle="#d9c9a3";c.beginPath();c.moveTo(192,206);c.lineTo(220,206-h);c.lineTo(248,206);c.fill()}}
+  if(st.vessel==="beaker"){c.strokeRect(175,120,90,88);var w=Math.min(84,st.beaker*14);c.fillStyle="rgba(143,211,232,.7)";c.fillRect(177,206-w,86,w)}
+  c.fillStyle=css("--ink");c.fillText(st.vessel?(st.vessel==="vial"?"Sample vial":"Water beaker"):"Empty balance pan",220,285)}}
+};
+
+/* ---------- characterisation ---------- */
+function canvas(w,h,label){var c=el("canvas");c.width=w;c.height=h;c.setAttribute("role","img");c.setAttribute("aria-label",label);return c}
+function conclude(question,options,right,explain){
+ var v=$("verdict"),m=el("p",null,"msg");v.innerHTML="";v.appendChild(el("h3",question));
+ var r=row();options.forEach(function(o,i){r.appendChild(btn(o,function(){
+  [].forEach.call(r.children,function(b,j){b.setAttribute("aria-pressed",String(i===j))});
+  m.textContent=(i===right?"Yes. ":"Look again. ")+(i===right?explain:"");m.className="msg"+(i===right?"":" bad")}))});
+ v.appendChild(r);v.appendChild(m)}
+
+function measure(){
+ var box=$("mBody");box.innerHTML="";$("verdict").innerHTML="";
+ $("measure").hidden=false;$("mTitle").textContent="3. "+S[key].method;
+ MEASURE[key](box);$("measure").scrollIntoView({behavior:"smooth"})}
+
+function micro(box,drawField,after){
+ var cv=canvas(440,330,"Simulated microscope image"),seen={},note=el("p",null,"mute"),n=0;
+ var r=row();[1,2,3,4].forEach(function(f){var b=btn("Field "+f,function(){
+  [].forEach.call(r.children,function(x){x.setAttribute("aria-pressed",String(x===b))});
+  var c=cv.getContext("2d");c.fillStyle="#c9d1d6";c.fillRect(0,0,440,330);drawField(c,f);
+  c.fillStyle="#111";c.fillRect(340,305,80,5);c.font="13px sans-serif";c.textAlign="center";c.fillText("50 µm",380,298);
+  if(!seen[f]){seen[f]=1;n++}
+  if(n<3)note.textContent="Fields viewed: "+n+". Look at at least 3 before deciding.";else{note.textContent="Compare size and spacing within and between fields.";if(!$("verdict").firstChild){after();complete(key)}}});r.appendChild(b)});
+ box.appendChild(r);box.appendChild(cv);box.appendChild(note);r.firstChild.click()}
+
+var MEASURE={
+gel:function(box){
+ $("mBrief").textContent="Look at several places across the gel. Is its structure reasonably monodisperse, with similar pore sizes everywhere? (Simulated images.)";
+ var thin=st.spread<4,under=st.uv<45,over=st.uv>90,good=!thin&&!under&&!over;
+ micro(box,function(c,f){var r=rng(100+f*13),x,y,uneven=thin&&f%2===0;
+  for(y=10;y<340;y+=34)for(x=10;x<450;x+=34){
+   var s=11*(1+gauss(r)*(under?.45:.08));if(uneven)s*=.55;if(over&&r()<.12)s=2;
+   disc(c,x+(r()-.5)*8,y+(r()-.5)*8,Math.max(2,Math.min(24,s)),under?"#8fa6b2":"#6d8796")}},
+ function(){conclude("Is the structure reasonably monodisperse?",["Yes","No"],good?0:1,
+  (good?"Pore size is similar within and between fields. ":(thin?"Some fields differ from others because the layer was spread unevenly. ":"")+(under?"Pore sizes vary widely: the gel was under-cured. ":"")+(over?"Some pores have nearly closed up: here, too long under UV. ":"")+"Make it again and change your method. ")+"Microscopy only checks length scales it can resolve. A gel can look even here and still vary at the nanoscale, which is where scattering helps.")})},
+
+powder:function(box){
+ $("mBrief").textContent="Look at several areas of the slide. Are the grains reasonably similar in size? (Simulated images.)";
+ var good=st.grinds>=40;
+ micro(box,function(c,f){var r=rng(300+f*17),i,mean=Math.max(7,32*Math.exp(-st.grinds/28)),spread=good?.12:.55;
+  for(i=0;i<Math.min(220,9000/(mean*mean));i++){var x=r()*440,y=r()*330,s=Math.max(2,mean*(1+gauss(r)*spread)),k;
+   c.beginPath();for(k=0;k<7;k++){var a=k*.898,q=s*(.8+r()*.4);c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath();c.fillStyle="#9c8157";c.fill();c.strokeStyle="#5d4a2c";c.stroke()}},
+ function(){conclude("Is the powder reasonably monodisperse?",["Yes","No"],good?0:1,
+  good?"The grains are similar in size in every field.":"There is a wide mix of grain sizes. Grind for longer and check again.")})},
+
+lipo:function(box){
+ $("mBrief").textContent="Dynamic light scattering (DLS) follows how fast the scattered light fluctuates. Smaller particles diffuse faster, so the correlation decays sooner. (Illustrative data.)";
+ var p=st.passes,size=Math.round(105+260*Math.exp(-p/3.5)),pdi=+(0.07+0.5*Math.exp(-p/4)).toFixed(2);
+ var run=btn("Run measurement",function(){
+  run.disabled=true;complete(key);
+  var a=canvas(440,280,"Correlation function"),b=canvas(440,280,"Intensity weighted size distribution, peak near "+size+" nm");
+  var d=el("div",null,"two");d.appendChild(a);d.appendChild(b);box.appendChild(d);
+  var t=el("table");t.innerHTML="<tr><th>Z-average diameter</th><td>"+size+" nm</td></tr><tr><th>Polydispersity index (PDI)</th><td>"+pdi+"</td></tr>";box.appendChild(t);
+  if(p%2===0)box.appendChild(el("p","You made an even number of passes, so the sample finished in the starting syringe. An odd number is usual, so that material which never crossed the membrane is not collected.","bad"));
+  plots=function(){
+   plot(a,[-1,5],[0,1],"log₁₀ delay time (µs)","Correlation",function(x){var tau=Math.pow(10,x)/(size*2.2);return .9*Math.exp(-2*tau/(1+pdi*tau*2))});
+   var w=Math.sqrt(Math.log(1+pdi))/2.303;
+   plot(b,[1,3.5],[0,1.1],"log₁₀ diameter (nm)","Relative intensity",function(x){return Math.exp(-Math.pow((x-Math.log10(size))/w,2)/2)})};
+  plots();
+  conclude("What does this tell you?",["Narrow size distribution, near the membrane size","Broad or oversized: extrude more"],(pdi<=.15&&size<=140)?0:1,
+   (pdi<=.15&&size<=140)?"A low PDI and a size close to the 100 nm pores show a fairly uniform sample. Remember that intensity weighting emphasises larger particles.":"The sample is still larger or more varied than you want. Make it again with more passes.")},"go");
+ box.appendChild(run)},
+
+surf:function(box){
+ var wt=100*st.powder/(st.powder+st.water);
+ if(sds){sdsSaxs(box,wt);return}
+ $("mBrief").textContent="Measure your "+wt.toFixed(2)+" wt% solution and a water background with SAXS, then subtract one from the other. (Illustrative data for a surfactant with very low X-ray contrast against water.)";
+ var run=btn("Run sample and background",function(){
+  run.disabled=true;complete(key);
+  var a=canvas(640,360,"Sample and water curves lie on top of each other"),b=canvas(640,360,"Background-subtracted data scatter around zero");
+  a.style.maxWidth=b.style.maxWidth="640px";
+  var key1=el("p","Teal: sample. Orange: water background.","mute");box.appendChild(a);box.appendChild(key1);box.appendChild(b);
+  function curve(q){return 1+.04/Math.pow(q*60,2)}
+  plots=function(){
+   var r=rng(5),r2=rng(91),r3=rng(33);
+   plot(a,[.01,.4],[0,2],"q (Å⁻¹)","Intensity (arb.)",function(q){return curve(q)+gauss(r)*.04},true);
+   plot(a,null,null,null,null,function(q){return curve(q)+gauss(r2)*.04},true,"--accent2");
+   plot(b,[.01,.4],[-1,1],"q (Å⁻¹)","Sample − water",function(){return gauss(r3)*.057},true)};
+  plots();
+  conclude("Why can you not see any structure?",["There are no micelles","Not enough contrast between sample and water","The balance was wrong"],1,
+   "Scattering depends on the difference in scattering length density. For X-rays that means electron density, and this surfactant is too close to water. Flat subtracted data therefore does not show that there are no micelles.");
+  var next=el("div");$("verdict").appendChild(next);
+  next.appendChild(el("h3","What would you try next?"));
+  var m=el("p",null,"msg");
+  next.appendChild(row(
+   btn("Count for longer",function(){say2("This reduces the noise, but does nothing to the contrast.",true)}),
+   btn("Wipe the capillary and repeat",function(){say2("Good practice, but the contrast is unchanged.",true)}),
+   btn("Remake in D₂O and use SANS",function(){say2("Yes. Neutrons see hydrogen and deuterium very differently, so a hydrogenated surfactant stands out strongly in D₂O. D₂O is about 10% denser than H₂O, so recalculate the mass you weigh.")})));
+  next.appendChild(m);function say2(x,bad){m.textContent=x;m.className="msg"+(bad?" bad":"")}},"go");
+ box.appendChild(run)}
+};
+
+/* SDS micelles: core-shell sphere (tail core, sulfate shell) with a simple low-q dip for charge repulsion.
+   Illustrative only. CMC of SDS in water at 25 °C is about 0.24 wt% */
+function sdsSaxs(box,wt){
+ var above=Math.max(0,wt-.24);
+ $("mBrief").textContent="Measure your "+wt.toFixed(2)+" wt% SDS solution and a water background with SAXS, then subtract one from the other. (Illustrative data.)";
+ function amp(q,R){var x=q*R;return 4.19*R*R*R*3*(Math.sin(x)-x*Math.cos(x))/(x*x*x)}
+ function I(q){var F=(.40-.334)*amp(q,22)+(.27-.40)*amp(q,17);return above/.76*F*F*(1-.6*Math.exp(-q*q/.0025))/1.6e6}
+ var run=btn("Run sample and background",function(){
+  run.disabled=true;complete(key);
+  var a=canvas(640,360,"SDS solution and water background"),b=canvas(640,360,"Background-subtracted SDS data");
+  a.style.maxWidth=b.style.maxWidth="640px";
+  box.appendChild(a);box.appendChild(el("p","Teal: sample. Orange: water background.","mute"));box.appendChild(b);
+  plots=function(){
+   var r=rng(5),r2=rng(91),r3=rng(33);
+   plot(a,[.01,.4],[0,2],"q (Å⁻¹)","Intensity (arb.)",function(q){return 1+I(q)+gauss(r)*.02},true);
+   plot(a,null,null,null,null,function(q){return 1+gauss(r2)*.02},true,"--accent2");
+   plot(b,[.01,.4],[-.2,1],"q (Å⁻¹)","Sample − water",function(q){return I(q)+gauss(r3)*.028},true)};
+  plots();
+  if(above<.1)conclude("What do you see?",["Clear micelle scattering","Little or no signal"],1,"Your concentration is below or close to the critical micelle concentration (about 0.24 wt%), so there are few or no micelles. Check your weighing.");
+  else conclude("Why does SDS show up when the generic surfactant did not?",["It was counted for longer","Its electron density differs enough from water","Water scatters less with SDS"],1,
+   "The electron-rich sulfate headgroups are above water and the hydrocarbon tails are below it, giving micelles a visible core-shell signal. The suppression at low q comes from repulsion between the charged micelles.")},"go");
+ box.appendChild(run)}
+
+var SUM={
+ gel:["Microscopy","Whether the gel is even enough to cut a representative piece that covers the beam, and whether there are large defects that could add scattering at low q.","Mesh size or other nanoscale structure."],
+ powder:["Microscopy","Whether the grains are fine and even enough to pack uniformly. Voids and grain surfaces can add strong low-q scattering.","Structure inside the grains."],
+ lipo:["DLS","An approximate size and spread to start a vesicle model from, and whether to extrude again before beamtime.","Bilayer thickness. DLS gives an intensity-weighted hydrodynamic size, so do not expect it to equal the SANS radius."],
+ surf:["SAXS","Whether X-rays have enough contrast. A flat result does not rule out micelles: plan the SANS contrast, for example by using D₂O.","How the sample will look with neutrons, because their contrast is different."]
+};
+var finished={};
+function complete(k){
+ finished[k]=true;
+ var done=Object.keys(S).filter(function(x){return finished[x]}),left=Object.keys(S).filter(function(x){return !finished[x]});
+ $("progress").textContent=left.length?done.length+" of 4 samples characterised. Still to do: "+left.map(function(x){return S[x].name.toLowerCase()}).join(", ")+".":"All four samples characterised.";
+ $("sumBox").hidden=$("summary").hidden=$("sumLink").hidden=false;
+ var t=$("sumTable");t.innerHTML="";
+ [["Sample","Useful to know for SANS","What it does not tell you"]].concat(done.map(function(x){return [S[x].name+" ("+SUM[x][0]+")",SUM[x][1],SUM[x][2]]})).forEach(function(cells,i){
+  var tr=el("tr");cells.forEach(function(c){var d=el(i?"td":"th",c);d.style.verticalAlign="top";tr.appendChild(d)});t.appendChild(tr)})}
+
+/* simple line or point plot; pass xr=null to overlay on the previous axes */
+function plot(cv,xr,yr,xl,yl,f,points,colour){
+ var c=cv.getContext("2d"),W=cv.width,H=cv.height,L=50,B=40,i;
+ if(xr){cv.ax=[xr,yr];c.clearRect(0,0,W,H);c.strokeStyle=css("--mute");c.fillStyle=css("--ink");c.lineWidth=1;c.font="12px IBM Plex Sans, sans-serif";
+  c.beginPath();c.moveTo(L,10);c.lineTo(L,H-B);c.lineTo(W-10,H-B);c.stroke();c.textAlign="center";
+  for(i=0;i<=4;i++){var vx=xr[0]+(xr[1]-xr[0])*i/4,vy=yr[0]+(yr[1]-yr[0])*i/4;
+   c.fillText(+vx.toFixed(2),L+(W-L-20)*i/4,H-B+15);c.fillText(+vy.toFixed(2),L-18,H-B-(H-B-10)*i/4+4)}
+  c.fillText(xl,(W+L)/2,H-6);c.save();c.translate(12,(H-B)/2);c.rotate(-Math.PI/2);c.fillText(yl,0,0);c.restore()}
+ xr=cv.ax[0];yr=cv.ax[1];c.strokeStyle=c.fillStyle=css(colour||"--accent");c.lineWidth=2;c.beginPath();
+ for(i=0;i<=120;i++){var x=xr[0]+(xr[1]-xr[0])*i/120,y=f(x),px=L+(W-L-20)*i/120,py=H-B-(H-B-10)*(y-yr[0])/(yr[1]-yr[0]);
+  py=Math.max(10,Math.min(H-B,py));
+  if(points)c.fillRect(px-1.5,py-1.5,3,3);else c[i?"lineTo":"moveTo"](px,py)}
+ if(!points)c.stroke()}
+
+addEventListener("themechange",function(){if(key){redraw();plots()}});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(key){redraw();plots()}});
+})();
+</script>
+<script>
+/* ---------- theme ---------- */
+(function(){var r=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)');
+function dark(){var t=r.dataset.theme;return t?t==='dark':m.matches}
+function label(){var d=dark();document.getElementById('themeIcon').textContent=d?'☀️':'🌙';document.getElementById('themeLabel').textContent=d?'Light mode':'Dark mode'}
+document.getElementById('theme').addEventListener('click',function(){r.dataset.theme=dark()?'light':'dark';label();window.dispatchEvent(new Event('themechange'))});
+m.addEventListener('change',label);label()})();
+
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../device-redirect.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysing data activity</title>
+<meta name="author" content="Lauren Matthews">
+<meta name="copyright" content="(c) 2026 Lauren Matthews">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!--
+  ISIS SANS 101
+  Copyright (c) 2026 Lauren Matthews.
+  Developed with the assistance of Claude (Anthropic).
+  Text and figures: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    https://creativecommons.org/licenses/by-sa/4.0/
+  Source code: MIT License (see LICENSE.txt at the site root).
+  Third-party material is excluded from these licences; see the credits page.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#14212b;--mute:#5a6b78;--line:#d3dce3;--accent:#0b6e79;--accent2:#c2410c;--soft:#e2f0f1;--grid:#e6ebef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}
+nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav button.themebtn:hover{border-color:var(--accent)}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+header,main,nav .in{max-width:1000px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+nav .in{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+nav a{padding:14px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,5vw,46px);margin:40px 0 10px}
+h2{font-size:28px;margin:0 0 6px}
+h3{font-size:18px;margin:24px 0 6px}
+.lede{color:var(--mute);max-width:none;margin:0 0 30px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section>p{max-width:none;color:var(--mute);margin:0 0 18px}
+a{color:var(--accent)}
+strong{color:var(--accent);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block;touch-action:none}
+label{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer;font-size:15px}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+input[type=range]{width:100%;accent-color:var(--accent);user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.steps button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+figcaption.note {text-align: center;width: 100%;}
+.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.out{font-size:22px;font-family:Newsreader,serif;font-weight:600}
+.warn{color:var(--accent2);font-weight:500}
+.bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:.9em}
+.tabs{display:flex;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 18px;font-weight:500;color:var(--mute);margin-bottom:-1px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+
+
+.rackb{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.rackb button{padding:6px 2px;font-weight:600}
+.rackb button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.rackb button.done::after{content:" ✓";color:#2e8b57}
+@media(max-width:600px){.rackb{grid-template-columns:repeat(5,1fr)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+select,input[type=number]{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.h{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-top:12px}
+.res{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.par{display:grid;grid-template-columns:22px minmax(0,1fr) 92px;gap:2px 8px;align-items:center;margin-top:8px;font-size:13px}
+.par input[type=range]{grid-column:2/4}.par code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:center}
+tr.best td{font-weight:700;color:var(--accent)}
+#img{width:100%;max-width:220px;image-rendering:pixelated;margin-top:6px}
+.good{color:#2e8b57;font-weight:600}.bad{color:var(--accent2);font-weight:600}
+.show{display:flex;gap:16px;justify-content:flex-end;font-size:13px;color:var(--mute)}
+.show input{vertical-align:-2px}
+[hidden]{display:none!important}
+#img{cursor:crosshair}
+#zoom{position:fixed;z-index:10;width:300px;background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);pointer-events:none;font-size:13px;color:var(--mute)}
+#zoom canvas{image-rendering:pixelated;margin-bottom:4px}
+#result{animation:pop .45s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#result{animation:none}}
+#cartoon svg{display:block;width:100%;max-width:700px;height:auto;margin:0 auto;font-family:inherit}
+#story{font-size:17px;margin:14px 0 0}
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a href="../practical_course.html">← Practical course</a>
+<a href="#pick">Choose a sample</a><a href="#guess">1. Guess</a><a href="#route">2. Analyse</a>
+<button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
+<header>
+<h1>Analysing ISIS SANS data</h1>
+<p class="lede">You measured the rack in IBEX and reduced it in Mantid. Now find out what is in each cuvette. <strong>Pick a sample, decide what features you can see, then either fit a model with sliders or index the Bragg peaks.</strong> The theory is on the <a href="data-analysis.html">data analysis page</a>.</p>
+</header>
+<main>
+<section id="pick" style="border-top:0;padding-top:0">
+<h2>Choose a sample</h2>
+<p>The data are I(q) with the empty cuvette (AT) already subtracted. All samples are at 25 °C. A tick appears when you solve one.</p>
+<div class="box"><div class="rackb" id="rack"></div>
+<div class="two" style="margin-top:16px"><div>
+<div class="res" id="about" style="margin-top:0"></div>
+<div class="h">2D detector pattern</div><canvas id="img" width="90" height="90" aria-label="2D scattering pattern. Hover to zoom"></canvas>
+<div class="note" style="margin-top:2px">Hover or touch the pattern to zoom.</div>
+<div id="zoom" hidden><canvas id="zimg" width="180" height="180" aria-hidden="true"></canvas><div id="zq"></div></div>
+</div><div><div class="show"><label><input type="checkbox" class="mk" checked> Markers</label><label><input type="checkbox" class="ln"> Lines</label></div><canvas id="dplot" width="760" height="440" aria-label="I(q) for the chosen sample"></canvas></div></div></div>
+</section>
+
+<section id="guess">
+<h2>1. Guess: what can you see?</h2>
+<p>Choose the features yourself first, then press <b>Analyse dataset</b> to compare. The automatic guess is only a place to start and can be wrong, especially for weak or noisy data.</p>
+<div class="box"><div class="two"><div>
+<div class="h" style="margin-top:0">Low-q region (0.006 – 0.01 Å⁻¹)</div><select id="gl"></select>
+<div class="h">Mid-q region (0.01 – 0.09 Å⁻¹)</div><select id="gm"></select>
+<div class="h">High-q region (above 0.09 Å⁻¹)</div><select id="gh"></select>
+<div class="h">Crystalline behaviour</div><select id="gx"></select>
+<div class="btns"><button type="button" class="pri" id="gAn">Analyse dataset</button></div>
+</div><div>
+<div class="res" id="gInfo" style="margin-top:0"></div>
+<div class="res" id="recs"></div>
+<div class="h">Where next?</div>
+<div class="btns" style="margin-top:6px"><button type="button" id="goFit">Fit a model with sliders</button><button type="button" id="goPk">Index the peaks</button></div>
+</div></div></div>
+</section>
+
+<section id="route">
+<h2>2. Analyse</h2>
+<p id="routeNote">Choose a route at the end of step 1.</p>
+
+<div class="box" id="fitBox" hidden>
+<div class="two"><div>
+<div class="h" style="margin-top:0">Model P(q)</div>
+<select id="model"></select>
+<div class="h">Structure factor S(q)</div>
+<select id="sq"><option value="">None</option><option value="hs">hardsphere</option><option value="hm">hayter_msa (charged spheres)</option></select>
+<p class="note">Tick the box beside a parameter to let Auto-fit change it. Names and units follow sasmodels (SLD in 10⁻⁶ Å⁻²).</p>
+<div id="pars"></div>
+<div class="btns"><button type="button" class="pri" id="auto">Auto-fit ticked</button><button type="button" id="reset">Reset</button><button type="button" id="ans">Show answer</button></div>
+</div><div>
+<div class="show"><label><input type="checkbox" class="mk" checked> Markers</label><label><input type="checkbox" class="ln"> Lines</label></div><canvas id="fplot" width="760" height="480" aria-label="Data and model"></canvas>
+<canvas id="rplot" width="760" height="170" aria-label="Residuals"></canvas>
+<div class="res" id="fres"></div>
+</div></div>
+<p class="note">Start from sliders that look about right, then auto-fit a few parameters at a time. A low χ² does not prove the model is correct: check that the values make physical sense and keep known SLDs fixed.</p>
+</div>
+
+<div class="box" id="pkBox" hidden>
+<div class="two"><div>
+<div class="h" style="margin-top:0">Peak shape</div><select id="ptype"><option>Gaussian</option><option>Lorentzian</option></select>
+<div class="h">Minimum fit half-width (Å⁻¹)</div><input type="number" id="pxl" value="0.002" step="0.0005" min="0.0005">
+<div class="h">Min q</div><input type="number" id="pq0" value="0.008" step="0.002">
+<div class="h">Max q</div><input type="number" id="pq1" value="0.08" step="0.005">
+<div class="h">Minimum height (cm⁻¹)</div><input type="number" id="phm" value="0.5" step="0.1">
+<div class="btns"><button type="button" class="pri" id="pRun">Extract and fit peaks</button></div>
+<div class="h">Your answer</div>
+<select id="myLat"></select>
+<div class="h">Lattice parameter or spacing (Å)</div><input type="number" id="myA" placeholder="d for lamellar, a for others">
+<p class="note">Lamellar d = 2π/q₁. Hexagonal a = 4π/(√3 q₁). Cubic a = 2π√(h²+k²+l²)/q. Tetragonal a = 2π/q₁.</p>
+<div class="btns"><button type="button" id="check">Check my answer</button><button type="button" id="pans">Show answer</button></div>
+<div class="res" id="pmsg" hidden></div>
+</div><div>
+<div class="show"><label><input type="checkbox" class="mk" checked> Markers</label><label><input type="checkbox" class="ln"> Lines</label></div><canvas id="pplot" width="760" height="460" aria-label="Fitted peak positions"></canvas>
+<div class="h">Fitted peaks</div><div class="res" id="ptab" style="margin-top:6px;overflow-x:auto"></div>
+<div class="h">Lattice match</div><div class="res" id="plat" style="margin-top:6px"></div>
+</div></div>
+</div>
+</section>
+
+<section id="result" hidden aria-live="polite">
+<h2>3. What you found</h2>
+<p id="resNote"></p>
+<div class="box"><div id="cartoon"></div><p id="story"></p>
+<p class="note">Cartoon only: not to scale unless stated.</p></div>
+</section>
+</main>
+<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">Simulated data from simple models with noise added. The fitting models are JavaScript versions that follow sasmodels names and units; this page does not run sasmodels itself (hayter_msa is a numerical rescaled-MSA solver, not the sasmodels code), so check real fits in SasView or sasmodels.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
+<script>
+/* ===== The sample rack: what is in each sample changer position, and how it scatters =====
+   Top row AT..TT is a set of teaching samples; the bottom row AB..TB are random mixed samples.
+   Intensities are in cm^-1 (approximate textbook formulas, not fitted to real data). */
+var SAMPLES=(function(){
+  var NAV=6.022e-7;                      /* molecules per A^3 for 1 mM */
+  var RHO={D2O:6.36,PS:1.41,AOT:0.4,ALKANE:-0.50,AIR:0,SDSTAIL:-0.4};
+  /* ---- maths helpers ---- */
+  function j1(x){                         /* Bessel J1 (Numerical Recipes) */
+    var ax=Math.abs(x),y,n,d;
+    if(ax<8){
+      y=x*x;
+      n=x*(72362614232.0+y*(-7895059235.0+y*(242396853.1+y*(-2972611.439+y*(15704.48260+y*(-30.16036606))))));
+      d=144725228442.0+y*(2300535178.0+y*(18583304.74+y*(99447.43394+y*(376.9991397+y))));
+      return n/d;
+    }
+    var z=8/ax,xx=ax-2.356194491;y=z*z;
+    var a1=1.0+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6))));
+    var a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));
+    var ans=Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);
+    return x<0?-ans:ans;
+  }
+  function fs(x){return x<1e-3?1-x*x/10:3*(Math.sin(x)-x*Math.cos(x))/(x*x*x)}   /* sphere amplitude */
+  function sinc(x){return Math.abs(x)<1e-4?1:Math.sin(x)/x}
+  function py(q,R,f){                      /* Percus-Yevick hard-sphere structure factor */
+    var A=2*q*R;
+    if(f<=0)return 1;
+    if(A<0.01)return Math.pow(1-f,4)/Math.pow(1+2*f,2);
+    var al=Math.pow(1+2*f,2)/Math.pow(1-f,4),be=-6*f*Math.pow(1+f/2,2)/Math.pow(1-f,4),ga=f*al/2;
+    var s=Math.sin(A),c=Math.cos(A);
+    var G=al*(s-A*c)/(A*A)+be*(2*A*s+(2-A*A)*c-2)/(A*A*A)+ga*(-Math.pow(A,4)*c+4*((3*A*A-6)*c+(A*A*A-6*A)*s+6))/Math.pow(A,5);
+    return 1/(1+24*f*G/A);
+  }
+  var NQ=3000,QMIN=2e-4,QMAX=1.0,LQ0=Math.log(QMIN),DL=Math.log(QMAX/QMIN)/(NQ-1);
+  function tabulate(fn){var t=new Float32Array(NQ);for(var i=0;i<NQ;i++)t[i]=fn(Math.exp(LQ0+i*DL));return t}
+  function look(t,q){
+    var u=(Math.log(Math.max(q,QMIN))-LQ0)/DL;if(u>=NQ-1)return t[NQ-1];
+    var i=Math.floor(u),f=u-i;return t[i]*(1-f)+t[i+1]*f;
+  }
+  /* ---- components: {iso:function(q)} or {aniso:function(qx,qy)} ---- */
+  function sphere(R,pd,phi,drho,hs){
+    return{iso:function(q){
+      var sw=0,sv=0,sf=0;
+      for(var k=-6;k<=6;k++){
+        var x=k*0.5,w=Math.exp(-x*x/2),r=R*(1+pd*x),V=4/3*Math.PI*r*r*r,f=fs(q*r);
+        sw+=w;sv+=w*V;sf+=w*V*V*f*f;
+      }
+      var Vm=sv/sw,F2=sf/sw;
+      return 1e8*(phi/Vm)*F2*drho*drho*1e-12*py(q,hs?R:0,hs?phi:0);
+    }};
+  }
+  function coreshell(Rc,t,rc,rs,rm,n,Rhs,phiEff){       /* n in A^-3 */
+    var Rt=Rc+t,Vc=4/3*Math.PI*Rc*Rc*Rc,Vt=4/3*Math.PI*Rt*Rt*Rt;
+    return{iso:function(q){
+      var F=((rc-rs)*Vc*fs(q*Rc)+(rs-rm)*Vt*fs(q*Rt))*1e-6;
+      return 1e8*n*F*F*py(q,Rhs,phiEff);
+    }};
+  }
+  function micelle(C,cmc,nagg){                          /* SDS-like micelles, C in mM */
+    var n=Math.max(0,(C-cmc)/nagg)*NAV,Rhs=32,phi=Math.min(0.4,n*4/3*Math.PI*Rhs*Rhs*Rhs);
+    if(n<=0)return{iso:function(){return 0}};
+    return coreshell(17,5,RHO.SDSTAIL,3.0,RHO.D2O,n,Rhs,phi);
+  }
+  function cylIso(R,L,phi,drho){
+    var V=Math.PI*R*R*L;
+    return{iso:function(q){
+      var s=0,N=60;
+      for(var i=0;i<N;i++){
+        var a=(i+0.5)/N*Math.PI/2,sa=Math.sin(a),ca=Math.cos(a),x=q*R*sa;
+        var F=(x<1e-4?1:2*j1(x)/x)*sinc(q*L*ca/2);s+=F*F*sa;
+      }
+      return 1e8*phi*V*drho*drho*1e-12*s*(Math.PI/2/N);
+    }};
+  }
+  function cylAligned(R,L,phi,drho,psi0,spread){
+    var V=Math.PI*R*R*L,pre=1e8*phi*V*drho*drho*1e-12,P=[],W=[],sw=0;
+    for(var k=-4;k<=4;k++){var x=k*0.75,w=Math.exp(-x*x/2);P.push(psi0+x*spread);W.push(w);sw+=w}
+    return{aniso:function(qx,qy){
+      var s=0;
+      for(var i=0;i<P.length;i++){
+        var ax=Math.cos(P[i]),ay=Math.sin(P[i]),par=qx*ax+qy*ay,perp=Math.abs(qx*ay-qy*ax),x=perp*R;
+        var F=(x<1e-4?1:2*j1(x)/x)*sinc(par*L/2);s+=W[i]*F*F;
+      }
+      return pre*s/sw;
+    }};
+  }
+  function peaks(q1,ratios,heights,wid){
+    return{iso:function(q){
+      var s=0;
+      for(var i=0;i<ratios.length;i++){var qi=q1*ratios[i],w=Math.max(wid,0.02*qi),d=(q-qi)/w;if(Math.abs(d)<6)s+=heights[i]*Math.exp(-d*d/2)}
+      return s;
+    }};
+  }
+  var HEXR=[1,Math.sqrt(3),2,Math.sqrt(7),3],HEXH=[60,30,18,9,6];
+  var CUBR=[Math.sqrt(2),Math.sqrt(3),2,Math.sqrt(6),Math.sqrt(8),3],CUBH=[60,40,25,14,10,6];
+  var LAMR=[1,2,3,4],LAMH=[70,30,16,8];
+  function lamellar(d,h){return peaks(2*Math.PI/d,LAMR,LAMH.map(function(x){return x*(h||1)}),0.0008)}
+  function hexagonal(a,h){return peaks(4*Math.PI/(Math.sqrt(3)*a),HEXR,HEXH.map(function(x){return x*(h||1)}),0.0008)}
+  function cubic(a,h){return peaks(2*Math.PI/a,CUBR,CUBH.map(function(x){return x*(h||1)}),0.0008)}
+  /* ---- turn a list of components into a function of (qx,qy) ---- */
+  function evaluator(list){
+    list.forEach(function(c){if(c.iso&&!c.tab)c.tab=tabulate(c.iso)});
+    return function(qx,qy){
+      var q=Math.sqrt(qx*qx+qy*qy),s=0;
+      for(var i=0;i<list.length;i++){var c=list[i];s+=c.iso?look(c.tab,q):c.aniso(qx,qy)}
+      return s;
+    };
+  }
+  /* ---- the rack ---- */
+  var letters='ABCDEFGHIJKLMNOPQRST'.split(''),RACK={},ORDER=[];
+  function add(pos,name,note,o){
+    o.id=pos;o.name=name;o.note=note;o.inc=o.inc===undefined?0.05:o.inc;o.trans=o.trans||0.88;
+    RACK[pos]=o;ORDER.push(pos);
+  }
+  /* microemulsion droplets: water core 40 A, AOT shell 11 A, 8 % droplets in alkane */
+  function me(rhoCore){var Rt=51,Vt=4/3*Math.PI*Rt*Rt*Rt;return[coreshell(40,11,rhoCore,RHO.AOT,RHO.ALKANE,0.08/Vt,Rt,0.08)]}
+  add('AT','Empty cuvette','Quartz cuvette with nothing in it',{comps:[],inc:0.004,trans:0.98});
+  add('BT','D2O','Heavy water: flat incoherent background only',{comps:[],inc:0.05});
+  add('CT','0.6 CMC h-SDS in D2O','Below the CMC: no micelles, looks like D2O',{comps:[micelle(0.6*8.2,8.2,64)],inc:0.052});
+  add('DT','1.1 CMC h-SDS in D2O','Just above the CMC: very few micelles',{comps:[micelle(1.1*8.2,8.2,64)],inc:0.052});
+  add('ET','10 CMC h-SDS in D2O','Micelles with a weak interaction peak',{comps:[micelle(10*8.2,8.2,64)],inc:0.06,trans:0.87});
+  add('FT','Latex in D2O, r = 100 nm, 5 % (v/v)','Polydispersity 0.01: sharp form-factor rings',{comps:[sphere(1000,0.01,0.05,RHO.PS-RHO.D2O,true)],inc:0.06,trans:0.65});
+  add('GT','Latex in D2O, r = 100 nm, 50 % (v/v)','Polydispersity 0.01: dense, strong structure factor',{comps:[sphere(1000,0.01,0.5,RHO.PS-RHO.D2O,true)],inc:0.1,trans:0.30});
+  add('HT','AOT / D2O / n-alkane microemulsion','D2O core: the droplet cores scatter strongly',{comps:me(RHO.D2O),inc:0.08,trans:0.82});
+  add('IT','AOT / D2O / n-alkane, core matched to alkane','D2O/H2O core matches the n-alkane: only the AOT shell is seen',{comps:me(RHO.ALKANE),inc:0.2,trans:0.8});
+  add('JT','AOT / D2O / n-alkane, core matched to AOT','D2O/H2O core matches AOT: the droplet looks like a solid sphere',{comps:me(RHO.AOT),inc:0.2,trans:0.8});
+  add('KT','AOT / D2O / n-alkane, core matched to air','D2O/H2O core has SLD 0 (air)',{comps:me(RHO.AIR),inc:0.2,trans:0.8});
+  add('LT','Unaligned cylinders','Rods in D2O, random orientations: rings',{comps:[cylIso(25,500,0.01,5.56)],inc:0.06,trans:0.85});
+  add('MT','Aligned cylinders','Rods in D2O aligned vertically: streak across the detector',{comps:[cylAligned(25,500,0.01,5.56,Math.PI/2,0.08)],inc:0.06,trans:0.85});
+  add('NT','Surfactant crystalline lamellar phase','Bragg rings, spacing d = 400 A',{comps:[lamellar(400)],inc:0.15,trans:0.8});
+  add('OT','Surfactant crystalline hexagonal phase','Bragg rings in the ratio 1 : sqrt(3) : 2 : sqrt(7)',{comps:[hexagonal(500)],inc:0.15,trans:0.8});
+  add('PT','Surfactant crystalline cubic phase','Bragg rings in the ratio sqrt(2) : sqrt(3) : 2 : sqrt(6)',{comps:[cubic(600)],inc:0.15,trans:0.8});
+  /* gel phases: crystalline (lamellar-like rings) below the transition, micelles above it */
+  [['QT',20],['RT',50],['ST',80],['TT',120]].forEach(function(g){
+    add(g[0],'Gel-like phase, melts at about '+g[1]+' C','Crystalline below '+g[1]+' C, micelles above (follows TEMP_1)',
+      {gel:{Tm:g[1],cr:[lamellar(350,1.2)],mic:[micelle(160,8.2,70)]},inc:0.12,trans:0.82});
+  });
+  /* bottom row: random mixed samples */
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  var KINDS=['spheres','micelles','cylinders','aligned rods','lamellar','hexagonal','cubic','dense spheres'];
+  letters.forEach(function(l,i){
+    var r=rng(1000+i*77),n=1+(r()<0.45?1:0),comps=[],desc=[];
+    function pick(){
+      var k=KINDS[Math.floor(r()*KINDS.length)],u=function(a,b){return a+(b-a)*r()};
+      if(k==='spheres'){var R=u(30,400);comps.push(sphere(R,u(0.05,0.2),u(0.005,0.06),u(1.5,5),false));desc.push('spheres')}
+      else if(k==='dense spheres'){var R2=u(40,200);comps.push(sphere(R2,u(0.05,0.12),u(0.2,0.4),u(1.5,5),true));desc.push('concentrated spheres')}
+      else if(k==='micelles'){comps.push(micelle(u(30,200),8.2,u(50,90)));desc.push('micelles')}
+      else if(k==='cylinders'){comps.push(cylIso(u(15,60),u(150,800),u(0.005,0.04),u(2,5.5)));desc.push('rods')}
+      else if(k==='aligned rods'){comps.push(cylAligned(u(15,50),u(200,800),u(0.005,0.04),u(2,5.5),u(0,Math.PI),u(0.05,0.2)));desc.push('aligned rods')}
+      else if(k==='lamellar'){comps.push(lamellar(u(250,600),u(0.3,1)));desc.push('lamellar phase')}
+      else if(k==='hexagonal'){comps.push(hexagonal(u(300,600),u(0.3,1)));desc.push('hexagonal phase')}
+      else{comps.push(cubic(u(350,700),u(0.3,1)));desc.push('cubic phase')}
+    }
+    for(var j=0;j<n;j++)pick();
+    var pos=l+'B';
+    add(pos,'Mixed sample '+(i+1),desc.join(' + '),{comps:comps,inc:0.05+0.1*r(),trans:0.7+0.25*r()});
+  });
+  /* ---- public: evaluator for a sample at a temperature ---- */
+  var cache={};
+  function make(s,T){
+    var key=s.id,f=0;
+    if(s.gel){f=1/(1+Math.exp((T-s.gel.Tm)/0.8));key+=':'+Math.round(f*40)}
+    if(cache[key])return cache[key];
+    var ev;
+    if(s.gel){
+      var ec=evaluator(s.gel.cr),em=evaluator(s.gel.mic),ff=Math.round(f*40)/40;
+      ev=function(qx,qy){return ff*ec(qx,qy)+(1-ff)*em(qx,qy)+s.inc};
+    }else{
+      var e0=evaluator(s.comps);ev=function(qx,qy){return e0(qx,qy)+s.inc};
+    }
+    var o={ev:ev,key:key};cache[key]=o;return o;
+  }
+  return{rack:RACK,order:ORDER,get:function(pos){return pos&&RACK[String(pos).toUpperCase()]||null},make:make};
+})();
+
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),PI=Math.PI;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/* ---- Port of GuessQ guessing_window.py: scipy/numpy helpers ---- */
+const gMean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function gPoly1(x,y){const mx=gMean(x),my=gMean(y);let sxx=0,sxy=0;for(let i=0;i<x.length;i++){sxx+=(x[i]-mx)**2;sxy+=(x[i]-mx)*(y[i]-my)}const m=sxy/sxx;return[m,my-m*mx]}
+function gSolve(A,m){for(let i=0;i<m;i++){let p=i;for(let r=i+1;r<m;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=i+1;r<m;r++){const f=A[r][i]/(A[i][i]||1e-30);for(let c=i;c<=m;c++)A[r][c]-=f*A[i][c]}}
+ const x=new Array(m).fill(0);for(let i=m-1;i>=0;i--){let s=A[i][m];for(let c=i+1;c<m;c++)s-=A[i][c]*x[c];x[i]=s/(A[i][i]||1e-30)}return x}
+function gLsq(ts,ys,order){const m=order+1,A=Array.from({length:m},()=>new Array(m+1).fill(0));
+ for(let k=0;k<ts.length;k++){const pw=[1];for(let j=1;j<2*m;j++)pw.push(pw[j-1]*ts[k]);for(let a=0;a<m;a++){for(let b=0;b<m;b++)A[a][b]+=pw[a+b];A[a][m]+=pw[a]*ys[k]}}return gSolve(A,m)}
+/* scipy.signal.savgol_filter, mode='interp' */
+function gSavgol(y,w,order){const n=y.length,h=(w-1)/2,out=new Array(n),ts=Array.from({length:w},(_,k)=>k-h);
+ const fit=s=>gLsq(ts,y.slice(s,s+w),order),ev=(c,t)=>c.reduce((s,v,j)=>s+v*t**j,0);
+ const c0=fit(0),c1=fit(n-w);for(let i=0;i<n;i++){if(i<h)out[i]=ev(c0,i-h);else if(i>=n-h)out[i]=ev(c1,i-(n-w)-h);else out[i]=gLsq(ts,y.slice(i-h,i+h+1),order)[0]}return out}
+function gProm(x,p){let lm=x[p],lb=p,i=p;while(i>=0&&x[i]<=x[p]){if(x[i]<lm){lm=x[i];lb=i}i--}let rm=x[p],rb=p;i=p;while(i<x.length&&x[i]<=x[p]){if(x[i]<rm){rm=x[i];rb=i}i++}return{pr:x[p]-Math.max(lm,rm),lb,rb}}
+/* scipy.signal.find_peaks: height, distance, prominence applied in scipy's order */
+function gFind(x,o){o=o||{};const n=x.length;let pk=[];
+ for(let i=1;i<n-1;i++){if(x[i-1]<x[i]){let a=i+1;while(a<n-1&&x[a]===x[i])a++;if(x[a]<x[i]){pk.push(Math.floor((i+a-1)/2));i=a}}}
+ if(o.height!==undefined)pk=pk.filter(p=>x[p]>=o.height);
+ if(o.distance>1&&pk.length>1){const N=pk.length,keep=new Array(N).fill(1),ord=pk.map((_,i)=>i).sort((a,b)=>x[pk[a]]-x[pk[b]]);
+  for(let t=N-1;t>=0;t--){const j=ord[t];if(!keep[j])continue;let k=j-1;while(k>=0&&pk[j]-pk[k]<o.distance){keep[k]=0;k--}k=j+1;while(k<N&&pk[k]-pk[j]<o.distance){keep[k]=0;k++}}pk=pk.filter((_,i)=>keep[i])}
+ if(o.prominence!==undefined)pk=pk.filter(p=>gProm(x,p).pr>=o.prominence);return pk}
+/* scipy.signal.peak_widths (rel_height) */
+function gWidth(x,p,rel){const{pr,lb,rb}=gProm(x,p),h=x[p]-pr*rel;let i=p;while(i>lb&&x[i]>h)i--;let l=i;if(h>x[i])l+=(h-x[i])/(x[i+1]-x[i]);i=p;while(i<rb&&x[i]>h)i++;let r=i;if(h>x[i])r-=(h-x[i])/(x[i-1]-x[i]);return r-l}
+const gPct=(a,p)=>{const s=a.slice().sort((u,v)=>u-v),k=p/100*(s.length-1),f=Math.floor(k),c=Math.min(f+1,s.length-1);return s[f]+(s[c]-s[f])*(k-f)};
+const gClose=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<=1e-8+0.1*Math.abs(b[i]));
+
+/* ---- Shared high-q background + Porod slope estimator ----
+   Fits I = K q^-n + B for any model, with no per-model branching. B is found by minimising a
+   chi-square-like cost evaluated in LINEAR space over EVERY point in the window, so a large B
+   cannot win simply by pushing points out of the fit; (K,n) then come from an unweighted log-log
+   fit of I-B over the points that stand clear of the noise. Every exit is bounds-checked, so the
+   caller never receives a non-finite slope or background. */
+function porodSlopeFit(qs,Is,relNoise){
+ const N=qs.length,bad={n:0,B:0,K:0,nPts:0,decades:0,r2:0,flat:true,lowConf:true,ok:false};
+ if(N<4)return bad;
+ const rn=(relNoise>0&&isFinite(relNoise))?Math.min(Math.max(relNoise,.01),.5):.05;
+ const lqs=qs.map(Math.log10),Imin=Math.min(...Is);
+ const shape=B=>{const xs=[],ys=[];
+  for(let i=0;i<N;i++){const s=Is[i]-B;if(s>3*rn*Math.max(Is[i],1e-300)){xs.push(lqs[i]);ys.push(Math.log10(s))}}
+  if(xs.length<4)return null;const[m,b]=gPoly1(xs,ys);if(!isFinite(m)||!isFinite(b))return null;
+  const K=Math.pow(10,b);if(!isFinite(K)||K<=0)return null;
+  return{n:-m,K,xs,ys,nPts:xs.length,decades:xs[xs.length-1]-xs[0]}};
+ const cost=B=>{const sh=shape(B);if(!sh)return{e:Infinity,sh:null};let e=0;
+  for(let i=0;i<N;i++){const md=sh.K*Math.pow(qs[i],-sh.n)+B,d=(Is[i]-md)/(rn*Math.max(Is[i],1e-300));e+=d*d}
+  return{e:isFinite(e)?e/N:Infinity,sh}};
+ const Bmax=Math.max(0,Imin*1.02);let best={e:Infinity,B:0,sh:null};
+ const probe=B=>{const c=cost(B);if(c.e<best.e)best={e:c.e,B,sh:c.sh}};
+ /* a tail that has levelled off (first and second half of the last ~20% agree within 15%) is flat background:
+    take B straight from it. The search below would otherwise trade B against the slope, because the points where
+    the signal has fallen to the background level carry no information, and settle on a B that is too low and a slope that is too shallow. */
+ let plateau=false;{const kt=Math.max(6,Math.round(N*.2));
+  if(N>=2*kt){const h2=kt>>1,m1=gMean(Is.slice(N-kt,N-h2)),m2=gMean(Is.slice(N-h2)),r=m1/m2;
+   if(r<1.15&&r>.87){const pl=gMean(Is.slice(N-kt)),c=cost(pl);if(c.sh){best={e:c.e,B:pl,sh:c.sh};plateau=true;for(let k=1;k<=30;k++)probe(pl*(1-.2*k/30))}}}}
+ if(!plateau){probe(0);for(let k=1;k<=80;k++)probe(Bmax*k/80)}
+ if(!plateau&&best.sh&&Bmax>0){const st=Bmax/80,gr=(Math.sqrt(5)-1)/2;let lo=Math.max(0,best.B-st),up=Math.min(Bmax,best.B+st);
+  let c=up-gr*(up-lo),d=lo+gr*(up-lo),fc=cost(c).e,fd=cost(d).e;
+  for(let it=0;it<40&&up-lo>Bmax*1e-5;it++){if(fc<fd){up=d;d=c;fd=fc;c=up-gr*(up-lo);fc=cost(c).e}else{lo=c;c=d;fc=fd;d=lo+gr*(up-lo);fd=cost(d).e}}
+  probe((lo+up)/2)}
+ const sh=best.sh;if(!sh||!isFinite(sh.n))return bad;
+ const my=gMean(sh.ys),mx=gMean(sh.xs);let ssr=0,sst=0;
+ sh.ys.forEach((v,i)=>{ssr+=(v-(my-sh.n*(sh.xs[i]-mx)))**2;sst+=(v-my)**2});
+ const r2=sst>0?Math.max(0,Math.min(1,1-ssr/sst)):0,ok=isFinite(sh.n)&&sh.n>-.5&&sh.n<8;
+ return{n:ok?sh.n:0,B:isFinite(best.B)?best.B:0,K:sh.K,nPts:sh.nPts,decades:sh.decades,r2,
+  flat:!ok||sh.nPts<4||sh.n<.5,lowConf:sh.decades<.25||sh.nPts<6||r2<.5,ok}}
+
+/* ---- Feature extraction (GuessQ rules, with the fixes noted in the page text) ---- */
+const gInterp=(a,ip)=>{const i=Math.max(0,Math.min(a.length-2,Math.floor(ip)));return a[i]+(a[i+1]-a[i])*(ip-i)};
+function gWidthIp(x,p,rel){const{pr,lb,rb}=gProm(x,p),h=x[p]-pr*rel;let i=p;while(i>lb&&x[i]>h)i--;let l=i;if(h>x[i])l+=(h-x[i])/(x[i+1]-x[i]);i=p;while(i<rb&&x[i]>h)i++;let r=i;if(h>x[i])r-=(h-x[i])/(x[i-1]-x[i]);return{l,r,pr}}
+function guessAnalyse(qIn,IIn,opt){opt=opt||{};const SHARP=opt.sharp>0?opt.sharp:.1,DROP=.5,PROM=.1;
+ const ix=qIn.map((_,i)=>i).filter(i=>qIn[i]>0&&IIn[i]>0).sort((a,b)=>qIn[a]-qIn[b]),q=ix.map(i=>qIn[i]),I=ix.map(i=>IIn[i]);
+ if(q.length<10)return null;const lq=q.map(Math.log10),lI=I.map(Math.log10),lowT=0.01,hiT=0.09;
+ const pick=f=>q.map((_,i)=>i).filter(i=>f(q[i])),iL=pick(v=>0.006<v&&v<lowT),iH=pick(v=>v>hiT),iA=pick(v=>v>=lowT),info={SHARP};
+ /* low-q slope (unchanged) */
+ let lowSlope=0;const lqL=iL.map(i=>lq[i]),lIL=iL.map(i=>lI[i]);info.nLow=iL.length;
+ if(lqL.length>3){const[m,b]=gPoly1(lqL,lIL);let ssr=0,sst=0;const my=gMean(lIL);lIL.forEach((v,i)=>{ssr+=(v-(m*lqL[i]+b))**2;sst+=(v-my)**2});const r2=sst>0?1-ssr/sst:0;
+  const nd=Math.max(1,Math.trunc(lIL.length*.5)),hasPk=gFind(lIL,{distance:nd}).length>0,hasTr=gFind(lIL.map(v=>-v),{distance:nd}).length>0;info.lowR2=r2;
+  if(r2<.8||hasPk||hasTr)lowSlope=0;
+  else{let w=Math.max(5,Math.trunc(lIL.length*.4));if(w%2===0)w++;if(w>lIL.length)w=lIL.length%2!==0?lIL.length:lIL.length-1;let s=m;
+   if(w>=5&&w>2){try{s=gPoly1(lqL,gSavgol(lIL,w,2))[0]}catch(e){s=m}}
+   lowSlope=Math.abs(s)<.15?0:-s}}
+ let li=lowSlope<=.9?0:lowSlope<=1.5?1:lowSlope<=2.5?2:lowSlope<=3.8?3:lowSlope<=4.2?4:5;info.lowSlope=lowSlope;
+ /* every peak at q >= 0.01: width is measured in linear q at half prominence, as dq/q */
+ const qA=iA.map(i=>q[i]),lA=iA.map(i=>lI[i]),lin=iA.map(i=>I[i]),pks=[];
+ /* noise level from the scatter of second differences of log I; a peak must stand 6 sigma clear of it */
+ const d2=[];for(let i=1;i<lA.length-1;i++)d2.push(Math.abs(lA[i-1]-2*lA[i]+lA[i+1]));d2.sort((a,b)=>a-b);
+ const sigma=d2.length?1.4826*d2[Math.floor(d2.length/2)]/Math.sqrt(6):0,PR=Math.max(PROM,6*sigma);info.sigma=sigma;info.prom=PR;
+ if(qA.length>5){const bg=gPct(lA,15);gFind(lA,{distance:Math.max(1,Math.trunc(lA.length*.03)),prominence:PR}).forEach(p=>{
+   const w=gWidthIp(lin,p,.5),dq=gInterp(qA,w.r)-gInterp(qA,w.l),runMax=Math.max(...lI.slice(0,iA[p]+1).slice(0,iA[p])),drop=runMax-lA[p];
+   pks.push({q:qA[p],I:I[iA[p]],ratio:dq/qA[p],wIdx:w.r-w.l,prom:gProm(lA,p).pr,drop,sharp:dq/qA[p]<SHARP,above:lA[p]>=bg+.25,mid:qA[p]<=hiT})})
+  /* broad bumps (form-factor oscillations of polydisperse particles, plus background) can be only 0.05-0.1 decades high, which is
+     inside the point-to-point noise. Look for them on a smoothed curve, where the same bump is many sigma clear. Only
+     features wider than the sharp-peak limit are added, so Bragg-peak detection is unaffected. */
+  if(qA.length>=15){const w0=Math.min(9,qA.length%2?qA.length:qA.length-1),sm=gSavgol(lA,w0,2),rs=lA.map((v,i)=>Math.abs(v-sm[i])).sort((a,b)=>a-b),ss=1.4826*rs[Math.floor(rs.length/2)],PRs=Math.max(.03,2.2*ss),lsm=sm.map(v=>Math.pow(10,v));
+   gFind(sm,{distance:Math.max(1,Math.trunc(sm.length*.03)),prominence:PRs}).forEach(p=>{if(pks.some(k=>Math.abs(k.q/qA[p]-1)<.05))return;
+    if(!(lA[p]>=bg+.25))return;const w=gWidthIp(lsm,p,.5),dq=gInterp(qA,w.r)-gInterp(qA,w.l),ratio=dq/qA[p];if(!(ratio>=SHARP))return;
+    const drop=Math.max(...lI.slice(0,iA[p]))-lA[p];
+    pks.push({q:qA[p],I:I[iA[p]],ratio,wIdx:w.r-w.l,prom:gProm(sm,p).pr,drop,sharp:false,above:lA[p]>=bg+.25,mid:qA[p]<=hiT,smooth:true})})}}
+ info.broad=pks.filter(p=>!p.sharp);
+ /* high-q slope: skip any form-factor oscillation, fit I = K q^-n + B (B = flat background), and call the region
+    background dominated when the tail has levelled off, since no Porod slope can be read from it then */
+ const lastOsc=Math.max(0,...pks.filter(p=>!p.sharp&&p.drop>=DROP&&p.q>hiT).map(p=>p.q));
+ info.lastOsc=lastOsc;
+ /* trim past the last form-factor oscillation, but only while enough range survives to read a slope from */
+ let iHs=iH;
+ if(lastOsc>0){const t=iH.filter(i=>q[i]>lastOsc*1.05);
+  if(t.length>=10&&lq[t[t.length-1]]-lq[t[0]]>=.3)iHs=t;else info.trimSkipped=true}
+ const hf=porodSlopeFit(iHs.map(i=>q[i]),iHs.map(i=>I[i]),Math.LN10*info.sigma);
+ let hs=hf.n,flat=hf.flat,Bh=hf.B;
+ info.nHigh=hf.nPts||iHs.length;info.highSlope=hs;info.highFlat=flat;info.highB=Bh;
+ info.highR2=hf.r2;info.highDec=hf.decades;info.highLowConf=hf.lowConf;
+ /* a short or noisy Porod range is reported with a caveat, not discarded as "background dominated" */
+ if(!flat&&hf.lowConf)info.highNote=`only ${hf.nPts} points over ${hf.decades.toFixed(2)} decades stand clear of the background (R² = ${hf.r2.toFixed(2)}), so this slope is indicative only`;
+ if(lastOsc>0&&hs>=4.4){hs=4;info.highNote='slope steepened by a form-factor minimum; taken as 4'}
+ else if(hs>=4.4&&hs<5.5)info.highNote=`slope ${hs.toFixed(2)} is steeper than 4, but over a finite window residual form-factor decay routinely does this to a smooth interface, so it is read as Porod rather than a violation`;
+ /* Porod bin runs 3.7-5.5. Porod's law gives exactly 4 for a smooth sharp interface; real data rarely
+    returns 4.00, and a finite window, residual form-factor decay or slight background over-subtraction
+    push the measured exponent to 4.5-5 with no diffuse interface present. A rough interface needs a
+    slope clearly below ~3.7, and a genuine Porod violation (diffuse interface) needs about 5.5 or steeper. */
+ let hi=flat?0:hs<=.9?0:hs<=1.5?1:hs<=2.5?2:hs<3.7?3:hs<5.5?4:5;
+ /* crystalline lattice from sharp peaks only (a form-factor oscillation or S(q) peak is never a Bragg peak) */
+ let xp=pks.filter(p=>p.sharp&&p.above);const S=Math.sqrt;
+ /* lattice-guided search for weak higher orders: each lattice predicts where the next reflections fall, and those positions are
+    checked for a bump measured against the local noise, so faint orders are found without lowering the global threshold */
+ const FULL=[[0,[1,2,3,4,5,6]],[1,[1,S(3),2,S(7),3,S(12)]],[2,[1,S(2),2,S(5),S(8),3]],[3,[1,S(2),S(3),2,S(5),S(6)]],[5,[1,2/S(3),S(8/3),S(11/3),2,S(16/3)]],[6,[1,S(1.5),S(2),S(3),2,S(4.5)]],[7,[1,S(8/3),S(11/3),4/S(3),S(19/3),S(8)]],[8,[1,S(4/3),S(7/3),S(8/3),S(10/3),S(11/3)]]];
+ const weakAt=v=>{const win=[],lo=[],hi=[];for(let k=0;k<qA.length;k++){const f=qA[k]/v;if(Math.abs(f-1)<=.04)win.push(k);else if(f>=.84&&f<=.93)lo.push(k);else if(f>=1.07&&f<=1.16)hi.push(k)}
+   if(win.length<2||lo.length<2||hi.length<2)return null;
+   const near=[];for(let k=0;k<qA.length;k++)if(Math.abs(qA[k]/v-1)<=.2)near.push(k);const d=[];for(let t=1;t<near.length-1;t++)d.push(Math.abs(lA[near[t]-1]-2*lA[near[t]]+lA[near[t]+1]));d.sort((a,b)=>a-b);
+   const sl=d.length>4?1.4826*d[Math.floor(d.length/2)]/Math.sqrt(6):info.sigma,base=gMean(lo.concat(hi).map(k=>lA[k])),top=win.reduce((a,k)=>lA[k]>lA[a]?k:a,win[0]),ex=lA[top]-base;
+   if(top===win[0]||top===win[win.length-1])return null;
+   if(ex<Math.max(.04,4*sl)||win.filter(k=>lA[k]>base+2*sl).length<2)return null;return{q:qA[top],I:lin[top],ratio:0,dqq:0,weak:true}};
+ if(xp.length>=1&&qA.length>20){const q1=xp[0].q,qmax=qA[qA.length-1];let bw=null;
+  FULL.forEach(([k,r])=>{const preds=r.map(x=>q1*x).filter(v=>v<=qmax);if(!xp.every(p=>preds.some(v=>Math.abs(p.q/v-1)<.05)))return;
+   const found=[];let top=-1;preds.forEach((v,j)=>{if(xp.some(p=>Math.abs(p.q/v-1)<.05)){top=j;return}const w=weakAt(v);if(w){found.push(w);top=j}});
+   const need=xp.length>=2?1:2,score=(xp.length+found.length)/(top+1);if(found.length>=need&&score>=.6&&(!bw||score>bw.score))bw={k,found,score}});
+  if(bw){xp=xp.concat(bw.found).sort((a,b)=>a.q-b.q);info.weakLattice=bw.k}}
+ xp=xp.slice().sort((a,b)=>a.q-b.q).reduce((m,p)=>{const l=m[m.length-1];if(l&&p.q/l.q-1<.04){if(p.I>l.I)m[m.length-1]=p}else m.push(p);return m},[]);
+ const qp=xp.map(p=>p.q),idx=qp.map(v=>v/qp[0]),i3=idx.slice(0,3);let xi=10,lat=false;
+ const T=[[1,[1,S(3),2]],[2,[1,S(2),2]],[3,[1,S(2),S(3)]],[4,[S(2),S(4),S(6)]],[5,[S(3),S(4),S(8)]],[6,[S(2),S(3),S(4)]],[7,[S(3),S(8),S(11)]],[8,[S(6),S(8),S(14)]]];
+ if(xp.length>=3){if(gClose(i3,[1,2,3])||(idx[1]/idx[0]>1.8&&idx[1]/idx[0]<2.2)){xi=0;lat=true}
+  else{let best=null;T.forEach(([k,r])=>{const e=Math.max(...i3.map((v,i)=>Math.abs(v/(r[i]/r[0])-1)));if(e<=.1&&(!best||e<best.e))best={k,e}});if(best){xi=best.k;lat=true}else xi=9}}
+ else if(xp.length>1)xi=9;
+ info.peaks=xp.map(p=>({q:p.q,I:p.I,ratio:p.q/qp[0],dqq:p.ratio,weak:!!p.weak}));
+ /* mid-q class: crystalline (3) / broad correlation peak (2) / oscillations (1) / featureless (0) */
+ const midP=pks.filter(p=>p.mid),sharpMid=midP.filter(p=>p.sharp),broadMid=midP.filter(p=>!p.sharp).sort((a,b)=>b.prom-a.prom),broadHi=pks.filter(p=>!p.mid&&!p.sharp&&p.drop>=DROP);
+ let mi=0;info.midText='no peak in the mid-q window';
+ if(lat){mi=3;info.midText='sharp Bragg peaks indexed as a lattice'}
+ else if(sharpMid.length){mi=3;info.midText=`sharp peak at q = ${sharpMid[0].q.toFixed(4)} (Δq/q = ${sharpMid[0].ratio.toFixed(3)})`}
+ else if(broadMid.length){const p=broadMid[0];if(p.drop<DROP){mi=2;info.midText=`broad correlation peak at q = ${p.q.toFixed(4)} (Δq/q = ${p.ratio.toFixed(2)}, ${p.drop.toFixed(2)} decades below the low-q maximum)`}
+  else{mi=1;info.midText=`broad bump at q = ${p.q.toFixed(4)} (Δq/q = ${p.ratio.toFixed(2)}), ${p.drop.toFixed(2)} decades below the low-q maximum, so a form-factor oscillation`}}
+ else if(broadHi.length){mi=1;info.midText=`form-factor oscillation above the mid-q window (q = ${broadHi[0].q.toFixed(4)})`}
+ if(mi===3&&xi===10)xi=9;
+ /* sustained intermediate power law (plateau, then a long q^-1 or q^-2 stretch): a rod or a sheet, which the fixed low-q window can miss */
+ {const w=Math.max(8,Math.round(q.length*(info.sigma>.03?.14:.08))),cs=[],ss=[];for(let i=0;i+w<q.length;i++){if(q[i]<.006)continue;const xs=lq.slice(i,i+w+1),ys=lI.slice(i,i+w+1);cs.push(gMean(xs));ss.push(-gPoly1(xs,ys)[0])}
+  const span=(a,b)=>{let best=0,st=null;for(let k=0;k<cs.length;k++){if(ss[k]>=a&&ss[k]<=b){if(st===null)st=cs[k];best=Math.max(best,cs[k]-st)}else st=null}return best},sr=span(.75,1.7),sh=span(1.75,2.5);info.rodSpan=sr;info.sheetSpan=sh;
+  if(li===0&&mi<2&&sr>=.35&&sr>=sh){li=1;info.lowNote=`slope stays near −1 for ${sr.toFixed(2)} decades of q (rod-like); the fixed low-q window alone read a plateau`}
+  else if(li===0&&mi<2&&sh>=.35){li=2;info.lowNote=`slope stays near −2 for ${sh.toFixed(2)} decades of q (sheet-like); the fixed low-q window alone read a plateau`}}
+ if(li===1&&info.lowNote&&hi===2){hi=0;info.highNote='slope near 2 read as background-affected, since a rod regime was found at lower q'}
+ return{li,mi,hi,xi,info}}
+
+
+const LAT={Lamellar:[1,2,3,4,5,6],'Hexagonal (2D)':[1,Math.sqrt(3),2,Math.sqrt(7),3,Math.sqrt(12)],'Tetragonal (2D square)':[1,Math.SQRT2,2,Math.sqrt(5),Math.sqrt(8),3],'Cubic SC':[1,Math.SQRT2,Math.sqrt(3),2,Math.sqrt(5),Math.sqrt(6)],'Cubic BCC (Im3m)':[1,Math.SQRT2,Math.sqrt(3),2,Math.sqrt(5),Math.sqrt(6),Math.sqrt(7)],'Cubic FCC (Fm3m)':[1,2/Math.sqrt(3),Math.sqrt(8/3),Math.sqrt(11/3),2,4/Math.sqrt(3)],'Double diamond (Pn3m)':[1,Math.sqrt(1.5),Math.SQRT2,Math.sqrt(3),2,Math.sqrt(4.5)],'Gyroid (Ia3d)':[1,Math.sqrt(4/3),Math.sqrt(7/3),Math.sqrt(8/3),Math.sqrt(10/3),Math.sqrt(11/3)],'Diamond (Fd3m)':[1,Math.sqrt(8/3),Math.sqrt(11/3),4/Math.sqrt(3),Math.sqrt(19/3),Math.sqrt(8)]};
+function latScore(pk,tol){if(!pk.length)return[];const q1=pk[0].q,xs=pk.map(p=>p.q/q1),xm=Math.max(...xs);
+ return Object.entries(LAT).map(([nm,r])=>{let m=0,er=0;const used=new Set();
+  xs.forEach(x=>{let bi=-1,be=9;r.forEach((v,i)=>{const e=Math.abs(x/v-1);if(e<be){be=e;bi=i}});if(be<tol&&!used.has(bi)){used.add(bi);m++;er+=be}});
+  const miss=r.filter((v,i)=>v<=xm*(1+tol)&&!used.has(i)).length;
+  return{nm,m,miss,err:m?er/m:1,score:m/(xs.length+miss)}}).sort((a,b)=>b.score-a.score||a.err-b.err||a.nm.localeCompare(b.nm))}
+
+function fpk(y,dist,prom,hgt,rel){const n=y.length,c=[];for(let i=1;i<n-1;i++)if(y[i]>y[i-1]&&y[i]>=y[i+1]&&y[i]>=hgt){let l=i,lm=y[i];while(l>0&&y[l-1]<=y[i]){l--;lm=Math.min(lm,y[l])}let r=i,rm=y[i];while(r<n-1&&y[r+1]<=y[i]){r++;rm=Math.min(rm,y[r])}if(y[i]-Math.max(lm,rm)>=(rel?prom*y[i]:prom))c.push(i)}
+ c.sort((a,b)=>y[b]-y[a]);const k=[];c.forEach(i=>{if(k.every(j=>Math.abs(i-j)>=dist))k.push(i)});return k.sort((a,b)=>a-b)}
+function nm(f,x0,it=1500){const n=x0.length;let S=[x0.slice()];for(let i=0;i<n;i++){const v=x0.slice();v[i]=v[i]?v[i]*1.1:.01;S.push(v)}let F=S.map(f);
+ for(let k=0;k<it;k++){const o=F.map((_,i)=>i).sort((a,b)=>F[a]-F[b]);S=o.map(i=>S[i]);F=o.map(i=>F[i]);
+  const c=x0.map((_,j)=>S.slice(0,n).reduce((s,v)=>s+v[j],0)/n),mv=t=>c.map((v,j)=>v+t*(S[n][j]-v)),xr=mv(-1),fr=f(xr);
+  if(fr<F[0]){const xe=mv(-2),fe=f(xe);if(fe<fr){S[n]=xe;F[n]=fe}else{S[n]=xr;F[n]=fr}}
+  else if(fr<F[n-1]){S[n]=xr;F[n]=fr}
+  else{const xc=mv(fr<F[n]?-.5:.5),fc=f(xc);if(fc<Math.min(fr,F[n])){S[n]=xc;F[n]=fc}else for(let i=1;i<=n;i++){S[i]=S[i].map((v,j)=>S[0][j]+.5*(v-S[0][j]));F[i]=f(S[i])}}}
+ return S[F.indexOf(Math.min(...F))]}
+const fwOf=(ty,s)=>{if(ty==='Gaussian')return 2.35482*s;if(ty==='Lorentzian')return 2*s;const fl=2*s,fg=2.35482*s;return .5346*fl+Math.sqrt(.2166*fl*fl+fg*fg)};
+function pkf(ty,x,A,c,s){const d=x-c;if(ty==='Gaussian')return A/(s*Math.sqrt(2*PI))*Math.exp(-d*d/(2*s*s));if(ty==='Lorentzian')return A/PI*s/(d*d+s*s);
+ const fv=fwOf(ty,s),r=2*s/fv,e=1.36603*r-.47719*r*r+.11116*r**3;return A*(e*2/(PI*fv)/(1+4*d*d/(fv*fv))+(1-e)*Math.sqrt(4*Math.LN2/PI)/fv*Math.exp(-4*Math.LN2*d*d/(fv*fv)))}
+function pkExtract(D,ty,xl,q0,q1,hm){
+ const ix=D.q.map((_,i)=>i).filter(i=>D.q[i]>=q0&&D.q[i]<=q1&&D.I[i]>0),q=ix.map(i=>D.q[i]),I=ix.map(i=>D.I[i]),out=[];
+ if(!(xl>0)||q.length<8)return out;
+ fpk(I,4,0.25,hm,1).forEach(pi=>{const c0=q[pi],w=Math.max(xl,.055*c0),sel=q.map((_,i)=>i).filter(i=>Math.abs(q[i]-c0)<=w);if(sel.length<5)return;
+  const xs=sel.map(i=>q[i]),ys=sel.map(i=>I[i]),h0=I[pi],s0=Math.max((xs[xs.length-1]-xs[0])/10,1e-4),lim=.025*c0;
+  const f=p=>{if(p[2]<=0||Math.abs(p[1]-c0)>lim)return 1e30;let e=0;xs.forEach((x,i)=>{const d=pkf(ty,x,p[0],p[1],p[2])+p[3]+p[4]*(x-c0)-ys[i];e+=d*d});return e};
+  let p=nm(f,[h0*s0*2.5,c0,s0,Math.min(...ys),0]);p=nm(f,p);if(!(p[0]>0)||f(p)>=1e30)return;
+  const o={c:p[1],fw:fwOf(ty,p[2]),a:p[0]},d=out.findIndex(k=>Math.abs(k.c/p[1]-1)<.03);if(d>=0){if(o.a>out[d].a)out[d]=o}else out.push(o)});
+ return out.sort((a,b)=>a.c-b.c)}
+
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let len=2;len<=n;len<<=1){const h=len>>1,ang=-2*PI/len,wr=Math.cos(ang),wi=Math.sin(ang);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<h;j++){const a=i+j,b=a+h,xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function dst(f,N,re,im){re.fill(0);im.fill(0);for(let i=1;i<N;i++){re[i]=f[i];re[2*N-i]=-f[i]}fft(re,im);const o=new Float64Array(N);for(let j=1;j<N;j++)o[j]=-im[j]/2;return o}
+/* solve a small dense system A x = b (A is n x n array of arrays, destroyed) */
+function lsolve(A,b){const n=b.length,M=A.map((r,i)=>r.concat([b[i]]));
+ for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i]||1e-300;for(let r=i+1;r<n;r++){const f=M[r][i]/d;for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}}
+ const x=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let c=i+1;c<n;c++)s-=M[i][c]*x[c];x[i]=s/(M[i][i]||1e-300)}return x}
+
+/* Hard sphere (sigma = 1) with a Yukawa tail c(x) = -lam*K*exp(-k(x-1))/x outside contact, closed with the MSA.
+   Ornstein-Zernike is solved on a radial grid by FFT; the indirect function gamma = h - c is found by safeguarded Anderson mixing,
+   with continuation in the coupling lam when a direct solve from the start point does not converge. */
+function msa(eta,k,K,o){o=o||{};
+ const m=o.m||24,rmax=Math.min(Math.max(o.rmax||48,24/Math.max(k,.05)),400);let N=1;while(N<rmax*m)N<<=1;
+ const dr=1/m,dq=PI/(N*dr),rho=6*eta/PI,M=Math.min(N-1,Math.round(14*m)),tolr=o.tol||1e-7;
+ const re=new Float64Array(2*N),im=new Float64Array(2*N),c=new Float64Array(N),rc=new Float64Array(N),base=new Float64Array(N),qg=new Float64Array(N),ch=new Float64Array(N);
+ for(let i=m;i<N;i++){const x=i*dr;base[i]=-Math.exp(-k*(x-1))/x}
+ const DMIN=.04;
+ /* one fixed-point map: gamma -> gamma_new, for coupling lam */
+ function G(g,lam){const lk=lam*K;
+  for(let i=1;i<N;i++){c[i]=i<m?-1-g[i]:i===m?.5*(-1-g[i]+lk*base[i]):lk*base[i];rc[i]=i*dr*c[i]}
+  const T=dst(rc,N,re,im);let c0=0;for(let i=1;i<N;i++)c0+=(i*dr)**2*c[i];ch[0]=4*PI*dr*c0;for(let j=1;j<N;j++)ch[j]=4*PI*dr*T[j]/(j*dq);
+  for(let j=0;j<N;j++){let d=1-rho*ch[j];if(!(d>DMIN))d=DMIN;qg[j]=(j*dq)*rho*ch[j]*ch[j]/d}
+  const U=dst(qg,N,re,im),out=new Float64Array(N);for(let i=1;i<N;i++)out[i]=dq*U[i]/(2*PI*PI*i*dr);out[0]=out[1];return out}
+ /* Anderson-accelerated iteration at fixed lam, starting from g0; returns {g,ok,it,err} */
+ function solveOne(g0,lam,maxit,beta0,depth){let gam=Float64Array.from(g0);let X=[],F=[],best=Infinity,beta=beta0,err=Infinity,it=0;
+  for(;it<maxit;it++){const gn=G(gam,lam),f=new Float64Array(M+1);err=0;let nf=0;
+   for(let i=1;i<=M;i++){f[i]=gn[i]-gam[i];nf+=f[i]*f[i];if(i<4*m&&Math.abs(f[i])>err)err=Math.abs(f[i])}
+   if(!isFinite(nf)||!isFinite(err))return{g:gam,ok:false,it,err:Infinity};
+   if(err<tolr){for(let i=M+1;i<N;i++)gam[i]=gn[i];return{g:gam,ok:true,it,err,gn}}
+   nf=Math.sqrt(nf);
+   if(nf>4*best&&X.length){X=[];F=[];beta=Math.max(.15,beta*.7);best=nf}  /* the iteration got worse: forget the history and damp harder */
+   if(nf<best)best=nf;
+   X.push(Float64Array.from(gam.subarray(0,M+1)));F.push(f);if(X.length>depth){X.shift();F.shift()}
+   const n=X.length;let nxt=new Float64Array(M+1);for(let i=0;i<=M;i++)nxt[i]=X[n-1][i]+beta*f[i];
+   if(n>1){const p=n-1,dF=[],dX=[];for(let j=0;j<p;j++){const a=new Float64Array(M+1),b=new Float64Array(M+1);for(let i=0;i<=M;i++){a[i]=F[j+1][i]-F[j][i];b[i]=X[j+1][i]-X[j][i]}dF.push(a);dX.push(b)}
+    const A=[],bb=[];let tr=0;for(let a=0;a<p;a++){A.push(new Array(p));let r=0;for(let i=1;i<=M;i++)r+=dF[a][i]*f[i];bb.push(r);for(let b=0;b<p;b++){let d=0;for(let i=1;i<=M;i++)d+=dF[a][i]*dF[b][i];A[a][b]=d}tr+=A[a][a]}
+    for(let a=0;a<p;a++)A[a][a]+=1e-9*tr/p+1e-30;
+    const xs=lsolve(A,bb);let big=0;xs.forEach(v=>{if(Math.abs(v)>big)big=Math.abs(v)});
+    if(isFinite(big)&&big<50)for(let j=0;j<p;j++)for(let i=0;i<=M;i++)nxt[i]-=xs[j]*(dX[j][i]+beta*dF[j][i])}
+   for(let i=0;i<=M;i++)gam[i]=nxt[i]}
+  return{g:gam,ok:false,it,err}}
+/* the best mixing settings differ between dilute-and-strongly-coupled and dense systems, so several are tried in turn */
+ const SET=[[1,5],[.5,9],[.1,4],[.3,12]];
+ function solveAt(g0,lam,maxit){let tot=0,last=null;for(const[b,d]of SET){const r=solveOne(g0,lam,maxit,b,d);tot+=r.it;if(r.ok){r.it=tot;return r}last=r}last.it=tot;return last}
+  const start=o.gam0&&o.gam0.length===N?o.gam0:new Float64Array(N);
+ let res=solveAt(start,1,o.maxit||120),iters=res.it;
+ if(!res.ok){ /* continuation in the coupling: 0 -> 1, from the hard-sphere (Percus-Yevick) solution */
+  let r0=solveAt(new Float64Array(N),0,300);iters+=r0.it;
+  if(r0.ok){let lam=0,step=.25,gcur=r0.g,fin=null;
+   for(let n=0;n<80&&lam<1;n++){const nl=Math.min(1,lam+step),r=solveAt(gcur,nl,160);iters+=r.it;
+    if(r.ok){lam=nl;gcur=r.g;step=Math.min(.5,step*1.5);if(lam>=1)fin=r}else{step/=2;if(step<1/256)break}}
+   if(fin)res=fin}}
+ const conv=res.ok,gam=res.g;
+ if(conv){const gn=res.gn;for(let i=M+1;i<N;i++)gam[i]=gn[i]}
+ /* the final transform at the converged gamma gives c(q) and S(q) */
+ G(gam,1);
+ const nq=N>>1,q=new Float64Array(nq),S=new Float64Array(nq);for(let j=0;j<nq;j++){q[j]=j*dq;S[j]=1/Math.max(1-rho*ch[j],DMIN/4)}
+ /* contact value g(1+) = 1 + gamma(1) + c(1+): gamma is smooth, extrapolated to x = 1 from the outside; c(1+) = -K is exact */
+ const y1=gam[m+1],y2=gam[m+2],y3=gam[m+3],g0=3*y1-3*y2+y3;
+ const gc=1+g0-K;
+ return{q,S,g1:conv?gc:-1e9,conv,it:iters,err:res.err,gam,m,dr,N,eta,k,K}}
+
+/* Hayter-Penfold style rescaled MSA: hard sphere + screened Coulomb (Yukawa) tail, with the diameter rescaled so that g(contact) = 0 when the plain MSA would give a negative contact value */
+function interpS(r,x){const dq=r.q[1],S=r.S,n=S.length,j=x/dq,i=Math.floor(j);if(i>=n-3)return 1;const f=j-i;
+ if(i<1)return S[i]*(1-f)+S[i+1]*f;
+ const p0=S[i-1],p1=S[i],p2=S[i+1],p3=S[i+2];return Math.max(1e-6,p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0))))}
+const KSKIP=20;
+function hayter(R,phi,Z,T,Cs,eps){const sig=2*R,n=phi/(4/3*PI*R**3),lB=167100.8/(eps*T),kap=Math.sqrt(4*PI*lB*(Z*n+2*Cs*6.022e-4)),k=kap*sig,K=4*Z*Z*lB/(sig*(2+k)**2);
+ let warm=null,iters=0;
+ /* g(1+) at rescaled diameter s. A coupling above KSKIP gives g(1+) far below zero (no physical solution), so it is classed negative without solving. */
+ const solve=s=>{const Ke=K/s*Math.exp(k*(1-s));if(Ke>KSKIP)return{skip:true,g1:-1e9,Ke};const r=msa(phi*s**3,k*s,Ke,{gam0:warm});iters+=r.it;r.Ke=Ke;if(r.conv)warm=r.gam;return r};
+ const neg=r=>r.skip||(r.conv&&r.g1<0)||(!r.conv&&r.Ke>=5),pos=r=>r.conv&&r.g1>=0;
+ let s=1,r=solve(1),bad=false;
+ if(!neg(r)&&!pos(r))bad=true;
+ else if(neg(r)){const smax=Math.min(8,Math.cbrt(.62/phi));let lo=1,flo=r.conv?r.g1:NaN,hi=null,fhi=null,rh=null,last=null;
+  for(let t=1.03;;t*=(t<1.5?1.03:1.06)){const ss=Math.min(t,smax),rr=solve(ss);if(pos(rr)){hi=ss;fhi=rr.g1;rh=rr;break}if(neg(rr)){lo=ss;flo=rr.conv?rr.g1:NaN;if(rr.conv)last=rr}else break;if(ss>=smax)break}
+  if(hi){let side=0;
+   for(let i=0;i<40&&hi-lo>2e-5&&Math.abs(fhi)>2e-4;i++){let sm=isFinite(flo)?(lo*fhi-hi*flo)/(fhi-flo):.5*(lo+hi);if(!(sm>lo&&sm<hi))sm=.5*(lo+hi);
+    const rm=solve(sm);
+    if(pos(rm)){hi=sm;fhi=rm.g1;rh=rm;if(side===1&&isFinite(flo))flo/=2;side=1}
+    else if(neg(rm)){lo=sm;flo=rm.conv?rm.g1:NaN;if(side===-1)fhi/=2;side=-1}
+    else{lo=sm;flo=NaN}}
+   r=rh;s=hi}
+  else bad=true}
+ return{k,K,s,kinv:1/kap,unconv:bad||(s>1&&r.g1>.05),g1:bad?NaN:r.g1,iters,Sq:bad?(()=>1):q=>interpS(r,q*sig*s)}}
+
+const HMC=new Map();
+function hmGet(R,phi,Z,T,Cs,eps){const key=[R,phi,Z,T,Cs,eps].join('|');let h=HMC.get(key);if(h){HMC.delete(key);HMC.set(key,h);return h}
+ h=hayter(R,phi,Z,T,Cs,eps);HMC.set(key,h);if(HMC.size>8)HMC.delete(HMC.keys().next().value);return h}
+
+function J1(x){const ax=Math.abs(x);if(ax<8){const y=x*x,a=x*(72362614232.0+y*(-7895059235.0+y*(242396853.1+y*(-2972611.439+y*(15704.4826+y*(-30.16036606))))));return a/(144725228442.0+y*(2300535178.0+y*(18583304.74+y*(99447.43394+y*(376.9991397+y)))))}
+ const z=8/ax,y=z*z,xx=ax-2.356194491,a1=1+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6)))),a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));
+ const r=Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);return x<0?-r:r}
+const f3=x=>x<1e-3?1-x*x/10:3*(Math.sin(x)-x*Math.cos(x))/(x*x*x);
+const sinc=x=>Math.abs(x)<1e-4?1:Math.sin(x)/x;
+const jc=x=>Math.abs(x)<1e-4?1:2*J1(x)/x;
+function hardS(q,R,p){const A=2*q*R;if(p<=0)return 1;if(A<.01)return (1-p)**4/(1+2*p)**2;
+ const al=(1+2*p)**2/(1-p)**4,be=-6*p*(1+p/2)**2/(1-p)**4,ga=p*al/2,s=Math.sin(A),c=Math.cos(A);
+ const G=al*(s-A*c)/(A*A)+be*(2*A*s+(2-A*A)*c-2)/A**3+ga*(-(A**4)*c+4*((3*A*A-6)*c+(A**3-6*A)*s+6))/A**5;return 1/(1+24*p*G/A)}
+/* polydispersity: Gaussian in radius, number weighted */
+function pdList(pd){if(!(pd>0))return[[1,1]];const o=[];for(let k=-6;k<=6;k++){const t=k/2;o.push([1+pd*t,Math.exp(-t*t/2)])}return o}
+
+/* ---------- models (cm^-1) ---------- */
+const P=(n,v,min,max,fit,log,unit)=>({n,v,min,max,fit,log,unit:unit||''});
+const BG=()=>P('background',0.1,0,0.5,true,false,'cm⁻¹');
+const SLD=(n,v,fit)=>P(n,v,-1,7,!!fit);
+const SPARS=[P('radius_effective',50,5,2000,true,true,'Å'),P('volfraction',0.1,0.001,0.55,true,false)];
+const HPARS=[P('charge',20,0,60,true,false,'e'),P('temperature',298.15,273,363,false,false,'K'),P('concentration_salt',0,0,0.5,false,false,'M'),P('dielectconst',78,20,90,false,false)];
+let hmBad=false;
+function sFactor(sq,p){
+ if(sq==='hs')return x=>hardS(x,p.radius_effective,p.volfraction);
+ if(sq!=='hm'||!(p.volfraction>0))return()=>1;
+ const h=hmGet(p.radius_effective,p.volfraction,Math.max(p.charge,.01),p.temperature,Math.max(p.concentration_salt,0),p.dielectconst);
+ if(h.unconv)hmBad=true;return h.Sq}
+const MODELS={
+ flat:{nm:'flat background only',pars:[BG()],I:()=>0},
+ sphere:{nm:'sphere',pars:[P('scale',0.01,0.001,0.6,true,true),P('radius',100,10,2000,true,true,'Å'),P('radius_pd',0.05,0,0.3,false,false),SLD('sld',1.41),SLD('sld_solvent',6.36),BG()],
+  I:(q,p)=>{let sw=0,sv=0,sf=0;pdList(p.radius_pd).forEach(([s,w])=>{const r=p.radius*s,V=4/3*PI*r**3,F=f3(q*r);sw+=w;sv+=w*V;sf+=w*V*V*F*F});return 1e-4*p.scale*(sf/sw)/(sv/sw)*(p.sld-p.sld_solvent)**2}},
+ coreshell:{nm:'core_shell_sphere',pars:[P('scale',0.05,0.0001,0.6,true,true),P('radius',30,5,200,true,true,'Å'),P('thickness',10,1,60,true,false,'Å'),SLD('sld_core',1),SLD('sld_shell',3),SLD('sld_solvent',6.36),BG()],
+  I:(q,p)=>{const rc=p.radius,rt=rc+p.thickness,Vc=4/3*PI*rc**3,Vt=4/3*PI*rt**3,F=(p.sld_core-p.sld_shell)*Vc*f3(q*rc)+(p.sld_shell-p.sld_solvent)*Vt*f3(q*rt);return 1e-4*p.scale/Vt*F*F}},
+ cylinder:{nm:'cylinder',pars:[P('scale',0.02,0.0005,0.3,true,true),P('radius',40,5,200,true,true,'Å'),P('length',300,20,2000,true,true,'Å'),SLD('sld',0.8),SLD('sld_solvent',6.36),BG()],
+  I:(q,p)=>{let s=0;const N=60;for(let i=0;i<N;i++){const a=(i+.5)/N*PI/2,F=jc(q*p.radius*Math.sin(a))*sinc(q*p.length*Math.cos(a)/2);s+=F*F*Math.sin(a)}return 1e-4*p.scale*PI*p.radius**2*p.length*(p.sld-p.sld_solvent)**2*s*PI/2/N}},
+ oriented:{nm:'cylinder (oriented, radial average of 2D)',pars:[P('scale',0.02,0.0005,0.3,true,true),P('radius',40,5,200,true,true,'Å'),P('length',300,20,2000,true,true,'Å'),P('axis_angle',90,0,180,false,false,'°'),P('axis_spread',5,0,30,false,false,'°'),SLD('sld',0.8),SLD('sld_solvent',6.36),BG()],
+  I:(q,p)=>oriented(q,0,p,true)},
+ lamellar:{nm:'lamellar',pars:[P('scale',0.05,0.001,0.6,true,true),P('thickness',40,5,200,true,true,'Å'),SLD('sld',0.4),SLD('sld_solvent',6.36),BG()],
+  I:(q,p)=>2*PI*p.scale*1e-4*(p.sld-p.sld_solvent)**2*2*(1-Math.cos(q*p.thickness))/(p.thickness*q**4)}
+};
+function orientedAt(qx,qy,p){const sp=p.axis_spread*PI/180;let s=0,sw=0;for(let k=-4;k<=4;k++){const t=k*.75,w=Math.exp(-t*t/2),a=p.axis_angle*PI/180+t*sp,par=qx*Math.cos(a)+qy*Math.sin(a),per=Math.abs(qx*Math.sin(a)-qy*Math.cos(a)),F=jc(per*p.radius)*sinc(par*p.length/2);s+=w*F*F;sw+=w}
+ return 1e-4*p.scale*PI*p.radius**2*p.length*(p.sld-p.sld_solvent)**2*s/sw}
+function oriented(q,_,p){let v=0;const na=90;for(let a=0;a<na;a++){const ph=(a+.5)/na*PI/2;v+=orientedAt(q*Math.cos(ph),q*Math.sin(ph),p)}return v/na}
+const RES=[];{let sw=0;for(let k=-4;k<=4;k++){const t=k*.6,w=Math.exp(-t*t/2);RES.push([1+.02*t,w]);sw+=w}RES.forEach(r=>r[1]/=sw)}
+const smear=(fn,q)=>RES.reduce((s,[m,w])=>s+w*fn(q*m),0);
+function modelCurve(id,p,sq,qs){const S=sFactor(id==='flat'?'':sq,p);return qs.map(q=>smear(x=>MODELS[id].I(x,p)*S(x),q)+p.background)}
+
+/* ---------- the rack and its true answers ---------- */
+const NAV=6.022e-7,V=r=>4/3*PI*r**3;
+function mic(C,n){const nd=(C-8.2)/n*NAV;return{model:'coreshell',sq:'hs',p:{scale:nd*V(22),radius:17,thickness:5,sld_core:-.4,sld_shell:3,sld_solvent:6.36,radius_effective:32,volfraction:nd*V(32)}}}
+const me=core=>({model:'coreshell',sq:'hs',p:{scale:.08,radius:40,thickness:11,sld_core:core,sld_shell:.4,sld_solvent:-.5,radius_effective:51,volfraction:.08}});
+const flat=()=>({model:'flat',sq:'',p:{}});
+const lat=(l,a)=>({lat:l,a});
+const TRUTH={BT:flat(),CT:flat(),DT:mic(9.02,64),ET:mic(82,64),
+ FT:{model:'sphere',sq:'hs',p:{scale:.05,radius:1000,radius_pd:.01,sld:1.41,sld_solvent:6.36,radius_effective:1000,volfraction:.05}},
+ GT:{model:'sphere',sq:'hs',p:{scale:.5,radius:1000,radius_pd:.01,sld:1.41,sld_solvent:6.36,radius_effective:1000,volfraction:.5}},
+ HT:me(6.36),IT:me(-.5),JT:me(.4),KT:me(0),
+ LT:{model:'cylinder',sq:'',p:{scale:.01,radius:25,length:500,sld:.8,sld_solvent:6.36}},
+ MT:{model:'oriented',sq:'',p:{scale:.01,radius:25,length:500,axis_angle:90,axis_spread:.08*180/PI,sld:.8,sld_solvent:6.36}},
+ NT:lat('Lamellar',400),OT:lat('Hexagonal (2D)',500),PT:lat('Double diamond (Pn3m)',600),
+ QT:mic(160,70),RT:lat('Lamellar',350),ST:lat('Lamellar',350),TT:lat('Lamellar',350)};
+const IDS=Object.keys(TRUTH);
+IDS.forEach(k=>{const t=TRUTH[k];if(!t.lat)t.p.background=SAMPLES.get(k).inc-.004});
+/* which samples contain matched or known SLDs: those start at the right value, as you would calculate them */
+const KNOWN=/^(sld|sld_solvent|sld_shell|sld_core)$/;
+
+/* ---------- data ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const CACHE={};
+function data(id){
+ if(CACHE[id])return CACHE[id];
+ const s=SAMPLES.get(id),ev=SAMPLES.make(s,25).ev,r=rng(id.charCodeAt(0)*977),n=220,lr=Math.log(250)/n,q=[],I=[],dI=[];
+ const gs=()=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(2*PI*r());
+ for(let i=0;i<n;i++){const Q=.002*Math.exp(lr*(i+.5)),na=id==='MT'?90:1;
+  const y=smear(x=>{let v=0;for(let a=0;a<na;a++){const p=(a+.5)/na*PI/2;v+=ev(x*Math.cos(p),x*Math.sin(p))}return v/na},Q)-.004;
+  const c=Math.max(20,2*2.5e7*Q*Q*lr*(y+.004)*s.trans/(1+(Q/.25)**3)),e=(y+.004)*Math.sqrt(1/c+.004**2);
+  q.push(Q);I.push(y+e*gs());dI.push(e)}
+ return CACHE[id]={q,I,dI};
+}
+
+/* ---------- plotting ---------- */
+function plot(cv,series,o){
+ o=o||{};const g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:70,r:14,t:12,b:44},lx=true,ly=!o.lin;
+ g.clearRect(0,0,W,H);g.font='13px IBM Plex Sans,sans-serif';
+ let x0=.002,x1=.5,y0=Infinity,y1=-Infinity;
+ series.forEach(s=>s.y.forEach(v=>{if(ly&&v<=0)return;y0=Math.min(y0,v);y1=Math.max(y1,v)}));
+ if(o.lin){const a=Math.max(4,Math.abs(y0),Math.abs(y1));y0=-a;y1=a}else{if(!isFinite(y0)){y0=.01;y1=1}y0=Math.max(y0,y1*1e-7,.005)/1.4;y1*=1.6}
+ const X=v=>m.l+Math.log(v/x0)/Math.log(x1/x0)*(W-m.l-m.r),Y=v=>H-m.b-(ly?Math.log(v/y0)/Math.log(y1/y0):(v-y0)/(y1-y0))*(H-m.t-m.b);
+ g.strokeStyle=css('--grid');g.fillStyle=css('--mute');
+ const line=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+ [.002,.005,.01,.02,.05,.1,.2,.5].forEach(v=>{line(X(v),m.t,X(v),H-m.b);g.textAlign='center';g.fillText(String(v),X(v),H-m.b+16)});
+ const yt=[];if(ly){for(let d=Math.ceil(Math.log10(y0));d<=Math.log10(y1);d++)yt.push(10**d)}else yt.push(y0/2,0,y1/2);
+ yt.forEach(v=>{line(m.l,Y(v),W-m.r,Y(v));g.textAlign='right';g.fillText(Math.abs(v)>=1e4?v.toExponential(0):String(+v.toPrecision(2)),m.l-6,Y(v)+4)});
+ g.textAlign='center';g.fillText('q (Å⁻¹)',(W+m.l)/2,H-8);
+ g.save();g.translate(15,(H-m.b)/2);g.rotate(-PI/2);g.fillText(o.lin?'(data − model)/σ':'I(q) (cm⁻¹)',0,0);g.restore();
+ g.save();g.beginPath();g.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);g.clip();
+ series.forEach(s=>{g.strokeStyle=g.fillStyle=s.col;g.lineWidth=2;
+  if(s.line){let pen=false;g.beginPath();s.y.forEach((v,i)=>{if(ly&&v<=0){pen=false;return}pen?g.lineTo(X(s.x[i]),Y(v)):g.moveTo(X(s.x[i]),Y(v));pen=true});g.stroke()}
+  else{
+   if(s.raw&&show.ln){g.lineWidth=1.3;let pen=false;g.beginPath();s.y.forEach((v,i)=>{if(ly&&v<=0){pen=false;return}pen?g.lineTo(X(s.x[i]),Y(v)):g.moveTo(X(s.x[i]),Y(v));pen=true});g.stroke()}
+   if(!s.raw||show.mk)s.y.forEach((v,i)=>{if(ly&&v<=0)return;g.beginPath();g.arc(X(s.x[i]),Y(v),2.4,0,7);g.fill()})}
+  g.lineWidth=1});
+ (o.marks||[]).forEach((v,i)=>{g.strokeStyle=g.fillStyle=css('--accent2');g.setLineDash([5,4]);line(X(v),m.t,X(v),H-m.b);g.setLineDash([]);g.textAlign='left';g.fillText('P'+(i+1),X(v)+3,m.t+12+(i%2)*14)});
+ g.restore();
+}
+const dataSeries=()=>{const d=data(cur);return{x:d.q,y:d.I,col:css('--accent'),raw:true}};
+/* one setting shared by every raw-data plot */
+const show={mk:true,ln:false};
+['mk','ln'].forEach(k=>document.querySelectorAll('input.'+k).forEach(c=>{c.checked=show[k];c.onchange=()=>{show[k]=c.checked;document.querySelectorAll('input.'+k).forEach(o=>o.checked=c.checked);redraw()}}));
+const VIR=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function image(){const cv=$('img'),g=cv.getContext('2d'),n=cv.width,ev=SAMPLES.make(SAMPLES.get(cur),25).ev,r=rng(5),z=[],qm=.08;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)z.push(Math.max(1e-3,(ev(((i+.5)/n*2-1)*qm,(1-(j+.5)/n*2)*qm)-.004)*(1+.08*(r()-.5))));
+ const s=z.slice().sort((a,b)=>a-b),lo=s[Math.floor(s.length*.02)],hi=Math.max(s[s.length-1],lo*3),im=g.createImageData(n,n);
+ z.forEach((v,k)=>{const t=Math.max(0,Math.min(1,Math.log(v/lo)/Math.log(hi/lo)))*4,i=Math.min(3,Math.floor(t)),f=t-i;for(let c=0;c<3;c++)im.data[4*k+c]=VIR[i][c]+(VIR[i+1][c]-VIR[i][c])*f;im.data[4*k+3]=255});
+ g.putImageData(im,0,0);zlim=[lo,hi];zoomOff()}
+
+/* hover zoom: recalculates a 4x smaller patch of the pattern, using the same colour scale */
+let zlim=[1,10],zpos=null,zframe=0;
+function zoomOff(){zpos=null;$('zoom').hidden=true}
+function zoomDraw(){
+ zframe=0;if(!zpos)return;
+ const box=$('img').getBoundingClientRect(),qm=.08,half=qm/4,cl=v=>Math.max(0,Math.min(1,v));
+ const qx=(cl((zpos.x-box.left)/box.width)*2-1)*qm,qy=(1-cl((zpos.y-box.top)/box.height)*2)*qm;
+ const cv=$('zimg'),g=cv.getContext('2d'),n=cv.width,ev=SAMPLES.make(SAMPLES.get(cur),25).ev,im=g.createImageData(n,n),[lo,hi]=zlim,r=rng(9);
+ for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++,k++){
+  const v=Math.max(1e-3,(ev(qx+((i+.5)/n*2-1)*half,qy+(1-(j+.5)/n*2)*half)-.004)*(1+.08*(r()-.5)));
+  const t=cl(Math.log(v/lo)/Math.log(hi/lo))*4,c0=Math.min(3,Math.floor(t)),f=t-c0;
+  for(let c=0;c<3;c++)im.data[4*k+c]=VIR[c0][c]+(VIR[c0+1][c]-VIR[c0][c])*f;im.data[4*k+3]=255}
+ g.putImageData(im,0,0);
+ $('zq').textContent=`4× zoom · centre |q| = ${Math.hypot(qx,qy).toFixed(4)} Å⁻¹`;
+ /* beside the pattern if there is room, otherwise above or below it */
+ const z=$('zoom');z.hidden=false;const w=z.offsetWidth,h=z.offsetHeight;
+ let x=box.right+12,y=box.top+box.height/2-h/2;
+ if(x+w>innerWidth-8){x=Math.max(8,Math.min(box.left,innerWidth-w-8));y=box.top-h-8;if(y<8)y=box.bottom+8}
+ else y=Math.max(8,Math.min(y,innerHeight-h-8));
+ z.style.left=x+'px';z.style.top=y+'px'}
+function zoomMove(e){zpos={x:e.clientX,y:e.clientY};if(!zframe)zframe=requestAnimationFrame(zoomDraw)}
+$('img').addEventListener('pointermove',zoomMove);
+$('img').addEventListener('pointerdown',zoomMove);
+['pointerleave','pointercancel'].forEach(n=>$('img').addEventListener(n,zoomOff));
+addEventListener('scroll',zoomOff,{passive:true});
+
+/* ---------- state ---------- */
+let cur='ET',state={},PKF=[],solved={};
+try{solved=JSON.parse(localStorage.getItem('rackActivity.v1')||'{}')}catch(e){}
+function solve(){solved[cur]=true;try{localStorage.setItem('rackActivity.v1',JSON.stringify(solved))}catch(e){}marks()}
+function marks(){[...$('rack').children].forEach(b=>b.className=(b.dataset.id===cur?'on ':'')+(solved[b.dataset.id]?'done':''))}
+IDS.forEach(id=>{const b=document.createElement('button');b.type='button';b.textContent=id;b.dataset.id=id;b.title=SAMPLES.get(id).name;b.onclick=()=>pick(id);$('rack').appendChild(b)});
+
+/* ---------- step 1: guess ---------- */
+const GO={gl:['Plateau / flat (dilute, non-interacting)','Slope near −1 (cylindrical assemblies)','Slope near −2 (sheet-like assemblies)','Slope near −3 (fuzzy interfaces)','Slope near −4 (large, sharp interfaces)','Steeper than −4'],gm:['Featureless / smooth decay','Oscillations / secondary minima','Broad correlation peak','Sharp crystalline peaks'],gh:['Flat background dominated','Rod / cylinder (−1)','Bilayer / sheet (−2)','Rough interface (−3)','Smooth interface (−4)','Steeper than Porod'],gx:['Lamellar','Hexagonal','Tetragonal','Simple cubic','Body centred cubic','Face centred cubic','Double diamond (Pn3m)','Diamond (Fd3m)','Gyroid (Ia3d)','Unknown crystalline structure','No crystalline peaks']};
+Object.keys(GO).forEach(k=>{$(k).innerHTML=GO[k].map((o,i)=>`<option value="${i}">${o}</option>`).join('');$(k).onchange=advise});
+function advise(){
+ const l=+$('gl').value,m=+$('gm').value,h=+$('gh').value,o=[];let peaks=m===3;
+ if(peaks)o.push('Sharp peaks suggest an ordered phase: <b>index the peaks</b> and use their ratios to find the lattice. But oscillations from very uniform particles, or noise on weak data, can also look sharp. If the sample is not an ordered phase, or the ratios match nothing, fit a model instead.');
+ else if(m===0&&l===0&&h===0)o.push('Little structure to see. Check whether a <b>flat background</b> alone describes the data before adding a model.');
+ else{
+  if(l===1||h===1)o.push('A slope near −1 points to rods: try a <b>cylinder</b> model, and check the 2D pattern for alignment.');
+  if(l===2||h===2)o.push('A slope near −2 points to sheets: try a <b>lamellar</b> model.');
+  if(m===1)o.push('Oscillations suggest well-defined particles: try a <b>sphere</b> or <b>core_shell_sphere</b> model.');
+  if(m===2)o.push('A broad peak suggests interacting particles: try a sphere or core-shell sphere with a <b>hardsphere</b> structure factor, or <b>hayter_msa</b> if they are charged.');
+  if(!o.length)o.push('Try a <b>sphere</b>, <b>core_shell_sphere</b> or <b>cylinder</b> model and compare how well each fits.');
+ }
+ $('recs').innerHTML=o.join('<br><br>');
+ $('goPk').className=peaks?'pri':'';$('goFit').className=peaks?'':'pri';
+}
+/* if a constant already explains the data, say so rather than let noise be read as peaks */
+function isFlat(d){let s=0,w=0;d.I.forEach((v,i)=>{const k=1/d.dI[i]**2;s+=k*v;w+=k});const m=s/w;return chi(d.I.map(()=>m),d)<1.5}
+/* the lowest-q Bragg peak is relatively broad (dq/q about 0.13), so once sharp peaks are seen, look again with a wider cut-off */
+/* Bragg peaks must tower over the low-q level; noise and particle oscillations do not */
+const med=a=>a.slice().sort((u,v)=>u-v)[a.length>>1];
+function peakContrast(d){const low=med(d.I.filter((_,i)=>d.q[i]<.01)),mid=d.I.filter((_,i)=>d.q[i]>=.01&&d.q[i]<=.09);return Math.max(...mid)/low}
+function guessFor(d){const r=guessAnalyse(d.q,d.I,{sharp:.1});if(!r||r.mi!==3)return r;
+ const c=peakContrast(d);if(c>=5)return guessAnalyse(d.q,d.I,{sharp:.15});
+ const s=guessAnalyse(d.q,d.I,{sharp:1e-9});s.xi=10;s.info.peaks=[];if(s.mi>1){s.mi=0;s.info.midText='no clear feature (small bumps are within noise, not Bragg peaks)'}return s}
+$('gAn').onclick=()=>{const d=data(cur);
+ if(isFlat(d)){$('gl').value=0;$('gm').value=0;$('gh').value=0;$('gx').value=10;$('gInfo').innerHTML='Within the error bars, the data are consistent with a constant. No features detected.';advise();return}
+ const r=guessFor(d);if(!r)return;$('gl').value=r.li;$('gm').value=r.mi;$('gh').value=r.hi;$('gx').value=r.xi;
+ const i=r.info;$('gInfo').innerHTML=`Low-q slope: ${i.lowSlope.toFixed(2)}<br>Mid-q: ${i.midText}<br>High-q slope: ${i.highFlat?'background dominated':i.highSlope.toFixed(2)}<br>Sharp peaks: ${i.peaks.length?i.peaks.map(p=>p.q.toFixed(4)).join(', '):'none'}`;advise()};
+
+/* ---------- route A: slider fit ---------- */
+$('model').innerHTML=Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${m.nm}</option>`).join('');
+let defs=[],vals={},tick={};
+const toS=(d,v)=>d.log?Math.log(v/d.min)/Math.log(d.max/d.min)*1000:(v-d.min)/(d.max-d.min)*1000;
+const frS=(d,s)=>d.log?d.min*(d.max/d.min)**(s/1000):d.min+(d.max-d.min)*s/1000;
+function build(){
+ const id=$('model').value;if(id==='flat')$('sq').value='';$('sq').disabled=id==='flat'||id==='oriented'||id==='lamellar';if($('sq').disabled)$('sq').value='';
+ defs=MODELS[id].pars.concat($('sq').value?SPARS:[],$('sq').value==='hm'?HPARS:[]);vals={};tick={};
+ const t=TRUTH[cur],box=$('pars');box.innerHTML='';
+ defs.forEach(d=>{
+  vals[d.n]=KNOWN.test(d.n)&&t.model===id&&d.n in t.p?t.p[d.n]:d.v;tick[d.n]=d.fit;
+  const el=document.createElement('div');el.className='par';
+  el.innerHTML=`<input type="checkbox" aria-label="fit ${d.n}" ${d.fit?'checked':''}><code>${d.n}${d.unit?' ('+d.unit+')':''}</code><input type="number" step="any" aria-label="${d.n}"><input type="range" min="0" max="1000" step="any" aria-label="${d.n} slider">`;
+  const [c,,num,sl]=el.children;d.num=num;d.sl=sl;
+  c.onchange=()=>tick[d.n]=c.checked;
+  sl.oninput=()=>{revealed=false;vals[d.n]=+frS(d,+sl.value).toPrecision(4);num.value=vals[d.n];later()};
+  num.oninput=()=>{revealed=false;if(num.value!==''&&isFinite(+num.value)){vals[d.n]=+num.value;sl.value=toS(d,vals[d.n]);later()}};
+  box.appendChild(el)});
+ sync();fitDraw();
+}
+function sync(){defs.forEach(d=>{d.num.value=+(+vals[d.n]).toPrecision(4);d.sl.value=toS(d,vals[d.n])})}
+let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(fitDraw,40)};
+function chi(y,d){let c=0;y.forEach((v,i)=>c+=((d.I[i]-v)/d.dI[i])**2);return c/y.length}
+function fitDraw(){
+ hmBad=false;
+ const d=data(cur),id=$('model').value,y=modelCurve(id,vals,$('sq').value,d.q),c=chi(y,d);
+ plot($('fplot'),[dataSeries(),{x:d.q,y,col:css('--accent2'),line:true}]);
+ plot($('rplot'),[{x:d.q,y:y.map((v,i)=>(d.I[i]-v)/d.dI[i]),col:css('--accent')}],{lin:true});
+ const ok=c<1.6;
+ $('fres').innerHTML=`χ²<sub>red</sub> = <span class="${ok?'good':'bad'}">${c<100?c.toFixed(2):c.toExponential(1)}</span> ${ok?'— the model describes the data within the errors.':'— not there yet.'}${hmBad?'<br><span class="bad">The hayter_msa solver did not converge for these values, so S(q) is unreliable. Try a lower charge or volfraction.</span>':''}`;
+ if(!revealed){if(ok&&!hmBad)showResult({model:id,sq:$('sq').value,p:{...vals}});else hideResult()}
+ return c;
+}
+$('model').onchange=()=>{hideResult();build()};$('sq').onchange=()=>{hideResult();const keep={...vals};build();Object.keys(keep).forEach(k=>{if(k in vals)vals[k]=keep[k]});sync();fitDraw()};
+$('reset').onclick=()=>{hideResult();build()};
+$('auto').onclick=()=>{
+ const id=$('model').value,sq=$('sq').value,d=data(cur),free=defs.filter(p=>tick[p.n]);
+ if(!free.length)return;
+ revealed=false;
+ $('fres').textContent='Fitting…';
+ setTimeout(()=>{
+  const q=d.q.filter((_,i)=>i%2===0),sub={I:d.I.filter((_,i)=>i%2===0),dI:d.dI.filter((_,i)=>i%2===0)};
+  const unpack=x=>{const p={...vals};free.forEach((f,i)=>p[f.n]=frS(f,Math.max(0,Math.min(1,x[i]))*1000));return p};
+  const cost=x=>chi(modelCurve(id,unpack(x),sq,q),sub);
+  let x=free.map(f=>Math.max(.001,Math.min(.999,toS(f,vals[f.n])/1000)));
+  const it=id==='oriented'?60:id==='cylinder'?150:300;
+  x=nm(cost,x,it);x=nm(cost,x,it);
+  vals=unpack(x);sync();const c=fitDraw();if(!$('result').hidden)toResult();
+  const t=TRUTH[cur];if(c<1.6&&t.model===id&&(sq===t.sq||(sq&&t.sq)||t.p.volfraction<.02))solve();
+ },30);
+};
+$('ans').onclick=()=>{const t=TRUTH[cur];
+ if(t.lat){$('fres').innerHTML='This sample is an ordered phase. Use <b>Index the peaks</b> instead.';return}
+ revealed=true; /* stops intermediate redraws replacing the card */
+ $('model').value=t.model;build();$('sq').value=t.sq;if(t.sq){build()}$('sq').value=t.sq;
+ Object.assign(vals,t.p);sync();fitDraw();
+ $('fres').innerHTML+=`<br>These are the values used to make the data (${MODELS[t.model].nm}${t.sq?' × hardsphere':''}).`;
+ showResult({model:t.model,sq:t.sq,p:{...vals}});toResult()};
+/* a hand-tuned slider fit also counts */
+function checkManual(){const t=TRUTH[cur],id=$('model').value;if(!$('fitBox').hidden&&!t.lat&&id===t.model&&chi(modelCurve(id,vals,$('sq').value,data(cur).q),data(cur))<1.6)solve()}
+$('pars').addEventListener('change',()=>setTimeout(checkManual,60));
+
+/* ---------- route B: peak indexing ---------- */
+$('myLat').innerHTML='<option value="">Choose a lattice…</option>'+Object.keys(LAT).map(k=>`<option>${k}</option>`).join('');
+function pkDraw(){const d=data(cur);plot($('pplot'),[dataSeries()],{marks:PKF.map(p=>p.c)})}
+function pkClear(){hideResult();PKF=[];$('ptab').innerHTML='Press <b>Extract and fit peaks</b>.';$('plat').innerHTML='Appears after the peaks have been fitted.';$('pmsg').hidden=true;$('myA').value='';$('myLat').value='';pkDraw()}
+$('pRun').onclick=()=>{
+ PKF=pkExtract(data(cur),$('ptype').value,+$('pxl').value,+$('pq0').value,+$('pq1').value,+$('phm').value);
+ if(!PKF.length){$('ptab').textContent='No peaks found. Try a lower minimum height or a wider q range.';$('plat').textContent='';pkDraw();return}
+ $('ptab').innerHTML='<table><tr><th>#</th><th>q (Å⁻¹)</th><th>FWHM</th><th>q/q₁</th><th>(q/q₁)²</th><th>d (Å)</th></tr>'+PKF.map((k,i)=>`<tr><td>${i+1}</td><td>${k.c.toFixed(4)}</td><td>${k.fw.toFixed(4)}</td><td>${(k.c/PKF[0].c).toFixed(3)}</td><td>${((k.c/PKF[0].c)**2).toFixed(2)}</td><td>${(2*PI/k.c).toFixed(1)}</td></tr>`).join('')+'</table>';
+ if(PKF.length<2)$('plat').textContent='Only one peak found, so the ratios cannot identify a lattice.';
+ else{const sc=latScore(PKF.map(k=>({q:k.c})),.03);$('plat').innerHTML='<table><tr><th>Lattice</th><th>Matched</th><th>Missing</th><th>Score</th></tr>'+sc.slice(0,5).map((x,i)=>`<tr class="${i?'':'best'}"><td>${x.nm}</td><td>${x.m}/${PKF.length}</td><td>${x.miss}</td><td>${(100*x.score).toFixed(0)}%</td></tr>`).join('')+'</table>'}
+ pkDraw();
+};
+function say(h){$('pmsg').hidden=false;$('pmsg').innerHTML=h}
+$('check').onclick=()=>{const t=TRUTH[cur],l=$('myLat').value,a=+$('myA').value;
+ if(!t.lat){say('<span class="bad">This sample has no Bragg peaks.</span> Go back and fit a model instead.');return}
+ if(!l||!a){say('Choose a lattice and enter a spacing first.');return}
+ const okL=l===t.lat,okA=Math.abs(a/t.a-1)<.03;
+ say(`Lattice: <span class="${okL?'good':'bad'}">${okL?'correct':'not this one'}</span><br>Spacing: <span class="${okA?'good':'bad'}">${okA?'correct (within 3 %)':okL?'check your formula and q₁':'check again once the lattice is right'}</span>`);
+ if(okL&&okA){solve();revealed=false;showResult({lat:t.lat,a});toResult()}else hideResult()};
+$('pans').onclick=()=>{const t=TRUTH[cur];say(t.lat?`${t.lat}, ${t.lat==='Lamellar'?'d':'a'} = ${t.a} Å`:'This sample has no Bragg peaks: fit a model instead.');
+ if(t.lat){revealed=true;showResult({lat:t.lat,a:t.a});toResult()}};
+
+/* ---------- step 3: cartoon of the model ---------- */
+const STORY={
+ BT:'Heavy water has no structure on the length scales SANS probes, so all you see is a flat incoherent background.',
+ CT:'Below the CMC the SDS stays as single molecules, too small and too few to give a signal above the background.',
+ DT:'Just above the CMC a very small number of SDS molecules have gathered into micelles, so the scattering is weak.',
+ ET:'Well above the CMC the SDS has assembled into many micelles, with oily tails inside and charged headgroups facing the water, and their crowding and repulsion give the broad interaction peak.',
+ FT:'The latex has formed dilute, very uniform spheres, whose nearly identical sizes give the sharp form-factor oscillations.',
+ GT:'The same latex spheres are now packed so closely that their positions are correlated, which adds a strong structure factor to the form factor.',
+ HT:'AOT has wrapped nanometre-sized D2O droplets in oil, and the neutrons see mainly the D2O core against the alkane.',
+ IT:'The water core has been contrast matched to the alkane, so it is invisible and only the AOT shell scatters.',
+ JT:'The water core has been contrast matched to the AOT, so core and shell look like one solid sphere.',
+ KT:'The water core has been mixed to zero SLD, so the droplet scatters as if its centre were filled with air.',
+ LT:'The sample contains long thin rods pointing in all directions, so the detector pattern is circularly symmetric.',
+ MT:'The rods have lined up along one direction, so the scattering is concentrated into a streak at right angles to them.',
+ NT:'The surfactant has stacked into regularly spaced flat layers, which give evenly spaced Bragg peaks.',
+ OT:'The surfactant has formed long cylinders packed on a hexagonal lattice, which gives peaks in the ratio 1 : √3 : 2 : √7.',
+ PT:'The surfactant has formed a three-dimensional cubic network (double diamond, Pn3m), which gives peaks in the ratio √2 : √3 : 2 : √6.',
+ QT:'The gel melts at about 20 °C, so at 25 °C its ordered structure has broken up into micelles.',
+ RT:'At 25 °C this gel is below its melting point of about 50 °C, so it is still ordered in regularly spaced layers.',
+ ST:'At 25 °C this gel is below its melting point of about 80 °C, so it is still ordered in regularly spaced layers.',
+ TT:'At 25 °C this gel is below its melting point of about 120 °C, so it is still ordered in regularly spaced layers.'};
+const num=v=>String(+(+v).toPrecision(3));
+const len=v=>num(v)+' Å'+(v>=1000?' ('+num(v/10)+' nm)':'');
+const C_A='var(--accent)',C_B='var(--accent2)';
+const T=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="14" fill="var(--ink)" text-anchor="${a||'start'}">${t}</text>`;
+const L=(a,b,c,d,col,w,x)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'var(--ink)'}" stroke-width="${w||1.5}" ${x||''}/>`;
+const C=(x,y,r,f,x2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${x2||''}/>`;
+/* dimension line with end ticks */
+function dim(x1,y1,x2,y2){const l=Math.hypot(x2-x1,y2-y1)||1,u=-(y2-y1)/l*5,v=(x2-x1)/l*5;
+ return L(x1,y1,x2,y2)+L(x1-u,y1-v,x1+u,y1+v)+L(x2-u,y2-v,x2+u,y2+v)}
+/* list of labelled values down the right-hand side */
+const list=rows=>rows.map((t,i)=>T(430,60+i*28,t)).join('');
+const sldText=(n,v)=>`SLD ${n}: ${num(v)} × 10⁻⁶ Å⁻²`;
+/* small box showing how crowded the particles are */
+function crowd(phi){let o=`<rect x="430" y="230" width="150" height="90" rx="4" fill="none" stroke="var(--line)"/>`;
+ const n=Math.max(2,Math.min(40,Math.round(phi*80))),r=rng(11);
+ const cells=Array.from({length:40},(_,i)=>i).sort(()=>r()-.5).slice(0,n);
+ cells.forEach(i=>o+=C(440+(i%8)*18.5,239+Math.floor(i/8)*18,7,C_A));
+ return o+T(430,340,'How crowded (sketch)')}
+
+function cartoon(m){
+ const p=m.p;let o='';
+ const hs=m.sq?[`Effective radius: ${len(p.radius_effective)}`,`S(q) volume fraction: ${num(p.volfraction)}`]:[];
+ if(m.sq==='hm')hs.push(`Charge: ${num(p.charge)} e`,`Added salt: ${num(p.concentration_salt)} M`);
+ if(m.model==='flat'){
+  const r=rng(3);for(let i=0;i<90;i++)o+=C(30+r()*360,30+r()*280,3,C_A,'opacity=".55"');
+  o+=list(['No resolvable particles',`Background: ${num(p.background)} cm⁻¹`]);
+ }else if(m.model==='sphere'){
+  o+=C(200,170,120,C_A,'opacity=".8"')+dim(200,170,320,170)+T(260,160,'R','middle')+C(200,170,3,'var(--ink)');
+  o+=list([`Radius R: ${len(p.radius)}`,`Diameter: ${len(2*p.radius)}`,`Polydispersity: ${num(p.radius_pd)}`,`Scale: ${num(p.scale)}`,sldText('sphere',p.sld),sldText('solvent',p.sld_solvent)]);
+  if(m.sq)o+=crowd(p.volfraction)+T(20,368,hs.join(' · '));
+ }else if(m.model==='coreshell'){
+  const Ro=125,Rc=Math.max(20,Math.min(112,Ro*p.radius/(p.radius+p.thickness)));
+  o+=C(190,170,Ro,C_B,'opacity=".75"')+C(190,170,Rc,'var(--soft)',`stroke="${C_A}" stroke-width="3"`);
+  o+=dim(190,170,190+Rc,170)+T(190+Rc/2,162,'R','middle')+dim(190-Ro,170,190-Rc,170)+T(190-(Ro+Rc)/2,162,'t','middle')+C(190,170,3,'var(--ink)');
+  o+=list([`Core radius R: ${len(p.radius)}`,`Shell thickness t: ${len(p.thickness)}`,`Outer radius: ${len(p.radius+p.thickness)}`,sldText('core',p.sld_core),sldText('shell',p.sld_shell),sldText('solvent',p.sld_solvent)]);
+  if(m.sq)o+=crowd(p.volfraction);
+  o+=T(20,368,[`Scale: ${num(p.scale)}`,...hs].join(' · '))+T(190,25,'Core and shell drawn in proportion','middle');
+ }else if(m.model==='cylinder'||m.model==='oriented'){
+  const rod=(x,y,a,l,w)=>`<rect x="${x-l/2}" y="${y-w/2}" width="${l}" height="${w}" rx="${w/3}" fill="${C_A}" opacity=".85" transform="rotate(${a} ${x} ${y})"/>`;
+  /* one labelled rod, plus a sketch of how the rods are arranged */
+  o+=rod(150,100,0,240,46)+dim(30,145,270,145)+T(150,165,'length L','middle')+dim(290,100,290,123)+T(298,116,'R');
+  const al=m.model==='oriented',r=rng(21);
+  for(let i=0;i<10;i++){const a=al?-p.axis_angle+(r()-.5)*2*p.axis_spread:r()*180;o+=rod(55+(i%5)*70,230+Math.floor(i/5)*65+(r()-.5)*10,a,54,9)}
+  o+=list([`Radius R: ${len(p.radius)}`,`Length L: ${len(p.length)}`,...(al?[`Axis angle: ${num(p.axis_angle)}°`,`Angular spread: ${num(p.axis_spread)}°`]:['Random orientations']),`Scale: ${num(p.scale)}`,sldText('rod',p.sld),sldText('solvent',p.sld_solvent),...hs]);
+ }else if(m.model==='lamellar'){
+  o+=`<rect x="40" y="130" width="320" height="70" fill="${C_A}" opacity=".85"/>`+dim(380,130,380,200)+T(390,170,'t');
+  o+=list([`Layer thickness t: ${len(p.thickness)}`,`Scale: ${num(p.scale)}`,sldText('layer',p.sld),sldText('solvent',p.sld_solvent),'Single sheets, no stacking peaks']);
+ }else if(m.lat==='Lamellar'){
+  for(let i=0;i<5;i++)o+=`<rect x="40" y="${45+i*60}" width="300" height="20" rx="4" fill="${C_A}" opacity=".85"/>`;
+  o+=dim(365,55,365,115)+T(375,90,'d')+list(['Lamellar (stacked layers)',`Repeat spacing d: ${len(m.a)}`,`First peak q₁ = 2π/d: ${num(2*PI/m.a)} Å⁻¹`]);
+ }else if(m.lat==='Hexagonal (2D)'){
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++)o+=C(70+i*80+(j%2)*40,60+j*69.3,24,C_A,'opacity=".85"');
+  o+=dim(70,60,150,60)+T(110,52,'a','middle')+list(['Hexagonal (cylinders seen end on)',`Lattice parameter a: ${len(m.a)}`,`First peak q₁ = 4π/(√3 a): ${num(4*PI/(Math.sqrt(3)*m.a))} Å⁻¹`]);
+ }else{
+  /* cubic unit cell; the double diamond is drawn as two interpenetrating tetrahedral networks */
+  const P3=(x,y,z)=>[70+x*220+z*90,300-y*220-z*60];
+  const seg=(a,b,col,w)=>{const u=P3(...a),v=P3(...b);return L(u[0],u[1],v[0],v[1],col,w,'stroke-linecap="round"')};
+  const ball=(a,col)=>C(...P3(...a),9,col);
+  for(let a=0;a<3;a++)for(let i=0;i<2;i++)for(let j=0;j<2;j++){const s=[i,j];s.splice(a,0,0);const e=s.slice();e[a]=1;o+=seg(s,e,'var(--mute)',1)}
+  if(/diamond/i.test(m.lat)){
+   [[0,C_A],[.5,C_B]].forEach(([d,col])=>[[.25,.25,.25],[.75,.75,.25],[.75,.25,.75],[.25,.75,.75]].forEach(c=>{
+    const h=c.map((v,k)=>k?v:(v+d)%1);
+    [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].forEach(t=>{const e=h.map((v,k)=>v+(d?-1:1)*t[k]*.25);o+=seg(h,e,col,5)});o+=ball(h,col)}));
+  }else{for(let i=0;i<8;i++)o+=ball([i&1,i>>1&1,i>>2&1],C_A);
+   if(/BCC/.test(m.lat))o+=ball([.5,.5,.5],C_B);
+   if(/FCC/.test(m.lat))[[.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]].forEach(c=>o+=ball(c,C_B))}
+  o+=dim(70,320,290,320)+T(180,338,'a','middle')+list([m.lat,`Lattice parameter a: ${len(m.a)}`,'One unit cell shown']);
+ }
+ return `<svg viewBox="0 0 700 380" role="img" aria-label="Labelled cartoon of the model">${o}</svg>`}
+
+let revealed=false;
+function hideResult(){revealed=false;$('result').hidden=true}
+function showResult(m){
+ const t=TRUTH[cur];
+ /* only tell the sample's story if the model matches how the data were made */
+ const same=t.lat?m.lat===t.lat:m.model===t.model&&!!m.sq===!!t.sq;
+ const name=m.lat?m.lat+' phase':MODELS[m.model].nm+(m.sq?' × '+(m.sq==='hs'?'hardsphere':'hayter_msa'):'');
+ $('resNote').textContent=`${cur}: ${name}. `+(revealed?'Answer revealed.':m.lat?'You indexed it correctly.':'Your fit is within the errors; the labels show your current values.');
+ $('cartoon').innerHTML=cartoon(m);
+ $('story').textContent=same?STORY[cur]:'This model describes the data within the errors, but it may not be the right picture of the sample: check it against what you know was in the cuvette, or press Show answer.';
+ $('result').hidden=false}
+const toResult=()=>$('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+
+/* ---------- moving between steps ---------- */
+function route(r){hideResult();$('fitBox').hidden=r!=='fit';$('pkBox').hidden=r!=='pk';
+ $('routeNote').textContent=r==='fit'?`Fitting ${cur}: ${SAMPLES.get(cur).name}`:r==='pk'?`Indexing ${cur}: ${SAMPLES.get(cur).name}`:'Choose a route at the end of step 1.';
+ if(r==='fit')build();if(r==='pk')pkClear()}
+$('goFit').onclick=()=>{route('fit');$('route').scrollIntoView({behavior:'smooth'})};
+$('goPk').onclick=()=>{route('pk');$('route').scrollIntoView({behavior:'smooth'})};
+const HINT={BT:'Start here: what does a sample with no structure look like?',CT:'Compare with BT.',DT:'Very weak scattering. Is there really anything above the noise?',ET:'Think about what a surfactant micelle looks like: a tail core and a headgroup shell.',FT:'Look for sharp oscillations at low q. Set the radius by eye until the minima line up before you auto-fit.',GT:'Same particles as FT, ten times more concentrated. Line up the minima by eye before you auto-fit.',HT:'Which part of the droplet has the contrast?',IT:'The core is matched to the oil, so what is left?',JT:'The core is matched to the AOT.',KT:'The core has zero SLD.',LT:'Look at the slope in the middle of the q range.',MT:'Check the 2D pattern before choosing a model.',NT:'Work out the peak ratios.',OT:'Work out the peak ratios.',PT:'Work out the peak ratios. Squaring them helps.',QT:'This gel melts at about 20 °C and you measured at 25 °C.',RT:'This gel melts at about 50 °C.',ST:'This gel melts at about 80 °C.',TT:'This gel melts at about 120 °C.'};
+function pick(id){cur=id;marks();route('');
+ $('about').innerHTML=`<b>${id}: ${SAMPLES.get(id).name}</b><br>${HINT[id]}`;
+ $('gl').value=0;$('gm').value=0;$('gh').value=0;$('gx').value=10;
+ $('gInfo').innerHTML='Choose the features by eye, or press <b>Analyse dataset</b>.';$('recs').innerHTML='Advice appears once you choose features.';$('goFit').className=$('goPk').className='';
+ redraw()}
+function redraw(){plot($('dplot'),[dataSeries()]);image();if(!$('fitBox').hidden)fitDraw();if(!$('pkBox').hidden)pkDraw()}
+window.addEventListener('themechange',redraw);
+pick('ET');
+</script>
+<script>
+(function(){var r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),b=document.getElementById("theme");
+function dark(){var t=r.dataset.theme;return t?t==="dark":m.matches}
+function label(){var d=dark();document.getElementById("themeIcon").textContent=d?"☀️":"🌙";document.getElementById("themeLabel").textContent=d?"Light mode":"Dark mode"}
+b.onclick=function(){r.dataset.theme=dark()?"light":"dark";label();window.dispatchEvent(new Event("themechange"))};
+m.addEventListener("change",function(){label();window.dispatchEvent(new Event("themechange"))});label()})();
+</script>
+<script src="nav.js"></script>
+</body></html>

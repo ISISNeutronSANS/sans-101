@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../device-redirect.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running measurements activity</title>
+<meta name="author" content="Lauren Matthews">
+<meta name="copyright" content="(c) 2026 Lauren Matthews">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!--
+  ISIS SANS 101
+  Copyright (c) 2026 Lauren Matthews.
+  Developed with the assistance of Claude (Anthropic).
+  Text and figures: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    https://creativecommons.org/licenses/by-sa/4.0/
+  Source code: MIT License (see LICENSE.txt at the site root).
+  Third-party material is excluded from these licences; see the credits page.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#14212b;--mute:#5a6b78;--line:#d3dce3;--accent:#0b6e79;--accent2:#c2410c;--soft:#e2f0f1;--grid:#e6ebef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}
+nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav button.themebtn:hover{border-color:var(--accent)}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+header,main,nav .in{max-width:1000px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+nav .in{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+nav a{padding:14px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,5vw,46px);margin:40px 0 10px}
+h2{font-size:28px;margin:0 0 6px}
+h3{font-size:18px;margin:24px 0 6px}
+.lede{color:var(--mute);max-width:none;margin:0 0 30px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section>p{max-width:none;color:var(--mute);margin:0 0 18px}
+a{color:var(--accent)}
+strong{color:var(--accent);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block;touch-action:none}
+label{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer;font-size:15px}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+input[type=range]{width:100%;accent-color:var(--accent);user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.steps button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+figcaption.note {text-align: center;width: 100%;}
+.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.out{font-size:22px;font-family:Newsreader,serif;font-weight:600}
+.warn{color:var(--accent2);font-weight:500}
+.bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:.9em}
+.tabs{display:flex;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 18px;font-weight:500;color:var(--mute);margin-bottom:-1px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+
+/* ---------- simulated IBEX window ---------- */
+.ibw{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.ib-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.ib-bar .steps{margin:0;align-items:center}
+.ib-bar .lab{font-size:14px;color:var(--mute)}
+.ibx{--i-bg:#f0f0f0;--i-pn:#fff;--i-ink:#111;--i-mute:#5c5c5c;--i-ln:#b4b4b4;--i-bt:#e9e9e9;--i-bth:#d9e6f7;--i-act:#8db8ef;--i-pur:#7a5fe0;--i-grn:#90ee90;--i-amb:#ffd27f;--i-red:#f19a9a;--i-ic:#a8a8a8;--i-in:#fff;--i-pink:#e040d0;
+  position:relative;min-width:1040px;font:12.5px/1.35 "Segoe UI","IBM Plex Sans",system-ui,sans-serif;color:var(--i-ink);background:var(--i-bg);line-height:1.35}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ibx{--i-bg:#262b30;--i-pn:#1b2025;--i-ink:#e4e8eb;--i-mute:#9aa6af;--i-ln:#46505a;--i-bt:#343b42;--i-bth:#3a4c63;--i-act:#35618f;--i-pur:#6a52c9;--i-grn:#5ec27d;--i-amb:#b98a2c;--i-red:#a24848;--i-ic:#7d8791;--i-in:#12161a}}
+:root[data-theme=dark] .ibx{--i-bg:#262b30;--i-pn:#1b2025;--i-ink:#e4e8eb;--i-mute:#9aa6af;--i-ln:#46505a;--i-bt:#343b42;--i-bth:#3a4c63;--i-act:#35618f;--i-pur:#6a52c9;--i-grn:#5ec27d;--i-amb:#b98a2c;--i-red:#a24848;--i-ic:#7d8791;--i-in:#12161a}
+.ibx *{box-sizing:border-box}
+.ibx label{display:inline-flex;margin:0;font-size:inherit;cursor:default}
+.ibx button{font:inherit;color:var(--i-ink);background:var(--i-bt);border:1px solid var(--i-ln);border-radius:2px;padding:2px 8px;cursor:pointer}
+.ibx button:hover:not(:disabled){background:var(--i-bth);border-color:var(--i-act)}
+.ibx button:disabled{opacity:.45;cursor:default}
+.ibx h3{font:inherit}
+.ibx hr{border:0;border-top:1px solid var(--i-ln);margin:3px 0;width:100%}
+.ibx .sp{flex:1}
+.ib-menu{display:flex;gap:16px;align-items:center;padding:3px 10px;background:var(--i-pn);border-bottom:1px solid var(--i-ln);color:var(--i-ink)}
+.ib-menu span{cursor:default}.ib-menu .ttl{color:var(--i-mute)}
+.ib-grid{display:grid;grid-template-columns:152px minmax(0,1fr)}
+.ib-side{display:flex;flex-direction:column;gap:4px;padding:6px 5px;border-right:1px solid var(--i-ln);background:var(--i-bg)}
+.ibx .ib-sb{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 8px;font-size:13.5px;background:var(--i-pn)}
+.ibx .ib-sb .g{width:18px;text-align:center;font-size:15px;opacity:.85}
+.ibx .ib-sb.on{background:var(--i-act);border-color:var(--i-act)}
+.ibx .ib-sb.alarm,.ibx .ib-sb.red{background:var(--i-red)}
+.ib-right{display:flex;flex-direction:column;min-width:0}
+.ib-top{display:grid;grid-template-columns:400px minmax(0,1fr);gap:6px;padding:6px;border-bottom:1px solid var(--i-ln);height:218px}
+.ib-status{background:var(--i-bth);border:1px solid var(--i-ln);padding:6px 9px;overflow:hidden;color:#111}
+.ib-status[data-s=RUNNING],.ib-status[data-s=BEGINNING],.ib-status[data-s=ENDING]{background:var(--i-grn)}
+.ib-status[data-s=WAITING],.ib-status[data-s=PAUSED]{background:var(--i-amb)}
+.ib-status[data-s=SETUP]{background:#b9d3ee}
+:root[data-theme=dark] .ib-status[data-s=SETUP]{background:#5b7fa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ib-status[data-s=SETUP]{background:#5b7fa8}}
+.ib-status .big{font-size:21px;font-weight:600;text-align:center;margin:2px 0 6px}
+.ib-status .big span{margin-right:2px}
+.ib-status .r1{display:flex;gap:8px;align-items:baseline;font-size:15px}.ib-status .r1 i{flex:1}
+.ib-status .r1 b{font-weight:600;font-size:15px}
+.ib-status .t{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ib-status .g{display:grid;grid-template-columns:auto 1fr auto auto;gap:1px 8px;margin-top:5px;font-size:11.5px;white-space:nowrap}
+.ib-status .g b{font-weight:500;white-space:nowrap}
+.ib-blocks{display:flex;gap:6px;overflow:auto;background:var(--i-pn);border:1px solid var(--i-ln);padding:6px;align-items:flex-start}
+.ib-grp{flex:none;min-width:170px;padding-right:8px}
+.ib-gh{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:2px solid var(--i-ln);background:var(--i-bt);font-weight:500;margin-bottom:5px}
+.ib-gh .mn{display:inline-block;width:14px;height:14px;line-height:12px;text-align:center;background:#222;color:#fff;font-size:12px}
+.ib-gh.bad{border-color:var(--i-pink)}
+.ib-grp .rows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}
+.ib-grp .n{color:var(--i-ink)}
+.ib-grp .two{display:flex;gap:18px}
+.ib-val{display:block;text-align:right;min-width:78px;padding:0 4px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.ib-val.bad{border-color:var(--i-pink);background:var(--i-in)}
+.ib-val.mv{color:#c2410c;font-weight:600}
+.ib-view{height:500px;overflow:auto;padding:6px 8px;background:var(--i-bg)}
+.ib-foot{display:flex;align-items:center;gap:14px;padding:4px 10px;border-top:1px solid var(--i-ln);background:var(--i-bg);font-size:12px}
+.ib-foot .up{background:#7be07b;color:#111;padding:1px 14px;font-weight:500}
+.ib-foot .mm{color:#d6261b;font-weight:600}
+.ib-toast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:5px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:80%;z-index:5}
+.ib-toast.on{opacity:.95}
+.ib-led{display:inline-block;width:12px;height:12px;border-radius:50%;background:#7c2a2a;border:1px solid #333;vertical-align:-2px;margin:0 3px}
+.ib-led.on{background:#3fcf3f}.ib-led.amb{background:#f5a623}.ib-led.err{background:#d33}
+.ibx .ib-in{font:inherit;color:var(--i-ink);background:var(--i-in);border:1px solid var(--i-ln);border-radius:2px;padding:2px 5px;width:100px}
+.ibx .ib-in.wide{width:260px}
+.ibx select.ib-in{width:auto}
+.ibx .ib-red{background:#e53a2f;color:#fff;border-color:#a8231a}
+.ibx .ib-red:hover:not(:disabled){background:#cc2b21}
+.ib-h{display:flex;align-items:center;gap:6px;font-weight:600;padding:3px 2px 4px}
+.ib-tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--i-ln);margin-bottom:6px}
+.ib-tab{padding:2px 9px;border:1px solid var(--i-ln);border-bottom:0;background:var(--i-bt);cursor:pointer;font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.ib-tab.on{background:var(--i-pn);font-weight:600}
+.ib-tab .x{font-weight:400;opacity:.65}.ib-tab .x:hover{opacity:1;color:#d33}
+.ib-tbl{border-collapse:collapse;width:100%;background:var(--i-pn)}
+.ib-tbl th,.ib-tbl td{border:1px solid var(--i-ln);padding:2px 8px;text-align:left}
+.ib-tbl th{background:var(--i-bt)}
+.ib-tbl .sev{color:#c0392b;font-weight:600}
+.pn-t{font-size:17px!important;font-weight:600;margin:2px 0 6px}
+.pn-s{color:var(--i-mute);margin:-4px 0 6px}
+.pn-kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:6px 0;align-items:center}
+.pn-kv .k{color:var(--i-mute)}.pn-kv .v{font-variant-numeric:tabular-nums}
+.pn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:7px 0}
+.pn-row.big button{padding:5px 12px}
+.ph-n{color:var(--i-mute);margin:8px 0;font-size:12px}
+.ph{padding:14px}.ph h3{font-size:17px!important;font-weight:600}.ph p{color:var(--i-mute);max-width:560px}
+.pn-svg{width:100%;max-width:560px;display:block;color:var(--i-ink);font:11px "Segoe UI",system-ui,sans-serif}
+.pn-svg .big{font-size:18px;font-weight:700;fill:var(--i-ink)}
+.pn-svg text{fill:var(--i-ink)}
+.dt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dt-b{border:1px solid var(--i-ln);padding:6px 8px;background:var(--i-pn);margin-bottom:6px}
+.dt-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.dt-r .n{color:var(--i-mute)}
+.vac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.vb{border:1px solid var(--i-ln);padding:5px 7px;background:var(--i-pn);min-width:0}
+.vr{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;margin-top:2px}
+.sc-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}
+.ibx .sc-grid .pos{padding:5px 0;text-align:center}
+.ibx .sc-grid .pos.cur{background:var(--i-act);border-color:#1a56b0;font-weight:700}
+/* synoptic */
+.sy{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;height:100%}
+.sy-l{overflow:auto;padding-right:4px}.sy-r{overflow:auto;min-width:0}
+.sy-sel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sy-gh{background:var(--i-pur);color:#fff;text-align:center;font-weight:600;padding:2px 0;margin:4px 0 4px}
+.sy-row{display:flex;flex-wrap:wrap;gap:3px}
+.ibx .sy-c{display:flex;flex-direction:column;align-items:center;width:92px;padding:2px 0 4px;background:transparent;border:1px solid transparent}
+.ibx .sy-c:hover{background:var(--i-bth);border-color:var(--i-act)}
+.sy-c .nm{font-size:12.5px;margin:1px 0 3px}
+.sy-ro{border-collapse:collapse;width:88px;background:var(--i-pn);font-size:11px}
+.sy-ro th{font-weight:700;border:1px solid var(--i-ln);border-bottom:0;padding:0 2px}
+.sy-ro td{border:1px solid var(--i-ln);padding:0 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+.ib-panel{padding:2px 2px 6px}
+/* DAE */
+.dae-b{padding:2px}
+.apply{text-align:center;font-weight:700;color:var(--i-mute);border:1px solid var(--i-ln);padding:10px;margin-bottom:8px;background:var(--i-pn)}
+.grey{color:var(--i-mute);display:grid;gap:7px}
+.grey .gr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grey .fld{background:var(--i-bt);border:1px solid var(--i-ln);padding:1px 8px;min-width:90px}
+.grey .cb{display:inline-flex;gap:4px;align-items:center;margin:0}
+.plot{width:100%;max-width:700px;height:auto;border:1px solid var(--i-ln);background:var(--i-pn)}
+.log{font:12px/1.5 Consolas,"Courier New",monospace;background:var(--i-pn);border:1px solid var(--i-ln);height:380px;overflow:auto;padding:6px 8px}
+/* scripting */
+.scr{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:8px;height:100%}
+.scr-l,.scr-r{display:flex;flex-direction:column;min-width:0;min-height:0}
+.files{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px}
+.ibx .fbtn{padding:2px 7px;font-size:12px}.ibx .fbtn.on{background:var(--i-act);border-color:var(--i-act)}
+.fbtn .ld{font-style:normal;color:#1c7c34;font-size:11px}
+.code-h{display:flex;align-items:center;gap:6px;padding:3px 6px;background:var(--i-bt);border:1px solid var(--i-ln);border-bottom:0}
+.code-h b{flex:1;font-weight:600}
+.code{flex:1;min-height:0;overflow:auto;background:var(--i-pn);border:1px solid var(--i-ln);font:12px/1.5 Consolas,"Courier New",monospace}
+.code .ln{display:flex;white-space:pre;padding-right:6px}
+.code .ln i{flex:none;width:30px;text-align:right;padding-right:8px;color:var(--i-mute);font-style:normal;user-select:none}
+.code .ln.cur{background:#ffe08a;color:#111}
+.code .ln.cur i{color:#7a5a00}
+.code-ta{width:100%;height:100%;min-height:200px;border:0;resize:none;outline:0;background:var(--i-pn);color:var(--i-ink);font:12px/1.5 Consolas,"Courier New",monospace;padding:4px 6px;tab-size:4}
+.cs-out{flex:1;min-height:0;overflow:auto;background:#17202a;color:#e6edf3;font:12.5px/1.45 Consolas,"Courier New",monospace;padding:6px 8px;border:1px solid #0b1117}
+.cs-out .cl{white-space:pre-wrap;word-break:break-word}
+.cs-out .k-in{color:#9fd3ff}.cs-out .k-err{color:#ff8a80}.cs-out .k-note{color:#e6c07b}
+.cs-act{min-height:1.5em;background:#101820;color:#e6c07b;font:12px Consolas,monospace;padding:2px 8px}
+.cs-row{display:flex;gap:6px;background:#17202a;border:1px solid #0b1117;border-top:0;padding:4px 8px;align-items:flex-start}
+.cs-p{color:#9fd3ff;font:12.5px/1.45 Consolas,monospace;min-width:24px}
+.cs-in{flex:1;resize:none;border:0;outline:0;background:transparent;color:#fff;font:12.5px/1.45 Consolas,"Courier New",monospace;padding:0;tab-size:4}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.ibx .chip{font:11.5px Consolas,monospace;padding:1px 6px;background:var(--i-pn)}
+/* page text */
+.cmdt{width:100%;border-collapse:collapse;font-size:15px}
+.cmdt th,.cmdt td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmdt th{color:var(--mute);font-weight:500;font-size:13px}
+.cmdt td:last-child{width:70px;text-align:right}
+pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4px;overflow-x:auto;font-size:13px;line-height:1.5}
+.tryrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.tryrow .n{font-size:14px;color:var(--mute)}
+.tryrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+
+/* the IBEX window is wider than the text column so it fits without scrolling */
+@media(min-width:1041px){.wide{width:min(1200px,100vw - 40px);margin-inline:calc(50% - min(600px,50vw - 20px))}}
+
+/* script editor window */
+.scr1{display:flex;flex-direction:column;height:100%;min-height:0}
+.scr1 .cs-out{flex:1}
+.ed{position:absolute;z-index:4;flex-direction:column;min-width:380px;min-height:240px;background:var(--i-pn);border:1px solid #2b5797;box-shadow:0 8px 28px rgba(0,0,0,.4);resize:both;overflow:hidden}
+.ed-title{display:flex;align-items:center;gap:8px;padding:4px 8px;background:#2b5797;color:#fff;cursor:move;user-select:none;touch-action:none}
+.ed-x{cursor:pointer;font-size:17px;line-height:1;padding:0 4px}.ed-x:hover{background:#c0392b}
+.ed-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:4px 6px;background:var(--i-bg);border-bottom:1px solid var(--i-ln)}
+.ibx .ib-run{background:#2e8b57;color:#fff;border-color:#1f6b41}
+.ed-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:3px 6px 0;background:var(--i-bg)}
+.ed-tab{padding:2px 8px;border:1px solid var(--i-ln);border-bottom:0;background:var(--i-bt);cursor:pointer;display:inline-flex;gap:6px;font-size:12px}
+.ed-tab.on{background:var(--i-pn);font-weight:600;border-top:2px solid #e8a21a}
+.ed-tab .x{font-weight:400;opacity:.6}.ed-tab .x:hover{opacity:1;color:#d33}
+.ed-body{flex:1;min-height:0;display:flex;border-top:1px solid var(--i-ln)}
+.ed-g{flex:none;width:42px;overflow:hidden;background:var(--i-bt);color:var(--i-mute);text-align:right;font:12px/18px Consolas,"Courier New",monospace;padding:4px 6px 0 0;user-select:none}
+.ed-g div{height:18px}.ed-g .cur{background:#ffe08a;color:#7a5a00;font-weight:700}
+.ed-ta{flex:1;min-width:0;border:0;outline:0;resize:none;background:var(--i-pn);color:var(--i-ink);font:12px/18px Consolas,"Courier New",monospace;padding:4px 6px;white-space:pre;overflow:auto;tab-size:4}
+.ed-s{padding:2px 8px;background:var(--i-bt);border-top:1px solid var(--i-ln);color:var(--i-mute);font-size:11.5px}
+.ib-btn.shb{margin-left:6px;padding:2px 8px;font-size:12px}
+.ib-btn.shb.closed{background:#c0392b;color:#fff;border-color:#7b241c}
+.det-wrap{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.det-cvbox{position:relative;line-height:0}
+.det-cv{width:384px;height:384px;max-width:100%;border:1px solid var(--i-ln);image-rendering:pixelated;display:block}
+.det-msg{position:absolute;left:0;right:0;top:44%;text-align:center;line-height:1.3;color:#fff;font-weight:600;padding:0 14px;text-shadow:0 0 4px #000}
+.det-sc{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:384px;font-size:11px}
+.det-bar{width:16px;height:384px;border:1px solid var(--i-ln)}
+.dt-warn{color:#c0392b;font-weight:600;margin:6px 0;min-height:1em}
+.perm{padding:1px 8px;font-weight:700;border:1px solid #777}.perm.no{background:#ff3b30;color:#fff}.perm.ok{background:#3ddc4a;color:#111}
+.vac.w{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.vac.w .vr{flex-wrap:wrap}.perm{white-space:nowrap}
+.mon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mon-grid .plot{max-width:none}
+.det-sc{flex-direction:row!important;justify-content:flex-start!important;gap:3px;align-items:stretch!important}.det-tk{position:relative;width:34px;height:384px;font-size:11px}.det-tk .tk{position:absolute;left:0;transform:translateY(50%);line-height:1}
+.cs-out .lnk{color:#6db3ff;text-decoration:underline}
+
+.bs{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}
+.bs-tabs{display:flex;gap:30px;justify-content:center;font-size:14px;margin:2px 0 4px}
+.bs-rad{display:flex;gap:18px;justify-content:center;margin-bottom:2px}.bs-rad label{gap:4px;align-items:center}
+.bs-cv{width:100%;height:auto;border:1px solid var(--i-ln);display:block}
+.bs-h{background:var(--i-bt);border:1px solid var(--i-ln);padding:1px 6px;font-size:11px;width:max-content;margin-top:2px}
+.bs-news{border:1px solid var(--i-ln);background:var(--i-pn);height:140px;overflow:auto;padding:6px 8px;margin-bottom:6px}
+.bs-n{margin-bottom:10px}.bs-nm{white-space:pre-line;padding-left:14px}
+.bs-info{border:1px solid var(--i-ln);background:var(--i-pn);height:238px;overflow:auto}
+.bs-gh{background:var(--i-bt);border-bottom:1px solid var(--i-ln);padding:2px 8px;color:var(--i-mute);position:sticky;top:0}
+.bs-row{display:flex;justify-content:space-between;align-items:center;padding:1px 8px;gap:8px;font-size:11.5px}
+.bs-v{min-width:64px;text-align:right;border:1px solid var(--i-ln);background:var(--i-bg);padding:0 4px;font-variant-numeric:tabular-nums}.bs-v.w{min-width:130px}
+.rack{width:100%}.rack td,.rack th{font-size:11px}.rack tr.cur td{background:var(--i-bth);font-weight:600}
+
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a href="../practical_course.html">← Practical course</a>
+<a href="#ibex">IBEX simulator</a><a href="#script">Running a script</a><a href="#commands">Commands</a><a href="#errors">When it goes wrong</a>
+<button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
+<header>
+<h1>Running scripts in IBEX</h1>
+<p class="lede">IBEX is the software that controls the instrument. You can click your way around it, but most of the time you will run a prepared <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python</a> script from its Scripting console, which moves the sample changer, starts and ends runs and waits for enough beam. <strong>Here is a practice copy of IBEX for a simulated SANS2D: click through the screens, then load and run a script and watch the instrument respond.</strong></p>
+</header>
+<main>
+
+<section id="ibex" style="border-top:0;padding-top:0">
+<h2>A simulated IBEX</h2>
+<p>Use the buttons down the left to change screens, and click a component in the Synoptic to open its screen. Then open <b>Scripting</b> and type commands, just as you would on the instrument.</p>
+<div class="box wide">
+<div class="ib-bar"><span class="lab">Simulation speed</span><div class="steps" id="spd" role="tablist" aria-label="Simulation speed"></div><button type="button" id="simReset">Reset simulation</button></div>
+<div class="ibw"><div class="ibx" id="ibx" role="group" aria-label="Simulated IBEX window"></div></div>
+<p class="note">The layout follows the real IBEX, but the values, positions and devices are illustrative and nothing is connected to an instrument. Time runs faster than real time (60× to start with), so a count that takes minutes finishes in seconds. Change the speed above the window if you want to watch more slowly.</p>
+</div>
+</section>
+
+<section id="script">
+<h2>Running a script</h2>
+<p>A script is a Python file. It usually holds a function called <code>script()</code> with all the steps in it. Running it takes two commands: load the file, then call the function.</p>
+<div class="box">
+<ol style="margin:0 0 10px;padding-left:22px">
+<li>Load the file with <code>g.load_script("my_first_run.py")</code>. A message shows which script was loaded, where from and when the file was last modified. The code is just loaded and does not run yet.</li>
+<li>Run it with <code>script()</code>. Watch the instrument status at the top of the window and the highlighted line in the script.</li>
+</ol>
+<div class="tryrow"><button type="button" class="pri" data-try='g.load_script("my_first_run.py")'>1. Type the load command for me</button><button type="button" class="pri" data-try='script()'>2. Type script() for me</button><button type="button" data-stop>Stop</button><span class="n">The window above switches to Scripting.</span></div>
+<pre class="src" id="srcShow" aria-label="Contents of my_first_run.py"></pre>
+<p><strong>The two commands you'll use most:</strong> <code>do_trans("name", "AT", uamps=1)</code> and <code>do_sans("name", "AT", uamps=3)</code>. Each moves to the position, sets the title, begins, counts and ends. Try them straight away, or load <code>sans_and_trans.py</code>.</p>
+<div class="tryrow"><button type="button" class="pri" data-try='do_trans("Water", "AT", uamps=1)'>do_trans(...)</button><button type="button" class="pri" data-try='do_sans("Water", "AT", uamps=3)'>do_sans(...)</button><button type="button" class="pri" data-try='g.load_script("sans_and_trans.py")'>Load sans_and_trans.py</button><button type="button" data-stop>Stop</button></div>
+<p class="note">Try <code>script()</code> before you load anything and Python will tell you it does not know the name. Then try <code>measure_samples.py</code>, which moves the sample changer between runs, and look in the Journal Viewer afterwards. Press <b>Script editor</b> above the console to open a Notepad++-style window where you can edit these scripts or write your own. Its Run button saves, loads and runs the script in one go.</p>
+</div>
+</section>
+
+<section id="commands">
+<h2>Commands you can try</h2>
+<p>These all work in the simulated console, which has <code>g</code> already imported. Press Try to run one. The real instrument has many more commands, so a command that is not listed here may still be valid there.</p>
+<div class="box"><table class="cmdt"><thead><tr><th>Command</th><th>What it does</th><th></th></tr></thead><tbody id="cmdBody"></tbody></table></div>
+</section>
+
+<section id="errors">
+<h2>When it goes wrong</h2>
+<p>Errors print in red in the console, with the file and line they came from. Load <code>typo_example.py</code> and run it to see one, then open the Script editor, fix the spelling, and press Save &amp; load. If a script is stuck waiting, for instance because you forgot <code>g.begin()</code> or a shutter is closed, press Stop or Ctrl+C.</p>
+<div class="box"><div class="tryrow" style="margin:0"><button type="button" class="pri" data-try='g.load_script("typo_example.py")'>Load typo_example.py</button><button type="button" class="pri" data-try='script()'>Run script()</button><button type="button" data-try='g.get_runstate()'>g.get_runstate()</button><button type="button" data-try='g.abort()'>g.abort()</button><button type="button" data-stop>Stop</button></div>
+<p class="note" style="margin-bottom:0">The error stops the script part way, so the run it had begun is still going. Use <code>g.abort()</code> (or <code>g.end()</code> to keep the data) before you try again.</p></div>
+</section>
+
+</main>
+<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">Illustrative simulation. Nothing here is connected to a real instrument, and only a small part of the Python and genie_python commands is supported. IBEX is the ISIS instrument control software; this page is an independent teaching simulation and is not part of it. Always follow your local contact's instructions on the instrument.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
+
+<script>
+/* ===== Mini Python interpreter (a small, safe subset, written for this page) ===== */
+var PyCore=(function(){
+'use strict';
+function PyErr(type,msg,line){this.type=type;this.msg=msg;this.line=line||0;this.tb=null;this.interrupt=false;this.file=null}
+PyErr.prototype=Object.create(Error.prototype);
+function mkInterrupt(){var e=new PyErr('KeyboardInterrupt','');e.interrupt=true;return e}
+function T(a){a.tuple=true;return a}
+
+/* ---------- value helpers ---------- */
+function typeName(v){
+  if(v===null||v===undefined)return'NoneType';
+  if(typeof v==='boolean')return'bool';
+  if(typeof v==='number')return Number.isInteger(v)?'int':'float';
+  if(typeof v==='string')return'str';
+  if(Array.isArray(v))return v.tuple?'tuple':'list';
+  if(v instanceof Map)return'dict';
+  if(typeof v==='function')return'builtin_function_or_method';
+  if(v.kind==='fn')return'function';
+  if(v.pymod)return'module';
+  if(v.pyexc)return v.type;
+  return'object';
+}
+function num(v){return typeof v==='number'?v:(typeof v==='boolean'?(v?1:0):null)}
+function reprStr(s){
+  var q=(s.indexOf("'")>=0&&s.indexOf('"')<0)?'"':"'";
+  return q+s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t').split(q).join('\\'+q)+q;
+}
+function fmtFloat(n){if(Number.isNaN(n))return'nan';if(n===Infinity)return'inf';if(n===-Infinity)return'-inf';return String(n)}
+function repr(v){
+  if(v===null||v===undefined)return'None';
+  if(v===true)return'True';if(v===false)return'False';
+  if(typeof v==='number')return fmtFloat(v);
+  if(typeof v==='string')return reprStr(v);
+  if(Array.isArray(v)){var b=v.map(repr).join(', ');return v.tuple?'('+b+(v.length===1?',':'')+')':'['+b+']'}
+  if(v instanceof Map){var p=[];v.forEach(function(val,k){p.push(repr(k)+': '+repr(val))});return'{'+p.join(', ')+'}'}
+  if(typeof v==='function')return'<built-in function>';
+  if(v.kind==='fn')return'<function '+v.name+'>';
+  if(v.pymod)return"<module '"+v.name+"'>";
+  if(v.pyexc)return v.type+'('+reprStr(v.msg)+')';
+  return String(v);
+}
+function str(v){return typeof v==='string'?v:(v&&v.pyexc?v.msg:repr(v))}
+function truthy(v){
+  if(v===null||v===undefined)return false;
+  if(typeof v==='boolean')return v;
+  if(typeof v==='number')return v!==0;
+  if(typeof v==='string')return v.length>0;
+  if(Array.isArray(v))return v.length>0;
+  if(v instanceof Map)return v.size>0;
+  return true;
+}
+function eq(a,b){
+  if(a===b)return true;
+  var na=num(a),nb=num(b);
+  if(na!==null&&nb!==null)return na===nb;
+  if(Array.isArray(a)&&Array.isArray(b)){if(a.length!==b.length||!!a.tuple!==!!b.tuple)return false;for(var i=0;i<a.length;i++)if(!eq(a[i],b[i]))return false;return true}
+  if(a instanceof Map&&b instanceof Map){if(a.size!==b.size)return false;var ok=true;a.forEach(function(v,k){if(!b.has(k)||!eq(v,b.get(k)))ok=false});return ok}
+  if((a===undefined&&b===null)||(a===null&&b===undefined))return true;
+  return false;
+}
+function cmp(a,b,op){
+  var na=num(a),nb=num(b),c;
+  if(na!==null&&nb!==null)c=na<nb?-1:na>nb?1:0;
+  else if(typeof a==='string'&&typeof b==='string')c=a<b?-1:a>b?1:0;
+  else if(Array.isArray(a)&&Array.isArray(b)){c=0;for(var i=0;i<Math.min(a.length,b.length)&&c===0;i++){if(!eq(a[i],b[i]))c=cmp(a[i],b[i],op)}if(c===0)c=a.length-b.length}
+  else throw new PyErr('TypeError',"'"+op+"' not supported between instances of '"+typeName(a)+"' and '"+typeName(b)+"'");
+  return c;
+}
+function cmpVal(a,b){return cmp(a,b,'<')}
+function pyRound(x,nd){
+  var m=Math.pow(10,nd||0),y=x*m,f=Math.floor(y),d=y-f,r;
+  if(Math.abs(d-0.5)<1e-9)r=(f%2===0)?f:f+1;else r=Math.round(y);
+  return r/m;
+}
+function pymod(a,b){if(b===0)throw new PyErr('ZeroDivisionError','integer division or modulo by zero');var r=a%b;if(r!==0&&((r<0)!==(b<0)))r+=b;return r}
+
+/* number / string formatting for f-strings and str.format */
+function fmtSpec(v,spec){
+  if(!spec)return str(v);
+  var m=/^(?:(.)?([<>^]))?([+ -])?(0)?(\d+)?(,)?(?:\.(\d+))?([bdeEfFgGsxXn%])?$/.exec(spec);
+  if(!m)return str(v);
+  var fill=m[1],align=m[2],sign=m[3],zero=m[4],width=m[5]?+m[5]:0,comma=m[6],prec=m[7]!==undefined?+m[7]:null,type=m[8];
+  var s,isNum=num(v)!==null,n=isNum?num(v):0;
+  if(isNum&&type!=='s'){
+    var neg=n<0,a=Math.abs(n);
+    if(type==='f'||type==='F')s=a.toFixed(prec===null?6:prec);
+    else if(type==='e'||type==='E'){s=a.toExponential(prec===null?6:prec).replace(/e([+-])(\d)$/,'e$10$2');if(type==='E')s=s.toUpperCase()}
+    else if(type==='d'||type==='n')s=String(Math.round(a));
+    else if(type==='x')s=Math.round(a).toString(16);
+    else if(type==='X')s=Math.round(a).toString(16).toUpperCase();
+    else if(type==='b')s=Math.round(a).toString(2);
+    else if(type==='%')s=(a*100).toFixed(prec===null?6:prec)+'%';
+    else if(type==='g'||type==='G'||(!type&&prec!==null))s=String(+a.toPrecision(prec||6));
+    else s=fmtFloat(a);
+    if(comma){var pp=s.split('.');pp[0]=pp[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');s=pp.join('.')}
+    var sg=neg?'-':(sign==='+'?'+':(sign===' '?' ':''));
+    if(zero&&!align){while((sg+s).length<width)s='0'+s;return sg+s}
+    s=sg+s;
+  }else{s=str(v);if(prec!==null&&type==='s')s=s.slice(0,prec)}
+  if(s.length<width){
+    var f=fill||(zero?'0':' '),al=align||(isNum&&type!=='s'?'>':'<'),pad=width-s.length;
+    if(al==='<')s=s+new Array(pad+1).join(f);
+    else if(al==='>')s=new Array(pad+1).join(f)+s;
+    else{var l=Math.floor(pad/2);s=new Array(l+1).join(f)+s+new Array(pad-l+1).join(f)}
+  }
+  return s;
+}
+function strFormat(tpl,args,kw){
+  var auto=0;
+  return tpl.replace(/\{\{|\}\}|\{([^{}:!]*)(?::([^{}]*))?\}/g,function(m,name,spec){
+    if(m==='{{')return'{';if(m==='}}')return'}';
+    var v;
+    if(name===''||name===undefined){v=args[auto++]}
+    else if(/^\d+$/.test(name))v=args[+name];
+    else v=kw&&name in kw?kw[name]:undefined;
+    if(v===undefined)throw new PyErr('IndexError','Replacement index out of range for positional args tuple');
+    return fmtSpec(v,spec||'');
+  });
+}
+
+/* ---------- source -> logical lines ---------- */
+function splitLogical(src){
+  src=String(src).replace(/\r\n?/g,'\n');
+  var out=[],n=src.length,i=0,line=1,atStart=true,indent=0,cur='',depth=0,stmtLine=1,q=null,qlen=0;
+  function err(m,l){throw new PyErr('SyntaxError',m,l||line)}
+  while(i<n){
+    var c=src[i];
+    if(atStart){
+      if(c===' '){indent++;i++;continue}
+      if(c==='\t'){indent+=4;i++;continue}
+      if(c==='\n'){indent=0;line++;i++;continue}
+      if(c==='\f'){i++;continue}
+      if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue}
+      atStart=false;stmtLine=line;cur='';
+    }
+    if(q){
+      if(c==='\\'){cur+=c+(src[i+1]||'');if(src[i+1]==='\n')line++;i+=2;continue}
+      if(src.substr(i,qlen)===q){cur+=q;i+=qlen;q=null;continue}
+      if(c==='\n'){if(qlen===1)err('EOL while scanning string literal',line);line++}
+      cur+=c;i++;continue;
+    }
+    if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue}
+    if(c==='"'||c==="'"){if(src.substr(i,3)===c+c+c){q=c+c+c;qlen=3}else{q=c;qlen=1}cur+=q;i+=qlen;continue}
+    if(c==='('||c==='['||c==='{')depth++;
+    else if(c===')'||c===']'||c==='}'){depth--;if(depth<0)err("unmatched '"+c+"'",line)}
+    if(c==='\\'&&src[i+1]==='\n'){i+=2;line++;cur+=' ';continue}
+    if(c==='\n'){
+      if(depth>0){cur+=' ';line++;i++;continue}
+      out.push({line:stmtLine,indent:indent,text:cur.trim()});
+      cur='';atStart=true;indent=0;line++;i++;continue;
+    }
+    cur+=c;i++;
+  }
+  if(q)err('EOF while scanning triple-quoted string literal',stmtLine);
+  if(depth>0)err('unexpected EOF while parsing',stmtLine);
+  if(!atStart&&cur.trim())out.push({line:stmtLine,indent:indent,text:cur.trim()});
+  return out;
+}
+
+/* ---------- tokenizer ---------- */
+var OPS=['**=','//=','**','//','==','!=','<=','>=','+=','-=','*=','/=','%=','+','-','*','/','%','<','>','=','(',')','[',']','{','}',',',':','.'];
+var ESC={n:'\n',t:'\t',r:'\r','\\':'\\',"'":"'",'"':'"','0':'\0'};
+function unesc(s){return s.replace(/\\(\n|.)/g,function(m,c){return c==='\n'?'':(c in ESC?ESC[c]:m)})}
+function tokenize(s,line){
+  var t=[],i=0,n=s.length,m;
+  while(i<n){
+    var c=s[i];
+    if(c===' '||c==='\t'){i++;continue}
+    var rest=s.slice(i,i+5);
+    m=/^([fFrRbBuU]{0,2})('''|"""|'|")/.exec(rest);
+    if(m){
+      var pre=m[1].toLowerCase(),qq=m[2],j=i+m[0].length,body='';
+      for(;;){
+        if(j>=n)throw new PyErr('SyntaxError','EOL while scanning string literal',line);
+        if(s[j]==='\\'){body+=s[j]+(s[j+1]||'');j+=2;continue}
+        if(s.substr(j,qq.length)===qq){j+=qq.length;break}
+        body+=s[j];j++;
+      }
+      var raw=pre.indexOf('r')>=0,isf=pre.indexOf('f')>=0;
+      t.push({t:isf?'fstr':'str',v:isf?body:(raw?body:unesc(body)),raw:raw});
+      i=j;continue;
+    }
+    m=/^(?:\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)/.exec(s.slice(i));
+    if(m&&(c!=='.'||/\d/.test(s[i+1]||''))){t.push({t:'num',v:m[0]});i+=m[0].length;continue}
+    m=/^[A-Za-z_][A-Za-z_0-9]*/.exec(s.slice(i));
+    if(m){t.push({t:'name',v:m[0]});i+=m[0].length;continue}
+    var op=null;
+    for(var k=0;k<OPS.length;k++)if(s.substr(i,OPS[k].length)===OPS[k]){op=OPS[k];break}
+    if(op){t.push({t:'op',v:op});i+=op.length;continue}
+    throw new PyErr('SyntaxError',"invalid character '"+c+"'",line);
+  }
+  t.push({t:'eof'});
+  return t;
+}
+
+/* ---------- parser ---------- */
+var KW={and:1,or:1,not:1,in:1,is:1,if:1,else:1,elif:1,for:1,while:1,def:1,return:1,import:1,from:1,as:1,pass:1,break:1,continue:1,try:1,except:1,finally:1,raise:1,global:1,lambda:1,class:1,with:1,del:1,assert:1,yield:1};
+var AUG=['+=','-=','*=','/=','%=','//=','**='];
+function Parser(tokens,line){this.t=tokens;this.i=0;this.line=line}
+var P=Parser.prototype;
+P.peek=function(o){return this.t[Math.min(this.i+(o||0),this.t.length-1)]};
+P.next=function(){return this.t[this.i<this.t.length-1?this.i++:this.i]};
+P.isOp=function(v){var t=this.peek();return t.t==='op'&&t.v===v};
+P.isName=function(v){var t=this.peek();return t.t==='name'&&t.v===v};
+P.acceptOp=function(v){if(this.isOp(v)){this.i++;return true}return false};
+P.syn=function(m){throw new PyErr('SyntaxError',m||'invalid syntax',this.line)};
+P.expectOp=function(v){if(!this.acceptOp(v))this.syn("invalid syntax (expected '"+v+"')")};
+P.expectName=function(v){if(!this.isName(v))this.syn("invalid syntax (expected '"+v+"')");this.i++};
+P.expectEOF=function(){if(this.peek().t!=='eof')this.syn()};
+P.endOfList=function(){var t=this.peek();return t.t==='eof'||(t.t==='op'&&(t.v===')'||t.v===']'||t.v==='}'||t.v==='='||t.v===':'||AUG.indexOf(t.v)>=0))};
+P.parseExprList=function(){
+  var first=this.parseExpr();
+  if(!this.isOp(','))return first;
+  var items=[first];
+  while(this.acceptOp(',')){if(this.endOfList())break;items.push(this.parseExpr())}
+  return{k:'tuple',items:items};
+};
+P.parseTargetList=function(){
+  var items=[this.parsePostfix(this.parseAtom())];
+  while(this.acceptOp(',')){if(this.isName('in'))break;items.push(this.parsePostfix(this.parseAtom()))}
+  return items.length===1?items[0]:{k:'tuple',items:items};
+};
+P.parseExpr=function(){
+  var v=this.parseOr();
+  if(this.isName('if')){this.next();var c=this.parseOr();this.expectName('else');var o=this.parseExpr();return{k:'ifexp',c:c,a:v,b:o}}
+  return v;
+};
+P.parseOr=function(){
+  var v=this.parseAnd();
+  if(!this.isName('or'))return v;
+  var items=[v];while(this.isName('or')){this.next();items.push(this.parseAnd())}
+  return{k:'bool',op:'or',items:items};
+};
+P.parseAnd=function(){
+  var v=this.parseNot();
+  if(!this.isName('and'))return v;
+  var items=[v];while(this.isName('and')){this.next();items.push(this.parseNot())}
+  return{k:'bool',op:'and',items:items};
+};
+P.parseNot=function(){
+  if(this.isName('not')&&!(this.peek(1).t==='name'&&this.peek(1).v==='in')){this.next();return{k:'unary',op:'not',e:this.parseNot()}}
+  return this.parseCmp();
+};
+P.parseCmp=function(){
+  var left=this.parseArith(),rest=[];
+  for(;;){
+    var t=this.peek(),op=null;
+    if(t.t==='op'&&['<','>','<=','>=','==','!='].indexOf(t.v)>=0){op=t.v;this.next()}
+    else if(t.t==='name'&&t.v==='in'){op='in';this.next()}
+    else if(t.t==='name'&&t.v==='not'&&this.peek(1).t==='name'&&this.peek(1).v==='in'){op='not in';this.next();this.next()}
+    else if(t.t==='name'&&t.v==='is'){this.next();op='is';if(this.isName('not')){this.next();op='is not'}}
+    else break;
+    rest.push([op,this.parseArith()]);
+  }
+  return rest.length?{k:'cmp',first:left,rest:rest}:left;
+};
+P.parseArith=function(){
+  var v=this.parseTerm();
+  while(this.isOp('+')||this.isOp('-')){var op=this.next().v;v={k:'bin',op:op,a:v,b:this.parseTerm()}}
+  return v;
+};
+P.parseTerm=function(){
+  var v=this.parseUnary();
+  while(this.isOp('*')||this.isOp('/')||this.isOp('//')||this.isOp('%')){var op=this.next().v;v={k:'bin',op:op,a:v,b:this.parseUnary()}}
+  return v;
+};
+P.parseUnary=function(){
+  if(this.isOp('-')||this.isOp('+')){var op=this.next().v;return{k:'unary',op:op,e:this.parseUnary()}}
+  return this.parsePow();
+};
+P.parsePow=function(){
+  var b=this.parsePostfix(this.parseAtom());
+  if(this.isOp('**')){this.next();return{k:'bin',op:'**',a:b,b:this.parseUnary()}}
+  return b;
+};
+P.parsePostfix=function(e){
+  for(;;){
+    if(this.isOp('.')){this.next();var t=this.next();if(t.t!=='name')this.syn();e={k:'attr',o:e,n:t.v,line:this.line}}
+    else if(this.isOp('(')){this.next();e=this.parseCall(e)}
+    else if(this.isOp('[')){this.next();e=this.parseSubscript(e)}
+    else return e;
+  }
+};
+P.parseCall=function(fn){
+  var args=[],kws=[];
+  while(!this.isOp(')')){
+    var t=this.peek();
+    if(t.t==='name'&&!KW[t.v]&&this.peek(1).t==='op'&&this.peek(1).v==='='){this.next();this.next();kws.push([t.v,this.parseExpr()])}
+    else{var e=this.parseExpr();if(this.isName('for'))e=this.parseCompTail(e);args.push(e)}
+    if(!this.acceptOp(','))break;
+  }
+  this.expectOp(')');
+  return{k:'call',fn:fn,args:args,kws:kws,line:this.line};
+};
+P.parseSubscript=function(o){
+  var parts=[],hasColon=false,cur=null;
+  if(!this.isOp(':'))cur=this.parseExpr();
+  if(this.isOp(':')){
+    hasColon=true;parts.push(cur);
+    this.next();
+    parts.push(this.isOp(':')||this.isOp(']')?null:this.parseExpr());
+    if(this.acceptOp(':'))parts.push(this.isOp(']')?null:this.parseExpr());
+  }
+  this.expectOp(']');
+  return hasColon?{k:'slice',o:o,a:parts[0]||null,b:parts[1]||null,c:parts[2]||null}:{k:'index',o:o,i:cur};
+};
+P.parseCompTail=function(elt){
+  this.expectName('for');
+  var target=this.parseTargetList();this.expectName('in');
+  var iter=this.parseOr(),conds=[];
+  while(this.isName('if')){this.next();conds.push(this.parseOr())}
+  return{k:'comp',elt:elt,target:target,iter:iter,conds:conds};
+};
+P.parseAtom=function(){
+  var t=this.next();
+  switch(t.t){
+    case'num':return{k:'const',v:Number(t.v)};
+    case'str':{var s=t.v;while(this.peek().t==='str')s+=this.next().v;return{k:'const',v:s}}
+    case'fstr':return this.parseF(t);
+    case'name':
+      if(t.v==='True')return{k:'const',v:true};
+      if(t.v==='False')return{k:'const',v:false};
+      if(t.v==='None')return{k:'const',v:null};
+      if(KW[t.v])this.syn();
+      return{k:'name',n:t.v,line:this.line};
+    case'op':
+      if(t.v==='('){
+        if(this.acceptOp(')'))return{k:'tuple',items:[]};
+        var f=this.parseExpr();
+        if(this.isName('for')){var cp=this.parseCompTail(f);this.expectOp(')');return cp}
+        if(this.isOp(',')){var items=[f];while(this.acceptOp(',')){if(this.isOp(')'))break;items.push(this.parseExpr())}this.expectOp(')');return{k:'tuple',items:items}}
+        this.expectOp(')');return f;
+      }
+      if(t.v==='['){
+        if(this.acceptOp(']'))return{k:'list',items:[]};
+        var first=this.parseExpr();
+        if(this.isName('for')){var c2=this.parseCompTail(first);this.expectOp(']');return c2}
+        var its=[first];while(this.acceptOp(',')){if(this.isOp(']'))break;its.push(this.parseExpr())}
+        this.expectOp(']');return{k:'list',items:its};
+      }
+      if(t.v==='{'){
+        var ent=[];
+        while(!this.isOp('}')){var kk=this.parseExpr();this.expectOp(':');ent.push([kk,this.parseExpr()]);if(!this.acceptOp(','))break}
+        this.expectOp('}');return{k:'dict',ent:ent};
+      }
+  }
+  this.i--;this.syn();
+};
+P.parseF=function(t){
+  var raw=t.v,parts=[],i=0,n=raw.length,lit='',self=this;
+  function flush(){if(lit){parts.push(t.raw?lit:unesc(lit));lit=''}}
+  while(i<n){
+    var c=raw[i];
+    if(c==='{'&&raw[i+1]==='{'){lit+='{';i+=2;continue}
+    if(c==='}'&&raw[i+1]==='}'){lit+='}';i+=2;continue}
+    if(c==='{'){
+      flush();
+      var d=0,j=i+1,q=null,spec=null,exprEnd=-1;
+      for(;j<n;j++){
+        var ch=raw[j];
+        if(q){if(ch===q)q=null;continue}
+        if(ch==='"'||ch==="'"){q=ch;continue}
+        if(ch==='('||ch==='['||ch==='{')d++;
+        else if(ch===')'||ch===']'){d--}
+        else if(ch==='}'){if(d===0)break;d--}
+        else if(ch===':'&&d===0&&exprEnd<0)exprEnd=j;
+        else if(ch==='!'&&d===0&&raw[j+1]!=='='&&exprEnd<0&&/[rsa]/.test(raw[j+1]||'')&&(raw[j+2]===':'||raw[j+2]==='}')){exprEnd=j;j+=1}
+      }
+      if(j>=n)throw new PyErr('SyntaxError',"f-string: expecting '}'",self.line);
+      var e=exprEnd>=0?raw.slice(i+1,exprEnd):raw.slice(i+1,j);
+      if(exprEnd>=0){var rest=raw.slice(exprEnd,j);if(rest[0]==='!')rest=rest.slice(2);if(rest[0]===':')spec=rest.slice(1)}
+      var sub=new Parser(tokenize(e.trim(),self.line),self.line);
+      var node=sub.parseExprList();sub.expectEOF();
+      parts.push({e:node,spec:spec});
+      i=j+1;continue;
+    }
+    lit+=c;i++;
+  }
+  flush();
+  return{k:'fstr',parts:parts};
+};
+
+/* statements */
+function validTarget(p,e){
+  if(e.k==='name'||e.k==='index')return;
+  if(e.k==='tuple'){e.items.forEach(function(x){validTarget(p,x)});return}
+  p.syn('cannot assign to expression');
+}
+function parseSimple(p,line,file){
+  var t=p.peek();
+  if(t.t==='name'){
+    switch(t.v){
+      case'pass':p.next();p.expectEOF();return{k:'pass',line:line};
+      case'break':p.next();p.expectEOF();return{k:'break',line:line};
+      case'continue':p.next();p.expectEOF();return{k:'continue',line:line};
+      case'return':{p.next();var e=null;if(p.peek().t!=='eof')e=p.parseExprList();p.expectEOF();return{k:'return',e:e,line:line}}
+      case'global':{p.next();var names=[];do{var n=p.next();if(n.t!=='name')p.syn();names.push(n.v)}while(p.acceptOp(','));p.expectEOF();return{k:'global',names:names,line:line}}
+      case'raise':{p.next();var r=null;if(p.peek().t!=='eof')r=p.parseExpr();p.expectEOF();return{k:'raise',e:r,line:line}}
+      case'import':{
+        p.next();var items=[];
+        do{var parts=[p.next().v];while(p.acceptOp('.'))parts.push(p.next().v);var as=null;if(p.isName('as')){p.next();as=p.next().v}items.push({mod:parts.join('.'),as:as})}while(p.acceptOp(','));
+        p.expectEOF();return{k:'import',items:items,line:line};
+      }
+      case'from':{
+        p.next();var mp=[p.next().v];while(p.acceptOp('.'))mp.push(p.next().v);
+        p.expectName('import');var names2=[];
+        if(p.acceptOp('*'))names2.push({n:'*',as:null});
+        else do{var nn=p.next();if(nn.t!=='name')p.syn();var as2=null;if(p.isName('as')){p.next();as2=p.next().v}names2.push({n:nn.v,as:as2})}while(p.acceptOp(','));
+        p.expectEOF();return{k:'from',mod:mp.join('.'),names:names2,line:line};
+      }
+      case'lambda':case'class':case'with':case'del':case'assert':case'yield':
+        throw new PyErr('SyntaxError',"'"+t.v+"' is not supported in this simulator",line);
+    }
+  }
+  var first=p.parseExprList();
+  if(p.isOp('=')){
+    var chain=[first];
+    while(p.acceptOp('='))chain.push(p.parseExprList());
+    var value=chain.pop();
+    chain.forEach(function(c){validTarget(p,c)});
+    p.expectEOF();
+    return{k:'assign',targets:chain,value:value,line:line};
+  }
+  var pt=p.peek();
+  if(pt.t==='op'&&AUG.indexOf(pt.v)>=0){
+    p.next();var val=p.parseExprList();validTarget(p,first);if(first.k==='tuple')p.syn();p.expectEOF();
+    return{k:'aug',target:first,op:pt.v.slice(0,-1),value:val,line:line};
+  }
+  p.expectEOF();
+  return{k:'expr',e:first,line:line};
+}
+function parseBlock(lines,pos,indent,file){
+  var stmts=[];
+  while(pos.i<lines.length){
+    var L=lines[pos.i];
+    if(L.indent<indent)break;
+    if(L.indent>indent)throw new PyErr('IndentationError','unexpected indent',L.line);
+    pos.i++;
+    stmts.push(parseStmtLine(L,lines,pos,file));
+  }
+  return stmts;
+}
+function subBlock(L,lines,pos,file){
+  if(pos.i>=lines.length||lines[pos.i].indent<=L.indent)throw new PyErr('IndentationError','expected an indented block',L.line);
+  return parseBlock(lines,pos,lines[pos.i].indent,file);
+}
+function headBody(p,L,lines,pos,file){
+  p.expectOp(':');
+  if(p.peek().t!=='eof'){var s=parseSimple(p,L.line,file);return[s]}
+  return subBlock(L,lines,pos,file);
+}
+function nextIs(lines,pos,indent,re){return pos.i<lines.length&&lines[pos.i].indent===indent&&re.test(lines[pos.i].text)}
+function parseStmtLine(L,lines,pos,file){
+  var toks=tokenize(L.text,L.line),p=new Parser(toks,L.line),f=toks[0];
+  if(f.t==='name'){
+    switch(f.v){
+      case'if':{
+        p.next();var node={k:'if',tests:[],orelse:null,line:L.line};
+        var cond=p.parseExpr();node.tests.push({c:cond,body:headBody(p,L,lines,pos,file)});
+        while(nextIs(lines,pos,L.indent,/^elif\b/)){
+          var L2=lines[pos.i++],p2=new Parser(tokenize(L2.text,L2.line),L2.line);p2.next();
+          var c2=p2.parseExpr();node.tests.push({c:c2,body:headBody(p2,L2,lines,pos,file)});
+        }
+        if(nextIs(lines,pos,L.indent,/^else\b/)){
+          var L3=lines[pos.i++],p3=new Parser(tokenize(L3.text,L3.line),L3.line);p3.next();
+          node.orelse=headBody(p3,L3,lines,pos,file);
+        }
+        return node;
+      }
+      case'while':{p.next();var wc=p.parseExpr();return{k:'while',c:wc,body:headBody(p,L,lines,pos,file),line:L.line}}
+      case'for':{
+        p.next();var target=p.parseTargetList();validTarget(p,target);p.expectName('in');
+        var iter=p.parseExprList();
+        return{k:'for',target:target,iter:iter,body:headBody(p,L,lines,pos,file),line:L.line};
+      }
+      case'def':{
+        p.next();var nm=p.next();if(nm.t!=='name')p.syn();
+        p.expectOp('(');var params=[];
+        while(!p.isOp(')')){
+          var pn=p.next();if(pn.t!=='name')p.syn();
+          var prm={n:pn.v,hasDef:false,def:null};
+          if(p.acceptOp('=')){prm.hasDef=true;prm.node=p.parseExpr()}
+          params.push(prm);
+          if(!p.acceptOp(','))break;
+        }
+        p.expectOp(')');
+        return{k:'def',name:nm.v,params:params,body:headBody(p,L,lines,pos,file),file:file,line:L.line};
+      }
+      case'try':{
+        p.next();var tn={k:'try',body:headBody(p,L,lines,pos,file),handlers:[],fin:null,line:L.line};
+        while(nextIs(lines,pos,L.indent,/^except\b/)){
+          var Lh=lines[pos.i++],ph=new Parser(tokenize(Lh.text,Lh.line),Lh.line);ph.next();
+          var types=null,as=null;
+          if(!ph.isOp(':')){types=[];var tt=ph.parseExpr();(tt.k==='tuple'?tt.items:[tt]).forEach(function(x){types.push(x.k==='name'?x.n:'?')});if(ph.isName('as')){ph.next();as=ph.next().v}}
+          tn.handlers.push({types:types,as:as,body:headBody(ph,Lh,lines,pos,file)});
+        }
+        if(nextIs(lines,pos,L.indent,/^finally\b/)){
+          var Lf=lines[pos.i++],pf=new Parser(tokenize(Lf.text,Lf.line),Lf.line);pf.next();
+          tn.fin=headBody(pf,Lf,lines,pos,file);
+        }
+        if(!tn.handlers.length&&!tn.fin)throw new PyErr('SyntaxError',"expected 'except' or 'finally' block",L.line);
+        return tn;
+      }
+      case'elif':case'else':case'except':case'finally':
+        throw new PyErr('SyntaxError','invalid syntax',L.line);
+    }
+  }
+  return parseSimple(p,L.line,file);
+}
+function parseProgram(src,file){
+  var lines=splitLogical(src),pos={i:0};
+  if(lines.length&&lines[0].indent!==0)throw new PyErr('IndentationError','unexpected indent',lines[0].line);
+  var prog=parseBlock(lines,pos,0,file);
+  if(pos.i<lines.length)throw new PyErr('IndentationError','unindent does not match any outer indentation level',lines[pos.i].line);
+  return prog;
+}
+
+/* ---------- interpreter ---------- */
+function Env(parent){this.v=Object.create(null);this.parent=parent||null;this.glob=null}
+Env.prototype.has=function(n){for(var e=this;e;e=e.parent)if(n in e.v)return true;return false};
+Env.prototype.get=function(n){for(var e=this;e;e=e.parent)if(n in e.v)return e.v[n];return undefined};
+Env.prototype.set=function(n,val){
+  if(this.glob&&this.glob[n]){var r=this;while(r.parent)r=r.parent;r.v[n]=val}else this.v[n]=val;
+};
+function sleepTick(){return new Promise(function(r){setTimeout(r,0)})}
+
+function Interp(opt){
+  opt=opt||{};
+  this.out=opt.out||function(){};
+  this.root=new Env(null);
+  this.stack=[];this.aborted=false;this.steps=0;this.onLine=null;
+  this.modules=Object.create(null);
+  this.hooks={sleep:null};
+  this.builtins=makeBuiltins(this);
+  this.addModule('math',makeMath());
+  this.addModule('time',{pymod:true,name:'time',attrs:{}});
+  var self=this;
+  this.modules.time.attrs.sleep=function(a){return self.hooks.sleep?self.hooks.sleep(num(a[0])||0):null};
+}
+var I=Interp.prototype;
+I.addModule=function(name,mod){this.modules[name]=mod};
+I.setGlobal=function(n,v){this.root.v[n]=v};
+I.interrupt=function(){this.aborted=true};
+I.lookup=function(env,name){
+  var v=env.get(name);
+  if(v!==undefined)return v;
+  if(name in this.builtins)return this.builtins[name];
+  throw new PyErr('NameError',"name '"+name+"' is not defined");
+};
+I.runSource=async function(src,file,opt){
+  opt=opt||{};
+  this.aborted=false;
+  var prog;
+  try{prog=parseProgram(src,file)}catch(e){if(e instanceof PyErr)e.file=file;throw e}
+  var frame={file:file,fn:'<module>',line:0};
+  this.stack.push(frame);
+  try{
+    var r=await this.execBlock(prog,this.root,opt.echo);
+    return r;
+  }finally{this.stack.pop();if(this.onLine&&this.stack.length===0)this.onLine(null,0)}
+};
+I.execBlock=async function(stmts,env,echo){
+  for(var k=0;k<stmts.length;k++){var r=await this.execStmt(stmts[k],env,echo);if(r)return r}
+};
+I.execStmt=async function(s,env,echo){
+  if(this.aborted)throw mkInterrupt();
+  if(++this.steps%300===0)await sleepTick();
+  var fr=this.stack[this.stack.length-1];
+  if(fr){fr.line=s.line;if(this.onLine)this.onLine(fr.file,s.line)}
+  try{return await this.exec2(s,env,echo)}
+  catch(e){
+    if(e instanceof PyErr&&!e.tb)e.tb=this.stack.map(function(f){return{file:f.file,fn:f.fn,line:f.line}});
+    else if(!(e instanceof PyErr)&&e instanceof Error){var pe=new PyErr('InternalError',e.message);pe.tb=this.stack.map(function(f){return{file:f.file,fn:f.fn,line:f.line}});throw pe}
+    throw e;
+  }
+};
+I.assignTo=async function(t,v,env){
+  if(t.k==='name'){env.set(t.n,v);return}
+  if(t.k==='index'){
+    var o=await this.ev(t.o,env),i=await this.ev(t.i,env);
+    if(Array.isArray(o)){
+      if(o.tuple)throw new PyErr('TypeError',"'tuple' object does not support item assignment");
+      var n=num(i);if(n===null)throw new PyErr('TypeError','list indices must be integers');
+      if(n<0)n+=o.length;if(n<0||n>=o.length)throw new PyErr('IndexError','list assignment index out of range');
+      o[n]=v;return;
+    }
+    if(o instanceof Map){o.set(i,v);return}
+    throw new PyErr('TypeError',"'"+typeName(o)+"' object does not support item assignment");
+  }
+  if(t.k==='tuple'){
+    var items=this.iterate(v);
+    if(items.length<t.items.length)throw new PyErr('ValueError','not enough values to unpack (expected '+t.items.length+', got '+items.length+')');
+    if(items.length>t.items.length)throw new PyErr('ValueError','too many values to unpack (expected '+t.items.length+')');
+    for(var k=0;k<items.length;k++)await this.assignTo(t.items[k],items[k],env);
+  }
+};
+I.exc=function(e,types){
+  if(e.interrupt)return false;
+  if(!types)return true;
+  return types.some(function(n){return n==='Exception'||n==='BaseException'||n===e.type});
+};
+I.exec2=async function(s,env,echo){
+  var self=this;
+  switch(s.k){
+    case'expr':{
+      var v=await this.ev(s.e,env);
+      if(echo&&v!==null&&v!==undefined)this.out(repr(v),'out');
+      return;
+    }
+    case'assign':{
+      var val=await this.ev(s.value,env);
+      for(var k=0;k<s.targets.length;k++)await this.assignTo(s.targets[k],val,env);
+      return;
+    }
+    case'aug':{
+      var cur=await this.ev(s.target,env),rhs=await this.ev(s.value,env);
+      var nv=(s.op==='+'&&Array.isArray(cur)&&!cur.tuple)?(cur.push.apply(cur,this.iterate(rhs)),cur):binop(s.op,cur,rhs);
+      await this.assignTo(s.target,nv,env);return;
+    }
+    case'if':{
+      for(var i=0;i<s.tests.length;i++){if(truthy(await this.ev(s.tests[i].c,env)))return this.execBlock(s.tests[i].body,env,false)}
+      if(s.orelse)return this.execBlock(s.orelse,env,false);
+      return;
+    }
+    case'while':{
+      while(truthy(await this.ev(s.c,env))){
+        var r=await this.execBlock(s.body,env,false);
+        if(r){if(r.sig==='break')break;if(r.sig==='continue')continue;return r}
+        if(this.aborted)throw mkInterrupt();
+        await sleepTick();
+      }
+      return;
+    }
+    case'for':{
+      var items=this.iterate(await this.ev(s.iter,env));
+      for(var j=0;j<items.length;j++){
+        await this.assignTo(s.target,items[j],env);
+        var r2=await this.execBlock(s.body,env,false);
+        if(r2){if(r2.sig==='break')break;if(r2.sig==='continue')continue;return r2}
+      }
+      return;
+    }
+    case'def':{
+      var params=[];
+      for(var q=0;q<s.params.length;q++){var pr=s.params[q];params.push({n:pr.n,hasDef:pr.hasDef,def:pr.hasDef?await this.ev(pr.node,env):null})}
+      env.set(s.name,{kind:'fn',name:s.name,params:params,body:s.body,env:env,file:s.file});
+      return;
+    }
+    case'return':return{sig:'return',v:s.e?await this.ev(s.e,env):null};
+    case'break':return{sig:'break'};
+    case'continue':return{sig:'continue'};
+    case'pass':return;
+    case'global':{env.glob=env.glob||{};s.names.forEach(function(n){env.glob[n]=true});return}
+    case'import':{
+      s.items.forEach(function(it){
+        var m=self.modules[it.mod];
+        if(!m)throw new PyErr('ModuleNotFoundError',"No module named '"+it.mod+"' (not available in this simulator)");
+        env.set(it.as||it.mod.split('.')[0],it.as||it.mod.indexOf('.')<0?m:self.modules[it.mod.split('.')[0]]||m);
+      });
+      return;
+    }
+    case'from':{
+      var m=this.modules[s.mod];
+      if(!m)throw new PyErr('ModuleNotFoundError',"No module named '"+s.mod+"' (not available in this simulator)");
+      s.names.forEach(function(it){
+        if(it.n==='*'){Object.keys(m.attrs).forEach(function(k){env.set(k,m.attrs[k])});return}
+        if(!(it.n in m.attrs))throw new PyErr('ImportError',"cannot import name '"+it.n+"' from '"+s.mod+"'");
+        env.set(it.as||it.n,m.attrs[it.n]);
+      });
+      return;
+    }
+    case'raise':{
+      if(!s.e)throw new PyErr('RuntimeError','No active exception to reraise');
+      var ev=await this.ev(s.e,env);
+      if(ev&&ev.pyexc)throw new PyErr(ev.type,ev.msg);
+      if(typeof ev==='function'&&ev.excType)throw new PyErr(ev.excType,'');
+      throw new PyErr('TypeError','exceptions must derive from BaseException');
+    }
+    case'try':{
+      var result;
+      try{
+        try{result=await this.execBlock(s.body,env,false)}
+        catch(e){
+          if(!(e instanceof PyErr))throw e;
+          var h=null;
+          for(var x=0;x<s.handlers.length;x++)if(this.exc(e,s.handlers[x].types)){h=s.handlers[x];break}
+          if(!h)throw e;
+          if(h.as)env.set(h.as,{pyexc:true,type:e.type,msg:e.msg});
+          result=await this.execBlock(h.body,env,false);
+        }
+      }finally{
+        if(s.fin){var fr=await this.execBlock(s.fin,env,false);if(fr)result=fr}
+      }
+      return result;
+    }
+  }
+  throw new PyErr('SyntaxError','unsupported statement');
+};
+I.iterate=function(v){
+  if(Array.isArray(v))return v.slice();
+  if(typeof v==='string')return v.split('');
+  if(v instanceof Map)return Array.from(v.keys());
+  throw new PyErr('TypeError',"'"+typeName(v)+"' object is not iterable");
+};
+I.call=async function(f,args,kw){
+  if(typeof f==='function')return await f(args,kw||{});
+  if(f&&f.kind==='fn')return await this.callUser(f,args,kw||{});
+  throw new PyErr('TypeError',"'"+typeName(f)+"' object is not callable");
+};
+I.callUser=async function(f,args,kw){
+  if(this.stack.length>80)throw new PyErr('RecursionError','maximum recursion depth exceeded');
+  var env=new Env(f.env),ps=f.params,miss=[];
+  if(args.length>ps.length)throw new PyErr('TypeError',f.name+'() takes '+ps.length+' positional argument'+(ps.length===1?'':'s')+' but '+args.length+' '+(args.length===1?'was':'were')+' given');
+  for(var k in kw)if(!ps.some(function(p){return p.n===k}))throw new PyErr('TypeError',f.name+"() got an unexpected keyword argument '"+k+"'");
+  ps.forEach(function(p,i){
+    if(i<args.length)env.v[p.n]=args[i];
+    else if(p.n in kw)env.v[p.n]=kw[p.n];
+    else if(p.hasDef)env.v[p.n]=p.def;
+    else miss.push(p.n);
+  });
+  if(miss.length)throw new PyErr('TypeError',f.name+'() missing '+miss.length+' required positional argument'+(miss.length===1?'':'s')+": '"+miss.join("' and '")+"'");
+  this.stack.push({file:f.file,fn:f.name,line:0});
+  try{var r=await this.execBlock(f.body,env,false);return r&&r.sig==='return'?r.v:null}
+  finally{this.stack.pop()}
+};
+I.getattr=function(o,n){
+  if(o&&o.pymod){
+    if(n in o.attrs)return o.attrs[n];
+    throw new PyErr('AttributeError',"module '"+o.name+"' has no attribute '"+n+"'"+(o.miss?o.miss(n):''));
+  }
+  var tbl=null;
+  if(typeof o==='string')tbl=strMethods(o);
+  else if(Array.isArray(o))tbl=listMethods(o,this);
+  else if(o instanceof Map)tbl=dictMethods(o);
+  if(tbl&&n in tbl)return tbl[n];
+  throw new PyErr('AttributeError',"'"+typeName(o)+"' object has no attribute '"+n+"'");
+};
+function sliceIdx(len,a,b,c){
+  var step=c===null||c===undefined?1:num(c);if(!step)throw new PyErr('ValueError','slice step cannot be zero');
+  var start,stop;
+  if(step>0){start=a===null||a===undefined?0:num(a);stop=b===null||b===undefined?len:num(b);if(start<0)start=Math.max(0,start+len);if(stop<0)stop=Math.max(0,stop+len);start=Math.min(start,len);stop=Math.min(stop,len)}
+  else{start=a===null||a===undefined?len-1:num(a);stop=b===null||b===undefined?-1:num(b);if(a!=null&&start<0)start+=len;if(b!=null&&stop<0)stop+=len;start=Math.min(start,len-1)}
+  var out=[];
+  if(step>0)for(var i=start;i<stop;i+=step)out.push(i);else for(var j=start;j>stop;j+=step)out.push(j);
+  return out;
+}
+I.ev=async function(n,env){
+  switch(n.k){
+    case'const':return n.v;
+    case'name':return this.lookup(env,n.n);
+    case'fstr':{
+      var out='';
+      for(var i=0;i<n.parts.length;i++){var p=n.parts[i];out+=typeof p==='string'?p:fmtSpec(await this.ev(p.e,env),p.spec)}
+      return out;
+    }
+    case'list':{var r=[];for(var a=0;a<n.items.length;a++)r.push(await this.ev(n.items[a],env));return r}
+    case'tuple':{var t=[];for(var b=0;b<n.items.length;b++)t.push(await this.ev(n.items[b],env));return T(t)}
+    case'dict':{var m=new Map();for(var c=0;c<n.ent.length;c++)m.set(await this.ev(n.ent[c][0],env),await this.ev(n.ent[c][1],env));return m}
+    case'comp':{
+      var items=this.iterate(await this.ev(n.iter,env)),res=[],cenv=new Env(env);
+      for(var d=0;d<items.length;d++){
+        await this.assignTo(n.target,items[d],cenv);
+        var ok=true;for(var e=0;e<n.conds.length;e++)if(!truthy(await this.ev(n.conds[e],cenv))){ok=false;break}
+        if(ok)res.push(await this.ev(n.elt,cenv));
+      }
+      return res;
+    }
+    case'attr':return this.getattr(await this.ev(n.o,env),n.n);
+    case'call':{
+      var fn=await this.ev(n.fn,env),args=[],kw=Object.create(null);
+      for(var x=0;x<n.args.length;x++)args.push(await this.ev(n.args[x],env));
+      for(var y=0;y<n.kws.length;y++)kw[n.kws[y][0]]=await this.ev(n.kws[y][1],env);
+      return await this.call(fn,args,kw);
+    }
+    case'index':{
+      var o=await this.ev(n.o,env),ix=await this.ev(n.i,env);
+      if(Array.isArray(o)||typeof o==='string'){
+        var k=num(ix);if(k===null||!Number.isInteger(k))throw new PyErr('TypeError',(typeof o==='string'?'string':typeName(o))+' indices must be integers');
+        if(k<0)k+=o.length;
+        if(k<0||k>=o.length)throw new PyErr('IndexError',(typeof o==='string'?'string':typeName(o))+' index out of range');
+        return o[k];
+      }
+      if(o instanceof Map){if(!o.has(ix))throw new PyErr('KeyError',repr(ix));return o.get(ix)}
+      throw new PyErr('TypeError',"'"+typeName(o)+"' object is not subscriptable");
+    }
+    case'slice':{
+      var so=await this.ev(n.o,env),sa=n.a?await this.ev(n.a,env):null,sb=n.b?await this.ev(n.b,env):null,sc=n.c?await this.ev(n.c,env):null;
+      if(typeof so==='string'){return sliceIdx(so.length,sa,sb,sc).map(function(q){return so[q]}).join('')}
+      if(Array.isArray(so)){var rr=sliceIdx(so.length,sa,sb,sc).map(function(q){return so[q]});if(so.tuple)T(rr);return rr}
+      throw new PyErr('TypeError',"'"+typeName(so)+"' object is not subscriptable");
+    }
+    case'unary':{
+      var v=await this.ev(n.e,env);
+      if(n.op==='not')return!truthy(v);
+      var nv=num(v);if(nv===null)throw new PyErr('TypeError',"bad operand type for unary "+n.op+": '"+typeName(v)+"'");
+      return n.op==='-'?-nv:nv;
+    }
+    case'bin':return binop(n.op,await this.ev(n.a,env),await this.ev(n.b,env));
+    case'bool':{
+      var last;
+      for(var z=0;z<n.items.length;z++){last=await this.ev(n.items[z],env);if(n.op==='and'?!truthy(last):truthy(last))return last}
+      return last;
+    }
+    case'cmp':{
+      var left=await this.ev(n.first,env);
+      for(var w=0;w<n.rest.length;w++){
+        var right=await this.ev(n.rest[w][1],env);
+        if(!cmpOp(n.rest[w][0],left,right))return false;
+        left=right;
+      }
+      return true;
+    }
+    case'ifexp':return truthy(await this.ev(n.c,env))?this.ev(n.a,env):this.ev(n.b,env);
+  }
+  throw new PyErr('SyntaxError','unsupported expression');
+};
+function cmpOp(op,a,b){
+  switch(op){
+    case'==':return eq(a,b);
+    case'!=':return!eq(a,b);
+    case'<':return cmp(a,b,'<')<0;
+    case'>':return cmp(a,b,'>')>0;
+    case'<=':return cmp(a,b,'<=')<=0;
+    case'>=':return cmp(a,b,'>=')>=0;
+    case'is':return a===b||(a==null&&b==null);
+    case'is not':return!(a===b||(a==null&&b==null));
+    case'in':case'not in':{
+      var r;
+      if(Array.isArray(b))r=b.some(function(x){return eq(x,a)});
+      else if(typeof b==='string'){if(typeof a!=='string')throw new PyErr('TypeError',"'in <string>' requires string as left operand, not "+typeName(a));r=b.indexOf(a)>=0}
+      else if(b instanceof Map)r=b.has(a);
+      else throw new PyErr('TypeError',"argument of type '"+typeName(b)+"' is not iterable");
+      return op==='in'?r:!r;
+    }
+  }
+}
+function unsupported(op,a,b){return new PyErr('TypeError',"unsupported operand type(s) for "+op+": '"+typeName(a)+"' and '"+typeName(b)+"'")}
+function binop(op,a,b){
+  var na=num(a),nb=num(b);
+  switch(op){
+    case'+':
+      if(na!==null&&nb!==null)return na+nb;
+      if(typeof a==='string'&&typeof b==='string')return a+b;
+      if(Array.isArray(a)&&Array.isArray(b)){var r=a.concat(b);if(a.tuple&&b.tuple)T(r);return r}
+      if(typeof a==='string')throw new PyErr('TypeError','can only concatenate str (not "'+typeName(b)+'") to str');
+      throw unsupported(op,a,b);
+    case'-':if(na!==null&&nb!==null)return na-nb;throw unsupported(op,a,b);
+    case'*':
+      if(na!==null&&nb!==null)return na*nb;
+      if(typeof a==='string'&&nb!==null)return nb>0?new Array(Math.floor(nb)+1).join(a):'';
+      if(typeof b==='string'&&na!==null)return na>0?new Array(Math.floor(na)+1).join(b):'';
+      if(Array.isArray(a)&&nb!==null){var o=[];for(var i=0;i<nb;i++)o=o.concat(a);return a.tuple?T(o):o}
+      throw unsupported(op,a,b);
+    case'/':if(na!==null&&nb!==null){if(nb===0)throw new PyErr('ZeroDivisionError','division by zero');return na/nb}throw unsupported(op,a,b);
+    case'//':if(na!==null&&nb!==null){if(nb===0)throw new PyErr('ZeroDivisionError','integer division or modulo by zero');return Math.floor(na/nb)}throw unsupported(op,a,b);
+    case'%':if(na!==null&&nb!==null)return pymod(na,nb);throw unsupported(op,a,b);
+    case'**':if(na!==null&&nb!==null)return Math.pow(na,nb);throw unsupported(op,a,b);
+  }
+}
+
+/* ---------- builtins & methods ---------- */
+function needNum(v,fn){var n=num(v);if(n===null)throw new PyErr('TypeError',fn+"() argument must be a number, not '"+typeName(v)+"'");return n}
+function makeBuiltins(it){
+  var B=Object.create(null);
+  B.print=function(a,kw){
+    var sep=kw.sep!==undefined?str(kw.sep):' ',end=kw.end!==undefined?str(kw.end):'\n';
+    var text=a.map(str).join(sep)+end;
+    it.out(text.replace(/\n$/,''),'out');
+  };
+  B.len=function(a){var v=a[0];if(typeof v==='string'||Array.isArray(v))return v.length;if(v instanceof Map)return v.size;throw new PyErr('TypeError',"object of type '"+typeName(v)+"' has no len()")};
+  B.range=function(a){
+    var s=0,e,st=1;
+    if(a.length===1)e=needNum(a[0],'range');else{s=needNum(a[0],'range');e=needNum(a[1],'range');if(a.length>2)st=needNum(a[2],'range')}
+    if(st===0)throw new PyErr('ValueError','range() arg 3 must not be zero');
+    var out=[];if(st>0)for(var i=s;i<e;i+=st)out.push(i);else for(var j=s;j>e;j+=st)out.push(j);
+    if(out.length>100000)throw new PyErr('MemoryError','range too large for this simulator');
+    return out;
+  };
+  B.str=function(a){return a.length?str(a[0]):''};
+  B.int=function(a){
+    var v=a[0];
+    if(typeof v==='string'){var s=v.trim();if(!/^[+-]?\d+$/.test(s))throw new PyErr('ValueError',"invalid literal for int() with base 10: "+reprStr(v));return parseInt(s,10)}
+    return Math.trunc(needNum(v,'int'));
+  };
+  B.float=function(a){
+    var v=a[0];
+    if(typeof v==='string'){var s=v.trim();if(s===''||isNaN(Number(s)))throw new PyErr('ValueError','could not convert string to float: '+reprStr(v));return Number(s)}
+    return needNum(v,'float');
+  };
+  B.bool=function(a){return a.length?truthy(a[0]):false};
+  B.abs=function(a){return Math.abs(needNum(a[0],'abs'))};
+  B.round=function(a){var x=needNum(a[0],'round');if(a.length>1&&a[1]!==null)return pyRound(x,num(a[1]));return pyRound(x,0)};
+  B.min=function(a,kw){var l=a.length===1?it.iterate(a[0]):a;if(!l.length)throw new PyErr('ValueError','min() arg is an empty sequence');return l.reduce(function(m,x){return cmpVal(x,m)<0?x:m})};
+  B.max=function(a,kw){var l=a.length===1?it.iterate(a[0]):a;if(!l.length)throw new PyErr('ValueError','max() arg is an empty sequence');return l.reduce(function(m,x){return cmpVal(x,m)>0?x:m})};
+  B.sum=function(a){var l=it.iterate(a[0]),s=a.length>1?a[1]:0;l.forEach(function(x){s=binop('+',s,x)});return s};
+  B.list=function(a){return a.length?it.iterate(a[0]):[]};
+  B.tuple=function(a){return T(a.length?it.iterate(a[0]):[])};
+  B.enumerate=function(a,kw){var s=a.length>1?num(a[1]):(kw.start!==undefined?num(kw.start):0);return it.iterate(a[0]).map(function(x,i){return T([i+s,x])})};
+  B.zip=function(a){var ls=a.map(function(x){return it.iterate(x)}),n=ls.length?Math.min.apply(null,ls.map(function(l){return l.length})):0,o=[];for(var i=0;i<n;i++)o.push(T(ls.map(function(l){return l[i]})));return o};
+  B.sorted=function(a,kw){var l=it.iterate(a[0]);l.sort(cmpVal);if(truthy(kw.reverse))l.reverse();return l};
+  B.reversed=function(a){return it.iterate(a[0]).reverse()};
+  ['Exception','ValueError','RuntimeError','TypeError','KeyError','IndexError'].forEach(function(nm){
+    var f=function(a){return{pyexc:true,type:nm,msg:a.length?str(a[0]):''}};f.excType=nm;B[nm]=f;
+  });
+  return B;
+}
+function makeMath(){
+  var a={pi:Math.PI,e:Math.E};
+  ['sqrt','floor','ceil','exp','log10','sin','cos','tan','fabs'].forEach(function(n){a[n]=function(x){return(n==='fabs'?Math.abs:Math[n])(needNum(x[0],n))}});
+  a.log=function(x){return x.length>1?Math.log(x[0])/Math.log(x[1]):Math.log(needNum(x[0],'log'))};
+  a.pow=function(x){return Math.pow(x[0],x[1])};
+  return{pymod:true,name:'math',attrs:a};
+}
+function strMethods(s){
+  return{
+    upper:function(){return s.toUpperCase()},lower:function(){return s.toLowerCase()},
+    strip:function(){return s.trim()},lstrip:function(){return s.replace(/^\s+/,'')},rstrip:function(){return s.replace(/\s+$/,'')},
+    title:function(){return s.replace(/\w\S*/g,function(w){return w[0].toUpperCase()+w.slice(1).toLowerCase()})},
+    replace:function(a){return s.split(a[0]).join(a[1])},
+    startswith:function(a){return s.indexOf(a[0])===0},endswith:function(a){return a[0]===''||s.slice(-a[0].length)===a[0]},
+    find:function(a){return s.indexOf(a[0])},count:function(a){return a[0]?s.split(a[0]).length-1:s.length+1},
+    zfill:function(a){var r=s;while(r.length<a[0])r='0'+r;return r},
+    isdigit:function(){return/^\d+$/.test(s)},
+    split:function(a){var r=a.length&&a[0]!==null?s.split(a[0]):s.trim().split(/\s+/).filter(function(x){return x!==''});return r},
+    join:function(a){var l=a[0];if(!Array.isArray(l))throw new PyErr('TypeError','can only join an iterable');l.forEach(function(x,i){if(typeof x!=='string')throw new PyErr('TypeError','sequence item '+i+': expected str instance, '+typeName(x)+' found')});return l.join(s)},
+    format:function(a,kw){return strFormat(s,a,kw)}
+  };
+}
+function listMethods(l,it){
+  return{
+    append:function(a){l.push(a[0]);return null},
+    extend:function(a){Array.prototype.push.apply(l,it.iterate(a[0]));return null},
+    pop:function(a){if(!l.length)throw new PyErr('IndexError','pop from empty list');var i=a.length?num(a[0]):l.length-1;if(i<0)i+=l.length;return l.splice(i,1)[0]},
+    insert:function(a){l.splice(num(a[0]),0,a[1]);return null},
+    index:function(a){for(var i=0;i<l.length;i++)if(eq(l[i],a[0]))return i;throw new PyErr('ValueError',repr(a[0])+' is not in list')},
+    count:function(a){return l.filter(function(x){return eq(x,a[0])}).length},
+    reverse:function(){l.reverse();return null},
+    sort:function(a,kw){l.sort(cmpVal);if(truthy(kw.reverse))l.reverse();return null},
+    copy:function(){return l.slice()}
+  };
+}
+function dictMethods(m){
+  return{
+    get:function(a){return m.has(a[0])?m.get(a[0]):(a.length>1?a[1]:null)},
+    keys:function(){return Array.from(m.keys())},values:function(){return Array.from(m.values())},
+    items:function(){return Array.from(m.entries()).map(function(e){return T([e[0],e[1]])})},
+    update:function(a){a[0].forEach(function(v,k){m.set(k,v)});return null}
+  };
+}
+function formatError(e){
+  if(!(e instanceof PyErr))return'InternalError: '+(e&&e.message||e);
+  var L=[];
+  if(e.type==='SyntaxError'||e.type==='IndentationError'){L.push('  File "'+(e.file||'<console>')+'", line '+e.line);L.push(e.type+': '+e.msg)}
+  else{
+    L.push('Traceback (most recent call last):');
+    (e.tb||[]).forEach(function(f){L.push('  File "'+f.file+'", line '+f.line+', in '+f.fn)});
+    L.push(e.msg?e.type+': '+e.msg:e.type);
+  }
+  return L.join('\n');
+}
+return{PyErr:PyErr,Interp:Interp,mkInterrupt:mkInterrupt,formatError:formatError,splitLogical:splitLogical,repr:repr,str:str,typeName:typeName,num:num,T:T,truthy:truthy,fmtSpec:fmtSpec};
+})();
+
+/* ===== Simulated SANS2D instrument + a subset of genie_python (g.*) ===== */
+var Sim=(function(Core){
+'use strict';
+var PyErr=Core.PyErr;
+function Exc(m){return new PyErr('Exception',m)}
+function pad8(n){var s=String(n);while(s.length<8)s='0'+s;return s}
+
+var CMDS=[
+ ['g.load_script("my_first_run.py")','Load a script file. The functions inside it (usually script) then become available.','g.load_script("my_first_run.py")'],
+ ['script()','Run the script() function from the file you just loaded.','script()'],
+ ['g.begin()','Begin a run. The instrument must be in SETUP.','g.begin()'],
+ ['g.end()','End the run (it is saved to the Journal Viewer).','g.end()'],
+ ['g.abort()','Abort the run without saving it.','g.abort()'],
+ ['g.pause()  /  g.resume()','Pause or resume data collection.'],
+ ['g.change(title="Water")','Change the run title (users="..." works too).','g.change(title="Water")'],
+ ['do_sans("Sample 1", "AT", uamps=5)','Measure a sample: move to the position, set the title (adds _SANS), begin, count, end. Count with uamps=, frames= or seconds= (minutes=, hours=). Also thickness=, aperture="Small"/"Medium"/"Large", and block settings such as TEMP_1_SP=35.','do_sans("Sample 1", "AT", uamps=1)'],
+ ['do_trans("Sample 1", "AT", uamps=1)','The same, but a transmission measurement: the M3 monitor goes IN and the title gets _TRANS.','do_trans("Sample 1", "AT", uamps=1)'],
+ ['g.cset(SamplePos="BT")','Set a block. Motors start moving and the command returns straight away.','g.cset(SamplePos="BT")'],
+ ['g.cset(TEMP_1_SP=35)','Set a temperature set point (TEMP_1 follows it slowly).','g.cset(TEMP_1_SP=35)'],
+ ['g.cget("Sample_Changer_X")','Read a block. It returns a dictionary, so use ["value"] for the number.','g.cget("Sample_Changer_X")'],
+ ['g.cshow()','Print every block and its current value.','g.cshow()'],
+ ['g.waitfor_move()','Wait until all motors have stopped moving.','g.waitfor_move()'],
+ ['g.waitfor_uamps(5)','Wait until the current run has collected 5 µAh of proton current.','g.waitfor_uamps(5)'],
+ ['g.waitfor_frames(1000)','Wait until the current run has 1000 good frames.','g.waitfor_frames(1000)'],
+ ['g.waitfor_time(minutes=2)','Wait for a length of time (seconds=, minutes= or hours=).','g.waitfor_time(minutes=2)'],
+ ['g.get_runstate()','The run state, for example "SETUP" or "RUNNING".','g.get_runstate()'],
+ ['g.get_uamps()','µAh collected so far in this run.','g.get_uamps()'],
+ ['g.get_frames()','Good frames collected so far in this run.','g.get_frames()'],
+ ['g.get_run_number()  /  g.get_title()','The current run number and title.'],
+ ['g.get_blocks()','The list of block names you can use with g.cset and g.cget.','g.get_blocks()'],
+ ['print(...)','Ordinary Python works too: variables, lists, for loops, if/else, def, f-strings.','print("Hello from IBEX")']
+];
+
+function create(opts){
+  opts=opts||{};
+  var sim={speed:60,t:0,clock:opts.clock||Date.now(),listeners:{},activity:null,loaded:null,curLine:null};
+  var waiters=[];
+  sim.on=function(ev,fn){(sim.listeners[ev]=sim.listeners[ev]||[]).push(fn)};
+  function emit(ev,a){(sim.listeners[ev]||[]).forEach(function(f){try{f(a)}catch(e){if(typeof console!=='undefined')console.error(e)}})}
+  sim.emit=emit;
+
+  /* ---- run / beam state ---- */
+  var R=sim.run={state:'SETUP',number:90958,title:'Demo run - water',users:'Demo User',rb:'',sample:'',good:0,raw:0,uah:0,time:0,mon:0,period:1,start:null,duah:0,tuah:0};
+  sim.beam={on:true,current:40};
+
+  /* ---- blocks ---- */
+  var blocks=sim.blocks=[],byName=sim.byName={};
+  function add(o){o.show=o.show!==false;blocks.push(o);byName[o.n]=o;return o}
+  add({n:'SamplePos',grp:'Sample_Area',kind:'pos',v:''});
+  add({n:'Sample_Changer_X',grp:'Sample_Area',kind:'motor',u:'mm',v:354.8,sp:354.8,rate:20});
+  add({n:'Sample_Changer_Y',grp:'Sample_Area',kind:'motor',u:'mm',v:74.84532,sp:74.84532,rate:20});
+  add({n:'Drift_Sample_Chan',grp:'Sample_Area',kind:'ro',u:'mm',v:7});
+  add({n:'S6',grp:'Sample_Area',kind:'enum',v:'MEDIUM',opts:['SMALL','MEDIUM','LARGE'],delay:4});
+  add({n:'M3',grp:'Sample_Area',kind:'enum',v:'OUT',opts:['IN','OUT'],delay:4});
+  add({n:'Julabo_1_Ext',grp:'Sample_Area',kind:'jext',u:'C',v:25,of:'TEMP_1'});
+  add({n:'Julabo_2_Ext',grp:'Sample_Area',kind:'jext',u:'C',v:25,of:'TEMP_2'});
+  add({n:'Tank_Pressure',grp:'Tank',kind:'ro',u:'mbar',v:0.021});
+  add({n:'Main_shutter',grp:'Tank',kind:'enum',v:'OPEN',opts:['OPEN','CLOSED'],delay:2});
+  [['S1',677.091],['G1',135.005],['G2',-134.981],['S2',683.863],['G3',134.945],['S3',544.018],['G4',-134.966],['S4',541.021],['G5',135.001]]
+    .forEach(function(r){add({n:r[0],grp:'Front_End',kind:'ro',u:'mm',v:r[1]})});
+  add({n:'S5',grp:'Front_End',kind:'ro',u:'mm',v:405.010});
+  add({n:'Fast_Shutter',grp:'Front_End',kind:'enum',v:'OPEN',opts:['OPEN','CLOSED'],delay:1});
+  add({n:'Guide_Pressure',grp:'Front_End',kind:'ro',u:'mbar',v:0.023});
+  add({n:'VAT_Valve',grp:'Front_End',kind:'ro',v:'OPEN'});
+  add({n:'Aperture_Guide',grp:'Collimation',kind:'enum',v:'12m_20_8mm',opts:['12m_20_8mm','8m_20_8mm','4m_20_8mm','4m_20_12mm'],delay:5,show:false,keep:true});
+  add({n:'TEMP_1',grp:'EuroThrm',kind:'temp',u:'C',v:24.603,sp:25,tau:45,spName:'TEMP_1_SP'});
+  add({n:'TEMP_2',grp:'EuroThrm',kind:'temp',u:'C',v:24.86,sp:25,tau:45,spName:'TEMP_2_SP'});
+  add({n:'TEMP_1_SP',grp:'EuroThrm',kind:'sp',u:'C',v:25,of:'TEMP_1'});
+  add({n:'TEMP_2_SP',grp:'EuroThrm',kind:'sp',u:'C',v:25,of:'TEMP_2'});
+  add({n:'Front_Det_Z',grp:'Detector',kind:'motor',u:'mm',v:4988.888,sp:4988.888,rate:100,show:false});
+  add({n:'Rear_Det_Z',grp:'Detector',kind:'motor',u:'mm',v:12004.872,sp:12004.872,rate:100,show:false});
+  add({n:'Front_Baffle_Z',grp:'Detector',kind:'motor',u:'mm',v:7332.482,sp:7332.482,rate:100,show:false});
+  add({n:'Rear_Baffle_Z',grp:'Detector',kind:'motor',u:'mm',v:9665.818,sp:9665.818,rate:100,show:false});
+  sim.motors=['Sample_Changer_X','Sample_Changer_Y','Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'];
+  /* Detector and baffles share one rail inside the tank, in this order, and must not touch */
+  var RAIL=['Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'],GAP=250,ZMIN=1200,ZMAX=12500;
+  /* vacuum pumps 1 to 4; the collimation can only move with every pump stopped */
+  sim.pumps=[true,true,true,true];
+  sim.vacOn=function(){return sim.pumps.some(Boolean)};
+  sim.guideState=function(){var p=byName.Guide_Pressure.v;return sim.vacOn()?(p>0.1?'PUMPING':'AT VACUUM'):(p>=900?'VENTED':'VENTING')};
+  sim.guideStop=function(){sim.pumps=[false,false,false,false];sim.log('Guide system stopped (pumps off)')};
+  sim.guideStart=function(){sim.pumps=[true,true,true,true];sim.log('Guide system started (pumps on)')};
+  sim.hvOn=function(){return false};   /* replaced by the page: true while a detector CAEN channel is on */
+  sim.checkRail=function(name,z){
+    var i=RAIL.indexOf(name);if(i<0)return;
+    if(sim.hvOn())throw Exc("Cannot move "+name+": the detector high voltage is still on. Turn off the Front and Rear power supplies in the CAEN first.");
+    if(z<ZMIN||z>ZMAX)throw Exc(name+" = "+z+" mm is outside the allowed range ("+ZMIN+" to "+ZMAX+" mm).");
+    if(i>0){var L=byName[RAIL[i-1]],lz=Math.max(L.v,L.sp);if(z<lz+GAP)throw Exc("COLLISION WARNING: "+name+" = "+z+" mm would hit "+L.n+" (at "+(+lz.toFixed(1))+" mm). They must stay at least "+GAP+" mm apart, so the minimum is "+(+(lz+GAP).toFixed(1))+" mm.")}
+    if(i<RAIL.length-1){var U=byName[RAIL[i+1]],uz=Math.min(U.v,U.sp);if(z>uz-GAP)throw Exc("COLLISION WARNING: "+name+" = "+z+" mm would hit "+U.n+" (at "+(+uz.toFixed(1))+" mm). They must stay at least "+GAP+" mm apart, so the maximum is "+(+(uz-GAP).toFixed(1))+" mm.")}
+  };
+
+  /* sample changer positions: AT..TT (top row) and AB..TB (bottom row) = 40 positions */
+  var positions=sim.positions={};
+  sim.posLetters='ABCDEFGHIJKLMNOPQRST'.split('');
+  ['T','B'].forEach(function(row,ri){sim.posLetters.forEach(function(l,ci){positions[l+row]={x:40+ci*30,y:75+ri*60}})});
+  var POSHELP='AT to TT (top row) and AB to TB (bottom row)';
+  sim.samplePos=function(){
+    var x=byName.Sample_Changer_X.v,y=byName.Sample_Changer_Y.v;
+    for(var k in positions)if(Math.abs(positions[k].x-x)<0.05&&Math.abs(positions[k].y-y)<0.05)return k;
+    return'';
+  };
+  sim.isMoving=function(b){
+    if(b.kind==='motor')return Math.abs(b.v-b.sp)>1e-6;
+    if(b.kind==='enum')return b.pending!=null;
+    return false;
+  };
+  sim.anyMoving=function(){return blocks.some(sim.isMoving)};
+  sim.movingNames=function(){return blocks.filter(sim.isMoving).map(function(b){return b.n})};
+  /* state as IBEX shows it: a run that cannot count (beam off, shutter closed) is WAITING */
+  sim.dispState=function(){return R.state==='RUNNING'&&!sim.counting()?'WAITING':R.state};
+  sim.counting=function(){return sim.beam.on&&byName.Main_shutter.v==='OPEN'&&byName.Fast_Shutter.v==='OPEN'};
+  sim.stopMotors=function(){blocks.forEach(function(b){if(b.kind==='motor')b.sp=b.v;if(b.kind==='enum'&&b.pending!=null){b.pending=null}})};
+
+  /* journal, log, history */
+  sim.journal=[
+    {run:90956,title:'Empty cell',users:'Demo User',start:sim.clock-3*3600e3,dur:1800,uah:20.1,good:18000},
+    {run:90957,title:'Demo run - water',users:'Demo User',start:sim.clock-2*3600e3,dur:1800,uah:20.0,good:18000}
+  ];
+  sim.log=function(m){var l={t:sim.clock,m:m};sim.logLines.push(l);if(sim.logLines.length>400)sim.logLines.shift();emit('log',l)};
+  sim.logLines=[{t:sim.clock,m:'Simulated instrument ready (SANS2D). Nothing here is connected to a real instrument.'}];
+
+  /* ---- beam: synchrotron, TS1 and TS2 currents, with a week of history ---- */
+  function beamVals(on,t){
+    return on?{s:218.09+0.25*Math.sin(t/41)+0.12*Math.sin(t*1.7),a:170.58+0.5*Math.sin(t/29+1)+0.15*Math.sin(t*2.1),b:40+0.12*Math.sin(t/4)+0.05*Math.sin(t*1.7)}:{s:0,a:0,b:0};
+  }
+  sim.beamNow=function(){return beamVals(sim.beam.on,sim.t)};
+  sim.beamHist=[];sim.news=[];
+  var BI=sim.beamInfo={lastOff:0,lastOn:0,ts1uah:0,ts2uah:0,reset:0,acc:0};
+  (function(){
+    var step=30,n=7*24*3600/step,start=sim.clock-7*86400e3,trips=[[155,480],[61,14],[26,4],[9.2,7],[2.4,3]];
+    function d0830(ms){var d=new Date(ms);d.setHours(8,30,0,0);return d.getTime()}
+    var last0830=d0830(sim.clock);if(last0830>sim.clock)last0830-=86400e3;
+    BI.reset=last0830+86400e3;
+    for(var i=0;i<=n;i++){
+      var ms=start+i*step*1000,off=trips.some(function(t){var a=sim.clock-t[0]*3600e3,b=a+t[1]*60e3;return ms>=a&&ms<b});
+      var v=beamVals(!off,i*step);sim.beamHist.push({t:ms,s:v.s,a:v.a,b:v.b});
+      if(ms>=last0830){BI.ts1uah+=v.a*step/3600;BI.ts2uah+=v.b*step/3600}
+    }
+    var lt=trips[trips.length-1];BI.lastOff=sim.clock-lt[0]*3600e3;BI.lastOn=BI.lastOff+lt[1]*60e3;
+    var y=new Date(sim.clock),a=new Date(sim.clock),b=new Date(sim.clock);
+    a.setDate(a.getDate()-1);a.setHours(8,30,0,0);b.setDate(b.getDate()-2);b.setHours(5,38,0,0);
+    sim.news=[{t:a.getTime(),m:'Beam off @ 08:30 Maintenance Day.'},{t:b.getTime(),m:'Machine update:-\n\nBeam restored to both target stations.'}];
+  })();
+  function pushBeam(ms,v){sim.beamHist.push({t:ms,s:v.s,a:v.a,b:v.b});if(sim.beamHist.length>21000)sim.beamHist.splice(0,500)}
+  sim.setBeam=function(on){
+    if(on===sim.beam.on)return;
+    pushBeam(sim.clock-1000,beamVals(sim.beam.on,sim.t));
+    sim.beam.on=on;
+    if(on){BI.lastOn=sim.clock;sim.news.unshift({t:sim.clock,m:'Machine update:-\n\nBeam restored to both target stations.'})}
+    else{BI.lastOff=sim.clock;sim.news.unshift({t:sim.clock,m:'Beam trip. The machine team are investigating.'})}
+    pushBeam(sim.clock,beamVals(on,sim.t));
+    sim.log(on?'Beam on':'Beam off');emit('news');
+  };
+  sim.hist={};
+
+  /* ---- setting blocks ---- */
+  function fmtV(v){return typeof v==='number'?String(+v.toFixed(5)):String(v)}
+  sim.setBlock=function(name,val){
+    var b=byName[name];
+    if(!b)throw Exc("Block '"+name+"' does not exist. Use g.get_blocks() to see the block names.");
+    var n=Core.num(val);
+    switch(b.kind){
+      case'pos':{
+        var p=positions[String(val).toUpperCase()];
+        if(!p)throw Exc("SamplePos: '"+val+"' is not a defined sample position ("+POSHELP+").");
+        byName.Sample_Changer_X.sp=p.x;byName.Sample_Changer_Y.sp=p.y;break;
+      }
+      case'motor':if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));sim.checkRail(name,n);b.sp=n;break;
+      case'temp':case'sp':{
+        if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));
+        if(n<-50||n>400)throw Exc("Block '"+name+"': "+n+" is outside the allowed range");
+        var t=b.kind==='temp'?b:byName[b.of];t.sp=n;byName[t.spName].v=n;break;
+      }
+      case'enum':{
+        if(name==='Aperture_Guide'&&sim.vacOn())throw Exc("Cannot move Aperture_Guide: Galil permission to move is CANNOT MOVE because the guide system is running. Press Stop under Guide System in the Vacuum screen first.");
+        var u=String(val).toUpperCase(),m=b.opts.filter(function(o){return o.toUpperCase()===u})[0];
+        if(!m)throw Exc("Block '"+name+"': '"+val+"' is not one of "+b.opts.join(', '));
+        if(m!==b.v){b.pending=m;b.tEnd=sim.t+b.delay}
+        break;
+      }
+      default:throw Exc("Block '"+name+"' is read-only");
+    }
+    sim.log('cset '+name+' = '+(typeof val==='string'?val:fmtV(val)));
+  };
+  sim.getValue=function(name){
+    var b=byName[name];if(!b)throw Exc("Block '"+name+"' does not exist. Use g.get_blocks() to see the block names.");
+    if(b.kind==='pos')return sim.samplePos();
+    return typeof b.v==='number'?+b.v.toFixed(5):b.v;
+  };
+
+  /* ---- time ---- */
+  sim.advance=function(dt){
+    sim.t+=dt;sim.clock+=dt*1000;
+    var bv=beamVals(sim.beam.on,sim.t);
+    BI.ts1uah+=bv.a*dt/3600;BI.ts2uah+=bv.b*dt/3600;
+    if(sim.clock>=BI.reset){BI.ts1uah=BI.ts2uah=0;BI.reset+=86400e3}
+    BI.acc+=dt;if(BI.acc>=30){BI.acc=0;pushBeam(sim.clock,bv)}
+    blocks.forEach(function(b){
+      if(b.kind==='motor'){
+        var d=b.sp-b.v;
+        if(Math.abs(d)>1e-9){var st=b.rate*dt;b.v=Math.abs(d)<=st?b.sp:b.v+(d>0?1:-1)*st}
+      }else if(b.kind==='temp'){
+        b.v+=(b.sp-b.v)*(1-Math.exp(-dt/b.tau));
+        if(Math.abs(b.sp-b.v)<0.003)b.v=b.sp;
+      }else if(b.kind==='enum'&&b.pending!=null&&sim.t>=b.tEnd){b.v=b.pending;b.pending=null}
+    });
+    /* Julabo external probes: room temperature (25 C) at rest, a little above the bath
+       above room temperature and a little below it when colder */
+    ['Julabo_1_Ext','Julabo_2_Ext'].forEach(function(n,i){
+      var j=byName[n],t=byName[j.of].v,room=25;
+      j.v=t+0.03*(t-room)+0.02*Math.sin(sim.t/7+i*2);
+      if(Math.abs(t-room)<0.002)j.v=room+0.02*Math.sin(sim.t/7+i*2);
+    });
+    /* pressures: pumped down when the pumps run, creeping back up to atmosphere when they are off */
+    (function(){
+      var p=byName.Guide_Pressure,base=0.023;   /* only the guide pressure follows the pumps; the tank stays at vacuum */
+      if(sim.vacOn())p.v=Math.max(base,p.v+(base-p.v)*(1-Math.exp(-dt/90)));
+      else p.v=Math.min(1013,p.v+(1013-p.v)*(1-Math.exp(-dt/400)));
+    })();
+    if(R.state==='RUNNING'){
+      R.time+=dt;
+      if(sim.counting()){
+        R.raw+=10*dt;R.good=R.raw;var du=sim.beam.current*dt/3600;R.uah+=du;R.mon+=300*dt;
+        if(byName.M3.v==='OUT')R.duah+=du;      /* scattering data (detectors) */
+        else if(byName.M3.v==='IN')R.tuah+=du;  /* transmission data (monitors) */
+      }
+    }
+    blocks.forEach(function(b){
+      if(typeof b.v==='number'&&b.show){var h=sim.hist[b.n]=sim.hist[b.n]||[];h.push({t:sim.clock,v:b.v});if(h.length>600)h.shift()}
+    });
+    var rest=[];
+    waiters.forEach(function(w){if(w.cond()){w.res()}else rest.push(w)});
+    waiters=rest;
+    if(!waiters.length&&sim.activity){sim.activity=null;emit('activity')}
+  };
+  sim.tick=function(dtReal){sim.advance(Math.min(dtReal,0.5)*sim.speed)};
+  sim.waitUntil=function(cond,label,prog){
+    return new Promise(function(res,rej){
+      if(cond()){res();return}
+      var w={cond:cond,res:res,rej:rej,label:label,prog:prog};
+      waiters.push(w);sim.activity=w;emit('activity');
+    });
+  };
+  sim.wait=function(secs,label){var end=sim.t+secs;return sim.waitUntil(function(){return sim.t>=end},label,function(){return Math.max(0,end-sim.t).toFixed(0)+' s left'})};
+  sim.interrupt=function(){
+    var ws=waiters;waiters=[];
+    ws.forEach(function(w){w.rej(Core.mkInterrupt())});
+    if(sim.activity){sim.activity=null;emit('activity')}
+  };
+  sim.note=function(m){if(sim.out)sim.out('[simulator] '+m,'note')};
+
+  /* ---- run control ---- */
+  sim.fs=Object.assign({},opts.files||{});
+  sim.mtime={};Object.keys(sim.fs).forEach(function(k){sim.mtime[k]=sim.clock});
+  sim.scriptDir='U:\\Scripts\\Training\\';
+
+  sim.makeInterp=function(out){
+    var it=new Core.Interp({out:out});
+    sim.out=out;
+    var A={};
+    var arg=function(a,kw,i,n){return i<a.length?a[i]:(n in kw?kw[n]:undefined)};
+    function needState(ok,what){if(ok.indexOf(R.state)<0)throw Exc('Cannot '+what+': the run state is '+R.state+(what==='begin'?' (a run can only be begun from SETUP)':''))}
+
+    function p2(n){return(n<10?'0':'')+n}
+    function hms(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+    function dmy2(ms){var d=new Date(ms);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)}
+    A.begin=async function(){
+      needState(['SETUP'],'begin');
+      it.out('** Beginning Run '+pad8(R.number)+' at '+hms(sim.clock)+' '+dmy2(sim.clock),'out');
+      it.out('The following details will currently be used to determineownership of the data file','out');
+      it.out('* Proposal Number: '+(R.rb||'0000000'),'out');
+      it.out('* Experiment Team: '+(R.users||'Demo User'),'out');
+      it.out('If this is incorrect, you can change it any time before the run is ENDed','out');
+      it.out('','out');
+      R.state='BEGINNING';emit('state');
+      try{await sim.wait(3,'begin()')}catch(e){R.state='SETUP';emit('state');throw e}
+      R.sample=sim.samplePos()||'';R.good=R.raw=R.uah=R.time=R.mon=R.duah=R.tuah=0;R.start=sim.clock;R.state='RUNNING';
+      sim.log('Run '+pad8(R.number)+' begun: '+R.title);emit('state');
+      it.out('Start time: '+hms(sim.clock),'out');
+      if(!sim.counting())sim.note('Run begun, but the beam is off or a shutter is closed, so no data will be counted yet.');
+      return null;
+    };
+    A.end=async function(){
+      needState(['RUNNING','PAUSED'],'end');
+      it.out('** Ending Run '+pad8(R.number)+' at '+hms(sim.clock)+' '+dmy2(sim.clock),'out');
+      sim.journal.push({run:R.number,title:R.title,users:R.users,start:R.start,dur:Math.round(R.time),uah:R.uah,good:Math.floor(R.good)});
+      R.state='ENDING';emit('state');sim.log('Run '+pad8(R.number)+' ended ('+R.uah.toFixed(2)+' uAh)');emit('journal');
+      try{await sim.wait(3,'end()')}finally{R.number++;R.state='SETUP';emit('state')}
+      return null;
+    };
+    A.abort=async function(){
+      needState(['RUNNING','PAUSED'],'abort');
+      R.state='ENDING';emit('state');sim.log('Run '+pad8(R.number)+' aborted (not saved)');
+      try{await sim.wait(3,'abort()')}finally{R.state='SETUP';emit('state')}
+      return null;
+    };
+    A.pause=async function(){needState(['RUNNING'],'pause');R.state='PAUSED';sim.log('Run paused');emit('state');return null};
+    A.resume=async function(){needState(['PAUSED'],'resume');R.state='RUNNING';sim.log('Run resumed');emit('state');return null};
+    A.change=function(a,kw){
+      Object.keys(kw).forEach(function(k){
+        if(k==='title'){R.title=Core.str(kw[k]);sim.log('Title changed: '+R.title)}
+        else if(k==='users'){R.users=Core.str(kw[k]);sim.log('Users changed: '+R.users)}
+        else sim.note("g.change("+k+"=...) is not simulated here (only title and users).");
+      });
+      emit('state');return null;
+    };
+    A.get_runstate=function(){return sim.dispState()};
+    A.get_run_number=function(){return pad8(R.number)};
+    A.get_title=function(){return R.title};
+    A.get_frames=function(){return Math.floor(R.good)};
+    A.get_good_frames=A.get_frames;
+    A.get_raw_frames=function(){return Math.floor(R.raw)};
+    A.get_uamps=function(){return +R.uah.toFixed(4)};
+    A.get_period=function(){return 1};
+    A.get_blocks=function(){return blocks.map(function(b){return b.n})};
+    A.cset=async function(a,kw){
+      var special={wait:1,runcontrol:1,lowlimit:1,highlimit:1,maxwait:1},sets=[];
+      if(a.length>=2)sets.push([a[0],a[1]]);
+      else if(a.length===1)throw new PyErr('TypeError','cset() needs a value as well as a block name, e.g. g.cset("TEMP_1_SP", 30)');
+      Object.keys(kw).forEach(function(k){if(!special[k])sets.push([k,kw[k]])});
+      if(!sets.length)throw new PyErr('TypeError','cset() needs at least one block to set, e.g. g.cset(SamplePos="BT")');
+      sets.forEach(function(s){sim.setBlock(s[0],s[1])});
+      if(kw.wait===true){
+        var names=sets.map(function(s){return s[0]});
+        await sim.waitUntil(function(){
+          return names.every(function(n){
+            var b=byName[n];
+            if(b.kind==='pos')return!sim.anyMoving();
+            if(b.kind==='temp'||b.kind==='sp'){var t=b.kind==='temp'?b:byName[b.of];return Math.abs(t.v-t.sp)<0.5}
+            return!sim.isMoving(b);
+          });
+        },'cset(..., wait=True)',function(){return'waiting for '+names.join(', ')});
+      }
+      return null;
+    };
+    A.cget=function(a,kw){
+      var name=arg(a,kw,0,'name');
+      var m=new Map();
+      m.set('name',name);m.set('value',sim.getValue(name));m.set('runcontrol',false);m.set('lowlimit',null);m.set('highlimit',null);m.set('wait',false);
+      return m;
+    };
+    A.cshow=function(){
+      blocks.forEach(function(b){if(b.show)it.out(b.n+' = '+(b.kind==='pos'?(sim.samplePos()||'(none)'):(typeof b.v==='number'?String(+b.v.toFixed(4)):b.v))+(b.u&&typeof b.v==='number'?' '+b.u:''),'out')});
+      return null;
+    };
+    A.waitfor_move=async function(){
+      await sim.waitUntil(function(){return!sim.anyMoving()},'waitfor_move()',function(){return'moving: '+sim.movingNames().join(', ')});
+      return null;
+    };
+    function countHint(){
+      if(R.state==='SETUP')sim.note('No run is in progress (state is SETUP), so this will wait until you stop it (Ctrl+C or the Stop button). Did you forget g.begin()?');
+      else if(R.state==='RUNNING'&&!sim.counting())sim.note('The beam is off or a shutter is closed, so nothing is being counted. Check the Beam Status page.');
+    }
+    A.waitfor_uamps=async function(a,kw){
+      var t=Core.num(arg(a,kw,0,'uamps'));if(t===null)throw new PyErr('TypeError','waitfor_uamps() needs a number of uAmps');
+      countHint();
+      it.out('Waiting for '+t+' uamps','out');
+      await sim.waitUntil(function(){return R.uah>=t},'waitfor_uamps('+t+')',function(){return R.uah.toFixed(2)+' / '+t+' uAh'});
+      it.out('End time: '+hms(sim.clock),'out');
+      return null;
+    };
+    A.waitfor_frames=async function(a,kw){
+      var t=Core.num(arg(a,kw,0,'frames'));if(t===null)throw new PyErr('TypeError','waitfor_frames() needs a number of frames');
+      countHint();
+      it.out('Waiting for '+t+' frames','out');
+      await sim.waitUntil(function(){return R.good>=t},'waitfor_frames('+t+')',function(){return Math.floor(R.good)+' / '+t+' frames'});
+      it.out('End time: '+hms(sim.clock),'out');
+      return null;
+    };
+    function secsOf(a,kw){
+      var s=0;
+      if(a.length)s+=Core.num(a[0])||0;
+      if(kw.seconds!==undefined)s+=Core.num(kw.seconds)||0;
+      if(kw.minutes!==undefined)s+=60*(Core.num(kw.minutes)||0);
+      if(kw.hours!==undefined)s+=3600*(Core.num(kw.hours)||0);
+      return s;
+    }
+    A.waitfor_time=async function(a,kw){
+      var s=secsOf(a,kw);it.out('Waiting for '+s+' seconds','out');await sim.wait(s,'waitfor_time('+s+' s)');it.out('End time: '+hms(sim.clock),'out');return null;
+    };
+    A.waitfor=async function(a,kw){
+      var s=secsOf([],kw),fr=kw.frames!==undefined?Core.num(kw.frames):null,ua=kw.uamps!==undefined?Core.num(kw.uamps):null;
+      var known={seconds:1,minutes:1,hours:1,frames:1,uamps:1};
+      Object.keys(kw).forEach(function(k){if(!known[k])sim.note('g.waitfor('+k+'=...) is not simulated; only seconds, minutes, hours, frames and uamps are.')});
+      var end=sim.t+s,hasT=s>0;
+      if(fr!==null||ua!==null)countHint();
+      await sim.waitUntil(function(){return(hasT&&sim.t>=end)||(fr!==null&&R.good>=fr)||(ua!==null&&R.uah>=ua)},'waitfor(...)',function(){return'waiting'});
+      return null;
+    };
+    A.load_script=async function(a,kw){
+      var name=arg(a,kw,0,'name');
+      if(typeof name!=='string')throw new PyErr('TypeError','load_script() needs the script file name, e.g. g.load_script("my_first_run.py")');
+      var base=name.split(/[\\/]/).pop();
+      if(!(base in sim.fs)&&(base+'.py') in sim.fs)base+='.py';
+      if(!(base in sim.fs))throw Exc("Script file '"+name+"' was not found. Files here: "+Object.keys(sim.fs).join(', '));
+      await it.runSource(sim.fs[base],base,{});
+      sim.loaded=base;emit('loaded',base);
+      var d=new Date(sim.mtime[base]||sim.clock),p2=function(n){return(n<10?'0':'')+n};
+      it.out('Loaded the following script(s): '+base.replace(/\.py$/,''),'out');
+      it.out('From: '+sim.scriptDir+base,'from');
+      it.out('File last modified: '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds()),'out');
+      return null;
+    };
+
+    /* ---- SANS-group instrument script wrappers: do_sans / do_trans ---- */
+    var meas={thick:1.0};
+    async function measure(kind,a,kw){
+      var fn=kind==='trans'?'do_trans':'do_sans';
+      if(!a.length&&!('title' in kw))throw new PyErr('TypeError',fn+'() missing required argument: the sample name, e.g. '+fn+'("Sample 1", "AT", uamps=5)');
+      var title=a.length?a[0]:kw.title;
+      if(typeof title!=='string')throw new PyErr('TypeError',fn+'(): the sample name must be a string in quotes, e.g. '+fn+'("Sample 1", "AT", uamps=5)');
+      var pos=a.length>1?a[1]:('pos' in kw?kw.pos:('position' in kw?kw.position:null));
+      var used={title:1,pos:1,position:1,thickness:1,uamps:1,frames:1,seconds:1,minutes:1,hours:1,aperture:1,blank:1,dae:1,trans:1};
+      /* counting amount */
+      var cnt=null;
+      if(kw.uamps!==undefined)cnt=['uamps',Core.num(kw.uamps)];
+      else if(kw.frames!==undefined)cnt=['frames',Core.num(kw.frames)];
+      else{var sec=secsOf([],kw);if(sec>0)cnt=['seconds',sec]}
+      if(!cnt||cnt[1]===null||!(cnt[1]>0))throw new PyErr('TypeError',fn+'() needs to know how long to count, e.g. '+fn+'("'+title+'", uamps=5)  or  frames=1000  or  seconds=300 (also minutes=, hours=)');
+      if(pos!==null&&typeof pos==='string')pos=pos.toUpperCase();
+      if(pos!==null&&(typeof pos!=='string'||!positions[pos]))throw new PyErr('TypeError','Cannot understand position '+Core.repr(pos)+' (sample changer positions are '+POSHELP+')');
+      var th=kw.thickness!==undefined?Core.num(kw.thickness):1.0;
+      if(th===null||!(th>0))throw new PyErr('TypeError','thickness must be a positive number');
+      var ap=kw.aperture!==undefined?String(kw.aperture).toUpperCase():null;
+      if(ap!==null&&byName.S6.opts.indexOf(ap)<0)throw new PyErr('ValueError',"Unknown aperture "+Core.repr(kw.aperture)+". Choose from: "+byName.S6.opts.map(function(o){return o.charAt(0)+o.slice(1).toLowerCase()}).join(', '));
+      /* other keywords are blocks (checked before anything moves) */
+      var extra=Object.keys(kw).filter(function(k){return!used[k]});
+      extra.forEach(function(k){if(!byName[k])throw new PyErr('NameError',"'"+k+"' is not a known option or block. Use g.get_blocks() to see the block names.")});
+      needState(['SETUP'],'begin');
+      var isT=kind==='trans'||kw.trans===true;
+      var mode=kw.dae!==undefined?Core.str(kw.dae):(isT?'transmission':'event');
+      var suffix=isT?'_TRANS':'_SANS';
+      it.out('Setup SANS2D for '+mode,'out');
+      /* set up the beam path, start the motors */
+      sim.setBlock('M3',isT?'IN':'OUT');
+      if(ap!==null)sim.setBlock('S6',ap);
+      if(pos!==null){it.out('Moving to sample changer position '+pos,'out');sim.setBlock('SamplePos',pos)}
+      var setNames=[];
+      extra.forEach(function(k){sim.setBlock(k,kw[k]);setNames.push(k)});
+      await A.waitfor_move();
+      /* temperature (or other) set points: wait until settled */
+      var tnames=setNames.filter(function(n){return byName[n].kind==='temp'||byName[n].kind==='sp'});
+      if(tnames.length){
+        await sim.waitUntil(function(){return tnames.every(function(n){var b=byName[n],t=b.kind==='temp'?b:byName[b.of];return Math.abs(t.v-t.sp)<0.5})},
+          do_name(fn)+' (temperature)',function(){return'waiting for '+tnames.join(', ')+' to reach the set point'});
+      }
+      [[5.5,50.0,44.5,'LINEAR'],[50.0,2500.0,50.0,'LINEAR'],[2500.0,14000.0,0.02,'LOG'],[14000.0,99750.0,250.0,'LINEAR'],[99750.0,100005.0,255.0,'LINEAR'],[5.5,100005.0,5.0,'LINEAR'],[0,0,0,'LINEAR'],[0,0,0,'LINEAR'],[0,0,0,'LINEAR'],[0,0,0,'LINEAR']].forEach(function(r){
+        var f=function(x){return Number(x).toFixed(x===0.02?2:1)};
+        it.out('Setting TCB range '+f(r[0])+' to '+f(r[1])+' step '+f(r[2])+' ('+r[3]+' binning)','out');
+      });
+      it.out('All tables successfully changed.','out');
+      meas.thick=th;
+      it.out('Using the following Sample Parameters','out');
+      it.out('Geometry=Flat Plate','out');it.out('Width=10','out');it.out('Height=10','out');
+      it.out('Thick='+(th%1===0?th.toFixed(1):String(th)),'out');
+      var full=title+(kw.blank===true?'_BLANK':'')+suffix;
+      A.change([],{title:full});
+      var what=cnt[0]==='uamps'?cnt[1]+' uamps':cnt[0]==='frames'?cnt[1]+' frames':cnt[1]+' seconds';
+      it.out('Measuring '+full+' for '+what,'out');
+      await A.begin();
+      if(cnt[0]==='uamps')await A.waitfor_uamps([cnt[1]],{});
+      else if(cnt[0]==='frames')await A.waitfor_frames([cnt[1]],{});
+      else await A.waitfor_time([cnt[1]],{});
+      await A.end();
+      return null;
+    }
+    function do_name(f){return f+'()'}
+    var doSans=function(a,kw){return measure('sans',a,kw)},doTrans=function(a,kw){return measure('trans',a,kw)};
+    it.setGlobal('load_script',A.load_script);
+    it.setGlobal('do_sans',doSans);
+    it.setGlobal('do_trans',doTrans);
+    var gmod={pymod:true,name:'genie_python.genie',attrs:A,miss:function(n){return' (g.'+n+' is not available in this simulator; type help() to see what is)'}};
+    it.setGlobal('g',gmod);
+    it.addModule('genie_python',{pymod:true,name:'genie_python',attrs:{genie:gmod}});
+    it.addModule('genie_python.genie',gmod);
+    it.hooks.sleep=function(s){return sim.wait(s,'time.sleep('+s+')')};
+    it.builtins.help=function(){
+      it.out('Commands that work in this simulator (g is already imported):','out');
+      CMDS.forEach(function(c){it.out('  '+c[0]+'\n      '+c[1],'out')});
+      return null;
+    };
+    sim.interp=it;
+    return it;
+  };
+  return sim;
+}
+return{create:create,CMDS:CMDS,pad8:pad8};
+})(PyCore);
+
+/* ===== Example script files shown in the simulated scripts folder ===== */
+var DEFAULT_SCRIPTS={
+"my_first_run.py":
+`# my_first_run.py - the simplest possible script
+from genie_python import genie as g
+
+def script():
+    g.change(title="My first run - water")
+    g.begin()
+    g.waitfor_uamps(2)
+    g.end()
+    print("Run finished")
+`,
+"measure_samples.py":
+`# measure_samples.py - measure three samples from the sample changer
+from genie_python import genie as g
+
+positions = ["AT", "BT", "CT"]
+names = ["Empty cell", "Water", "Sample 1"]
+
+def script():
+    for i in range(len(positions)):
+        g.cset(SamplePos=positions[i])
+        g.waitfor_move()
+        g.change(title=names[i] + " (" + positions[i] + ")")
+        g.begin()
+        g.waitfor_uamps(3)
+        g.end()
+        print("Finished " + names[i])
+    print("All samples done")
+`,
+"temperature_series.py":
+`# temperature_series.py - one run at each temperature
+from genie_python import genie as g
+
+temperatures = [25, 35, 45]
+
+def script():
+    g.cset(SamplePos="AT")
+    g.waitfor_move()
+    for temp in temperatures:
+        g.cset(TEMP_1_SP=temp)
+        g.waitfor_time(minutes=3)   # let the temperature settle
+        g.change(title=f"Sample 1 at {temp} C")
+        g.begin()
+        g.waitfor_uamps(3)
+        g.end()
+        print(f"Done {temp} C")
+`,
+"sans_and_trans.py":
+`# sans_and_trans.py - the usual do_trans / do_sans pair for two samples
+# (do_sans and do_trans are already available - no import needed)
+
+def script():
+    do_trans("Water", "AT", uamps=1)
+    do_sans("Water", "AT", uamps=3)
+    do_trans("Sample 1", "BT", thickness=2, frames=600)
+    do_sans("Sample 1", "BT", thickness=2, uamps=3, aperture="Small")
+    print("Finished")
+`,
+"measure_rack.py":
+`# measure_rack.py - transmission then scattering for every sample in the top row (AT to TT)
+
+samples = {
+    "AT": "Empty cuvette",
+    "BT": "D2O",
+    "CT": "0.6 CMC h-SDS",
+    "DT": "1.1 CMC h-SDS",
+    "ET": "10 CMC h-SDS",
+    "FT": "Latex 5pc",
+    "GT": "Latex 50pc",
+    "HT": "Microemulsion",
+    "IT": "ME oil match",
+    "JT": "ME AOT match",
+    "KT": "ME air match",
+    "LT": "Cylinders",
+    "MT": "Aligned cylinders",
+    "NT": "Lamellar",
+    "OT": "Hexagonal",
+    "PT": "Cubic",
+    "QT": "Gel 20C",
+    "RT": "Gel 50C",
+    "ST": "Gel 80C",
+    "TT": "Gel 120C",
+}
+
+def script():
+    for pos in samples:
+        do_trans(samples[pos], pos, uamps=0.5)
+        do_sans(samples[pos], pos, uamps=2)
+    print("Rack finished")
+`,
+"typo_example.py":
+`# typo_example.py - there is a deliberate mistake in here. Can you spot it?
+from genie_python import genie as g
+
+def script():
+    g.change(title="Oops")
+    g.begin()
+    g.waitfor_uamp(2)
+    g.end()
+`
+};
+
+/* ===== The sample rack: what is in each sample changer position, and how it scatters =====
+   Top row AT..TT is a set of teaching samples; the bottom row AB..TB are random mixed samples.
+   Intensities are in cm^-1 (approximate textbook formulas, not fitted to real data). */
+var SAMPLES=(function(){
+  var NAV=6.022e-7;                      /* molecules per A^3 for 1 mM */
+  var RHO={D2O:6.36,PS:1.41,AOT:0.4,ALKANE:-0.50,AIR:0,SDSTAIL:-0.4};
+  /* ---- maths helpers ---- */
+  function j1(x){                         /* Bessel J1 (Numerical Recipes) */
+    var ax=Math.abs(x),y,n,d;
+    if(ax<8){
+      y=x*x;
+      n=x*(72362614232.0+y*(-7895059235.0+y*(242396853.1+y*(-2972611.439+y*(15704.48260+y*(-30.16036606))))));
+      d=144725228442.0+y*(2300535178.0+y*(18583304.74+y*(99447.43394+y*(376.9991397+y))));
+      return n/d;
+    }
+    var z=8/ax,xx=ax-2.356194491;y=z*z;
+    var a1=1.0+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6))));
+    var a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));
+    var ans=Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);
+    return x<0?-ans:ans;
+  }
+  function fs(x){return x<1e-3?1-x*x/10:3*(Math.sin(x)-x*Math.cos(x))/(x*x*x)}   /* sphere amplitude */
+  function sinc(x){return Math.abs(x)<1e-4?1:Math.sin(x)/x}
+  function py(q,R,f){                      /* Percus-Yevick hard-sphere structure factor */
+    var A=2*q*R;
+    if(f<=0)return 1;
+    if(A<0.01)return Math.pow(1-f,4)/Math.pow(1+2*f,2);
+    var al=Math.pow(1+2*f,2)/Math.pow(1-f,4),be=-6*f*Math.pow(1+f/2,2)/Math.pow(1-f,4),ga=f*al/2;
+    var s=Math.sin(A),c=Math.cos(A);
+    var G=al*(s-A*c)/(A*A)+be*(2*A*s+(2-A*A)*c-2)/(A*A*A)+ga*(-Math.pow(A,4)*c+4*((3*A*A-6)*c+(A*A*A-6*A)*s+6))/Math.pow(A,5);
+    return 1/(1+24*f*G/A);
+  }
+  var NQ=3000,QMIN=2e-4,QMAX=1.0,LQ0=Math.log(QMIN),DL=Math.log(QMAX/QMIN)/(NQ-1);
+  function tabulate(fn){var t=new Float32Array(NQ);for(var i=0;i<NQ;i++)t[i]=fn(Math.exp(LQ0+i*DL));return t}
+  function look(t,q){
+    var u=(Math.log(Math.max(q,QMIN))-LQ0)/DL;if(u>=NQ-1)return t[NQ-1];
+    var i=Math.floor(u),f=u-i;return t[i]*(1-f)+t[i+1]*f;
+  }
+  /* ---- components: {iso:function(q)} or {aniso:function(qx,qy)} ---- */
+  function sphere(R,pd,phi,drho,hs){
+    return{iso:function(q){
+      var sw=0,sv=0,sf=0;
+      for(var k=-6;k<=6;k++){
+        var x=k*0.5,w=Math.exp(-x*x/2),r=R*(1+pd*x),V=4/3*Math.PI*r*r*r,f=fs(q*r);
+        sw+=w;sv+=w*V;sf+=w*V*V*f*f;
+      }
+      var Vm=sv/sw,F2=sf/sw;
+      return 1e8*(phi/Vm)*F2*drho*drho*1e-12*py(q,hs?R:0,hs?phi:0);
+    }};
+  }
+  function coreshell(Rc,t,rc,rs,rm,n,Rhs,phiEff){       /* n in A^-3 */
+    var Rt=Rc+t,Vc=4/3*Math.PI*Rc*Rc*Rc,Vt=4/3*Math.PI*Rt*Rt*Rt;
+    return{iso:function(q){
+      var F=((rc-rs)*Vc*fs(q*Rc)+(rs-rm)*Vt*fs(q*Rt))*1e-6;
+      return 1e8*n*F*F*py(q,Rhs,phiEff);
+    }};
+  }
+  function micelle(C,cmc,nagg){                          /* SDS-like micelles, C in mM */
+    var n=Math.max(0,(C-cmc)/nagg)*NAV,Rhs=32,phi=Math.min(0.4,n*4/3*Math.PI*Rhs*Rhs*Rhs);
+    if(n<=0)return{iso:function(){return 0}};
+    return coreshell(17,5,RHO.SDSTAIL,3.0,RHO.D2O,n,Rhs,phi);
+  }
+  function cylIso(R,L,phi,drho){
+    var V=Math.PI*R*R*L;
+    return{iso:function(q){
+      var s=0,N=60;
+      for(var i=0;i<N;i++){
+        var a=(i+0.5)/N*Math.PI/2,sa=Math.sin(a),ca=Math.cos(a),x=q*R*sa;
+        var F=(x<1e-4?1:2*j1(x)/x)*sinc(q*L*ca/2);s+=F*F*sa;
+      }
+      return 1e8*phi*V*drho*drho*1e-12*s*(Math.PI/2/N);
+    }};
+  }
+  function cylAligned(R,L,phi,drho,psi0,spread){
+    var V=Math.PI*R*R*L,pre=1e8*phi*V*drho*drho*1e-12,P=[],W=[],sw=0;
+    for(var k=-4;k<=4;k++){var x=k*0.75,w=Math.exp(-x*x/2);P.push(psi0+x*spread);W.push(w);sw+=w}
+    return{aniso:function(qx,qy){
+      var s=0;
+      for(var i=0;i<P.length;i++){
+        var ax=Math.cos(P[i]),ay=Math.sin(P[i]),par=qx*ax+qy*ay,perp=Math.abs(qx*ay-qy*ax),x=perp*R;
+        var F=(x<1e-4?1:2*j1(x)/x)*sinc(par*L/2);s+=W[i]*F*F;
+      }
+      return pre*s/sw;
+    }};
+  }
+  function peaks(q1,ratios,heights,wid){
+    return{iso:function(q){
+      var s=0;
+      for(var i=0;i<ratios.length;i++){var qi=q1*ratios[i],w=Math.max(wid,0.02*qi),d=(q-qi)/w;if(Math.abs(d)<6)s+=heights[i]*Math.exp(-d*d/2)}
+      return s;
+    }};
+  }
+  var HEXR=[1,Math.sqrt(3),2,Math.sqrt(7),3],HEXH=[60,30,18,9,6];
+  var CUBR=[Math.sqrt(2),Math.sqrt(3),2,Math.sqrt(6),Math.sqrt(8),3],CUBH=[60,40,25,14,10,6];
+  var LAMR=[1,2,3,4],LAMH=[70,30,16,8];
+  function lamellar(d,h){return peaks(2*Math.PI/d,LAMR,LAMH.map(function(x){return x*(h||1)}),0.0008)}
+  function hexagonal(a,h){return peaks(4*Math.PI/(Math.sqrt(3)*a),HEXR,HEXH.map(function(x){return x*(h||1)}),0.0008)}
+  function cubic(a,h){return peaks(2*Math.PI/a,CUBR,CUBH.map(function(x){return x*(h||1)}),0.0008)}
+  /* ---- turn a list of components into a function of (qx,qy) ---- */
+  function evaluator(list){
+    list.forEach(function(c){if(c.iso&&!c.tab)c.tab=tabulate(c.iso)});
+    return function(qx,qy){
+      var q=Math.sqrt(qx*qx+qy*qy),s=0;
+      for(var i=0;i<list.length;i++){var c=list[i];s+=c.iso?look(c.tab,q):c.aniso(qx,qy)}
+      return s;
+    };
+  }
+  /* ---- the rack ---- */
+  var letters='ABCDEFGHIJKLMNOPQRST'.split(''),RACK={},ORDER=[];
+  function add(pos,name,note,o){
+    o.id=pos;o.name=name;o.note=note;o.inc=o.inc===undefined?0.05:o.inc;o.trans=o.trans||0.88;
+    RACK[pos]=o;ORDER.push(pos);
+  }
+  /* microemulsion droplets: water core 40 A, AOT shell 11 A, 8 % droplets in alkane */
+  function me(rhoCore){var Rt=51,Vt=4/3*Math.PI*Rt*Rt*Rt;return[coreshell(40,11,rhoCore,RHO.AOT,RHO.ALKANE,0.08/Vt,Rt,0.08)]}
+  add('AT','Empty cuvette','Quartz cuvette with nothing in it',{comps:[],inc:0.004,trans:0.98});
+  add('BT','D2O','Heavy water: flat incoherent background only',{comps:[],inc:0.05});
+  add('CT','0.6 CMC h-SDS in D2O','Below the CMC: no micelles, looks like D2O',{comps:[micelle(0.6*8.2,8.2,64)],inc:0.052});
+  add('DT','1.1 CMC h-SDS in D2O','Just above the CMC: very few micelles',{comps:[micelle(1.1*8.2,8.2,64)],inc:0.052});
+  add('ET','10 CMC h-SDS in D2O','Micelles with a weak interaction peak',{comps:[micelle(10*8.2,8.2,64)],inc:0.06,trans:0.87});
+  add('FT','Latex in D2O, r = 100 nm, 5 % (v/v)','Polydispersity 0.01: sharp form-factor rings',{comps:[sphere(1000,0.01,0.05,RHO.PS-RHO.D2O,true)],inc:0.06,trans:0.65});
+  add('GT','Latex in D2O, r = 100 nm, 50 % (v/v)','Polydispersity 0.01: dense, strong structure factor',{comps:[sphere(1000,0.01,0.5,RHO.PS-RHO.D2O,true)],inc:0.1,trans:0.30});
+  add('HT','AOT / D2O / n-alkane microemulsion','D2O core: the droplet cores scatter strongly',{comps:me(RHO.D2O),inc:0.08,trans:0.82});
+  add('IT','AOT / D2O / n-alkane, core matched to alkane','D2O/H2O core matches the n-alkane: only the AOT shell is seen',{comps:me(RHO.ALKANE),inc:0.2,trans:0.8});
+  add('JT','AOT / D2O / n-alkane, core matched to AOT','D2O/H2O core matches AOT: the droplet looks like a solid sphere',{comps:me(RHO.AOT),inc:0.2,trans:0.8});
+  add('KT','AOT / D2O / n-alkane, core matched to air','D2O/H2O core has SLD 0 (air)',{comps:me(RHO.AIR),inc:0.2,trans:0.8});
+  add('LT','Unaligned cylinders','Rods in D2O, random orientations: rings',{comps:[cylIso(25,500,0.01,5.56)],inc:0.06,trans:0.85});
+  add('MT','Aligned cylinders','Rods in D2O aligned vertically: streak across the detector',{comps:[cylAligned(25,500,0.01,5.56,Math.PI/2,0.08)],inc:0.06,trans:0.85});
+  add('NT','Surfactant crystalline lamellar phase','Bragg rings, spacing d = 400 A',{comps:[lamellar(400)],inc:0.15,trans:0.8});
+  add('OT','Surfactant crystalline hexagonal phase','Bragg rings in the ratio 1 : sqrt(3) : 2 : sqrt(7)',{comps:[hexagonal(500)],inc:0.15,trans:0.8});
+  add('PT','Surfactant crystalline cubic phase','Bragg rings in the ratio sqrt(2) : sqrt(3) : 2 : sqrt(6)',{comps:[cubic(600)],inc:0.15,trans:0.8});
+  /* gel phases: crystalline (lamellar-like rings) below the transition, micelles above it */
+  [['QT',20],['RT',50],['ST',80],['TT',120]].forEach(function(g){
+    add(g[0],'Gel-like phase, melts at about '+g[1]+' C','Crystalline below '+g[1]+' C, micelles above (follows TEMP_1)',
+      {gel:{Tm:g[1],cr:[lamellar(350,1.2)],mic:[micelle(160,8.2,70)]},inc:0.12,trans:0.82});
+  });
+  /* bottom row: random mixed samples */
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  var KINDS=['spheres','micelles','cylinders','aligned rods','lamellar','hexagonal','cubic','dense spheres'];
+  letters.forEach(function(l,i){
+    var r=rng(1000+i*77),n=1+(r()<0.45?1:0),comps=[],desc=[];
+    function pick(){
+      var k=KINDS[Math.floor(r()*KINDS.length)],u=function(a,b){return a+(b-a)*r()};
+      if(k==='spheres'){var R=u(30,400);comps.push(sphere(R,u(0.05,0.2),u(0.005,0.06),u(1.5,5),false));desc.push('spheres')}
+      else if(k==='dense spheres'){var R2=u(40,200);comps.push(sphere(R2,u(0.05,0.12),u(0.2,0.4),u(1.5,5),true));desc.push('concentrated spheres')}
+      else if(k==='micelles'){comps.push(micelle(u(30,200),8.2,u(50,90)));desc.push('micelles')}
+      else if(k==='cylinders'){comps.push(cylIso(u(15,60),u(150,800),u(0.005,0.04),u(2,5.5)));desc.push('rods')}
+      else if(k==='aligned rods'){comps.push(cylAligned(u(15,50),u(200,800),u(0.005,0.04),u(2,5.5),u(0,Math.PI),u(0.05,0.2)));desc.push('aligned rods')}
+      else if(k==='lamellar'){comps.push(lamellar(u(250,600),u(0.3,1)));desc.push('lamellar phase')}
+      else if(k==='hexagonal'){comps.push(hexagonal(u(300,600),u(0.3,1)));desc.push('hexagonal phase')}
+      else{comps.push(cubic(u(350,700),u(0.3,1)));desc.push('cubic phase')}
+    }
+    for(var j=0;j<n;j++)pick();
+    var pos=l+'B';
+    add(pos,'Mixed sample '+(i+1),desc.join(' + '),{comps:comps,inc:0.05+0.1*r(),trans:0.7+0.25*r()});
+  });
+  /* ---- public: evaluator for a sample at a temperature ---- */
+  var cache={};
+  function make(s,T){
+    var key=s.id,f=0;
+    if(s.gel){f=1/(1+Math.exp((T-s.gel.Tm)/0.8));key+=':'+Math.round(f*40)}
+    if(cache[key])return cache[key];
+    var ev;
+    if(s.gel){
+      var ec=evaluator(s.gel.cr),em=evaluator(s.gel.mic),ff=Math.round(f*40)/40;
+      ev=function(qx,qy){return ff*ec(qx,qy)+(1-ff)*em(qx,qy)+s.inc};
+    }else{
+      var e0=evaluator(s.comps);ev=function(qx,qy){return e0(qx,qy)+s.inc};
+    }
+    var o={ev:ev,key:key};cache[key]=o;return o;
+  }
+  return{rack:RACK,order:ORDER,get:function(pos){return pos&&RACK[String(pos).toUpperCase()]||null},make:make};
+})();
+
+/* ===== The IBEX window: GUI, views and the scripting console ===== */
+(function(){
+'use strict';
+var Core=PyCore;
+function h(tag,a,k){
+  var e=document.createElement(tag);
+  if(a)for(var x in a){
+    var v=a[x];
+    if(v===false||v==null)continue;
+    if(x==='class')e.className=v;
+    else if(x==='text')e.textContent=v;
+    else if(x==='html')e.innerHTML=v;
+    else if(x.slice(0,2)==='on')e[x]=v;
+    else e.setAttribute(x,v);
+  }
+  (k||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});
+  return e;
+}
+var $=function(i){return document.getElementById(i)};
+var css=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
+var root=$('ibx');
+var store=null;try{store=window.localStorage}catch(e){}
+var SK='ibexsim.scripts.v1';
+
+var sim,it,con,vc,sideBtns=[],glive=[],vlive=[],plive=[],cur='Synoptic';
+var speed=60,openTabs=['Detector'],activeTab='Detector',daeTab='Run Summary',plotBlock='TEMP_1';
+var caen=[];
+
+/* ---------- small helpers ---------- */
+function loadFiles(){
+  var f={};Object.keys(DEFAULT_SCRIPTS).forEach(function(k){f[k]=DEFAULT_SCRIPTS[k]});
+  try{var s=JSON.parse(store.getItem(SK)||'{}');Object.keys(s).forEach(function(k){f[k]=s[k]})}catch(e){}
+  return f;
+}
+function saveFiles(){
+  try{var d={};Object.keys(sim.fs).forEach(function(k){if(DEFAULT_SCRIPTS[k]!==sim.fs[k])d[k]=sim.fs[k]});store.setItem(SK,JSON.stringify(d))}catch(e){}
+}
+function p2(n){return(n<10?'0':'')+n}
+function fmtDT(ms){var d=new Date(ms);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+function fmtHMS(s){s=Math.floor(s);return p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)}
+function fv(b){
+  if(b.kind==='pos')return sim.samplePos();
+  if(typeof b.v==='number')return String(+b.v.toFixed(3))+(b.u?' '+b.u:'');
+  return String(b.v);
+}
+var toastT=null;
+function toast(m){
+  var t=root.querySelector('.ib-toast');if(!t)return;
+  t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},3500);
+}
+function trySet(n,v){try{sim.setBlock(n,v)}catch(e){toast(e.msg||e.message)}}
+function live(node,fn){vlive.push(function(){var t=fn();if(node.textContent!==t)node.textContent=t});return node}
+function plv(node,fn){plive.push(function(){var t=fn();if(node.textContent!==t)node.textContent=t});return node}
+function led(fn,cls){var l=h('span',{class:'ib-led'});plive.push(function(){var s=fn();l.className='ib-led'+(s?' '+(cls||'on'):'')});return l}
+function btn(label,fn,cls){return h('button',{class:'ib-btn'+(cls?' '+cls:''),text:label,type:'button',onclick:fn})}
+function kvGrid(rows){
+  var g=h('div',{class:'pn-kv'});
+  rows.forEach(function(r){g.appendChild(h('span',{class:'k',text:r[0]}));g.appendChild(plv(h('span',{class:'v'}),r[1]))});
+  return g;
+}
+function guiCall(name){
+  try{
+    var f=it.root.get('g').attrs[name];
+    Promise.resolve(f([],{})).catch(function(e){toast(e.msg||e.message)});
+  }catch(e){toast(e.msg||e.message)}
+}
+function tabStrip(names,active,onsel,onclose){
+  var bar=h('div',{class:'ib-tabs'});
+  names.forEach(function(n){
+    var t=h('span',{class:'ib-tab'+(n===active?' on':''),text:n,onclick:function(){onsel(n)}});
+    if(onclose)t.appendChild(h('b',{class:'x',text:'×',title:'Close tab',onclick:function(ev){ev.stopPropagation();onclose(n)}}));
+    bar.appendChild(t);
+  });
+  return bar;
+}
+
+/* ---------- icons for the synoptic ---------- */
+var ICO={
+ chopper:'<circle cx="27" cy="27" r="22" fill="#a7a19a"/><circle cx="27" cy="27" r="6" fill="#6f6a64"/><path d="M27 4v13M27 37v13M4 27h13M37 27h13" stroke-width="8" style="stroke:var(--i-bg)"/>',
+ shutter:'<rect x="24" y="2" width="5" height="19" fill="#8d8d8d"/><rect x="24" y="33" width="5" height="19" fill="#8d8d8d"/><path d="M2 27h50" stroke="#555" stroke-dasharray="2 2"/>',
+ gauge:'<circle cx="27" cy="24" r="20" fill="#d6d6d6" stroke="#777" stroke-width="2"/><path d="M27 24l11 6" stroke="#222" stroke-width="2.5"/><text x="27" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#222">Pa</text><rect x="23" y="44" width="8" height="8" fill="#888"/>',
+ guide:'<circle cx="27" cy="27" r="19" fill="none" stroke="#9a9a9a" stroke-width="9" stroke-dasharray="6 3"/><circle cx="27" cy="27" r="9" style="fill:var(--i-bg)"/>',
+ mirror:'<rect x="23" y="4" width="8" height="30" rx="2" fill="#bbb" stroke="#777"/><rect x="20" y="34" width="14" height="9" fill="#999"/>',
+ slit:'<rect x="25" y="2" width="4" height="19" fill="#8d8d8d"/><rect x="25" y="33" width="4" height="19" fill="#8d8d8d"/>',
+ changer:'<rect x="3" y="14" width="48" height="26" rx="2" fill="#bdbdbd" stroke="#777"/><g fill="#fff" stroke="#777"><rect x="7" y="22" width="5" height="9"/><rect x="14" y="22" width="5" height="9"/><rect x="21" y="22" width="5" height="9"/><rect x="28" y="22" width="5" height="9"/><rect x="35" y="22" width="5" height="9"/><rect x="42" y="22" width="5" height="9"/></g>',
+ julabo:'<rect x="3" y="8" width="48" height="38" fill="#a6a6a6" stroke="#666"/><rect x="9" y="13" width="36" height="9" fill="#555"/><text x="27" y="38" text-anchor="middle" font-size="9" font-weight="700" fill="#222">JULABO</text>',
+ euro:'<rect x="3" y="12" width="48" height="30" fill="#a6a6a6" stroke="#666"/><rect x="9" y="17" width="36" height="8" fill="#555"/><text x="27" y="37" text-anchor="middle" font-size="6.5" font-weight="700" fill="#222">EUROTHERM</text>',
+ det:'<rect x="3" y="12" width="40" height="30" fill="#bdbdbd" stroke="#777"/><rect x="9" y="18" width="22" height="16" fill="#eee" stroke="#777"/><rect x="46" y="12" width="3" height="30" fill="#8d8d8d"/><rect x="51" y="12" width="2" height="30" fill="#8d8d8d"/>',
+ caen:'<rect x="6" y="6" width="42" height="42" fill="#c9c9c9" stroke="#777"/><path d="M31 9l-13 20h9l-3 16 15-22h-10z" fill="#f2f2f2" stroke="#555"/>',
+ fdet:'<rect x="24" y="2" width="6" height="50" fill="#9a9a9a" stroke="#666"/>'
+};
+function ico(n){return'<svg viewBox="0 0 54 54" width="48" height="48" fill="none" stroke="none">'+ICO[n]+'</svg>'}
+
+/* ---------- components in the synoptic ---------- */
+function B(n){return sim.byName[n]}
+function counting(){return sim.run.state==='RUNNING'&&sim.counting()}
+var COMPS=[
+ {g:'FRONT END',id:'Chopper',ico:'chopper',ro:[['Frequency',function(){return'0 Hz'}],['Disc 1',function(){return'3000 us'}],['Disc 2',function(){return'94000 us'}]]},
+ {g:'FRONT END',id:'FastShutter',ico:'shutter',ro:[['Status',function(){return B('Fast_Shutter').v}]]},
+ {g:'FRONT END',id:'Vacuum',ico:'gauge',ro:[['Status',function(){return sim.guideState()}]]},
+ {g:'FRONT END',id:'Collimation',ico:'guide',ro:[['Aperture Guide',function(){return B('Aperture_Guide').v}]]},
+ {g:'SAMPLE AREA',id:'M2',ico:'mirror',ro:[]},
+ {g:'SAMPLE AREA',id:'S6',ico:'slit',ro:[['Size',function(){return B('S6').v}]]},
+ {g:'SAMPLE AREA',id:'Sample_Changer',ico:'changer',ro:[['SamplePos',function(){return sim.samplePos()||'—'}]]},
+ {g:'SAMPLE AREA',id:'Julabo_1',ico:'julabo',ro:[['Julabo_1_Ext',function(){return fv(B('Julabo_1_Ext'))}],['status',function(){return'ON'}]]},
+ {g:'TANK',id:'Julabo_2',ico:'julabo',ro:[['Julabo_2_Ext',function(){return fv(B('Julabo_2_Ext'))}],['status',function(){return'ON'}]]},
+ {g:'TANK',id:'Eurotherm',ico:'euro',ro:[['TEMP_1',function(){return fv(B('TEMP_1'))}],['TEMP_2',function(){return fv(B('TEMP_2'))}]]},
+ {g:'TANK',id:'M3',ico:'mirror',ro:[['Pos',function(){return B('M3').v}]]},
+ {g:'TANK',id:'Jaws',ico:'slit',ro:[]},
+ {g:'TANK',id:'Detector',ico:'det',ro:[['Rear_Det_Z',function(){return fv(B('Rear_Det_Z'))}]]},
+ {g:'TANK',id:'CAEN',ico:'caen',ro:[['ON/OFF',function(){return caen.every(function(c){return c.on})?'All On':'Some Off'}]]},
+ {g:'LIVE VIEW',id:'Front Det',ico:'fdet',ro:[['Tot Count',function(){return(counting()&&B('M3').v==='OUT'?85:0)+' Hz'}]]},
+ {g:'LIVE VIEW',id:'Rear Det',ico:'fdet',ro:[['Tot Count',function(){return(counting()&&B('M3').v==='OUT'?140:0)+' Hz'}]]}
+];
+var GROUPS=['FRONT END','SAMPLE AREA','TANK','LIVE VIEW'];
+
+/* ---------- console ---------- */
+function clEl(t,k){
+  if(k==='from'){var d=h('div',{class:'cl k-out'});d.appendChild(document.createTextNode('From: '));d.appendChild(h('span',{class:'lnk',text:t.slice(6)}));return d}
+  return h('div',{class:'cl k-'+k,text:t===''?' ':t});
+}
+function makeConsole(){
+  var c={lines:[],buf:[],busy:false,hist:[],hi:0,dom:null};
+  c.add=function(t,k){
+    c.lines.push({t:t,k:k});if(c.lines.length>800)c.lines.shift();
+    if(c.dom)c.dom.out.appendChild(clEl(t,k));
+    if(c.dom)c.dom.out.scrollTop=c.dom.out.scrollHeight;
+  };
+  c.print=function(text,kind){String(text).split('\n').forEach(function(l){c.add(l,kind||'out')})};
+  c.setBusy=function(b){
+    c.busy=b;
+    if(c.dom){c.dom.prompt.textContent=b?'':(c.buf.length?'...':'>>>');c.dom.stop.disabled=!b;c.dom.ta.placeholder=b?'Running… press Ctrl+C or Stop to interrupt':''}
+  };
+  c.needsMore=function(src,last){
+    try{Core.splitLogical(src)}catch(e){if(/EOF/.test(e.msg||''))return true}
+    var first=(src.split('\n').filter(function(l){return l.trim()})[0]||'').trim();
+    if(/^(def|for|while|if|try|with|class)\b/.test(first)&&last.trim()!=='')return true;
+    return false;
+  };
+  c.submit=function(text){
+    if(c.busy)return;
+    var lines=String(text).replace(/\r\n?/g,'\n').split('\n');
+    if(lines.length>1&&lines[lines.length-1]==='')lines.pop();
+    var last='';
+    lines.forEach(function(l){c.add((c.buf.length?'... ':'>>> ')+l,'in');c.buf.push(l);last=l});
+    var src=c.buf.join('\n');
+    if(!src.trim()){c.buf=[];return}
+    if(c.needsMore(src,last)){if(c.dom)c.dom.prompt.textContent='...';return}
+    c.buf=[];if(c.dom)c.dom.prompt.textContent='>>>';
+    c.run(src);
+  };
+  c.run=function(src){
+    c.setBusy(true);
+    it.runSource(src,'<console>',{echo:true}).catch(function(e){
+      var msg=Core.formatError(e);
+      c.print(msg,'err');
+    }).then(function(){c.setBusy(false);if(c.dom&&document.activeElement!==c.dom.ta&&cur==='Scripting'){}});
+  };
+  c.stop=function(){if(!c.busy)return;it.interrupt();sim.interrupt()};
+  return c;
+}
+
+/* ---------- views ---------- */
+var VIEW={};
+var PH={
+ 'Device Screens':'Lists a screen for every device on the instrument (Julabo, Eurotherm, CAEN and so on). In this simulation, open them from the Synoptic instead.',
+ 'Moxa Ports':'Shows the serial-to-ethernet ports that the instrument devices are plugged into. Not simulated here.',
+ 'Script Server':'A separate way of launching prepared scripts. Not simulated here: use the Scripting console, which is what this page is about.',
+ 'Web Links':'Shortcuts to web pages used on the instrument. Not simulated here.'
+};
+function placeholder(name){
+  return function(c){c.appendChild(h('div',{class:'ph'},[h('h3',{text:name}),h('p',{text:PH[name]||'Not simulated here.'})]))};
+}
+
+/* Synoptic */
+VIEW.Synoptic=function(c){
+  var wrap=h('div',{class:'sy'}),L=h('div',{class:'sy-l'}),Rr=h('div',{class:'sy-r'});
+  c.appendChild(wrap);wrap.appendChild(L);wrap.appendChild(Rr);
+  L.appendChild(h('div',{class:'sy-sel'},[h('span',{text:'Select synoptic'}),h('select',{class:'ib-in'},[h('option',{text:'Sample_Changer'})]),btn('Load Default',function(){toast('Only one synoptic is simulated.')}),btn('Refresh synoptic',function(){toast('Synoptic refreshed.')})]));
+  GROUPS.forEach(function(gn){
+    var grp=h('div',{class:'sy-g'},[h('div',{class:'sy-gh',text:gn})]),row=h('div',{class:'sy-row'});
+    COMPS.filter(function(x){return x.g===gn}).forEach(function(cp){
+      var ro=h('table',{class:'sy-ro'});
+      cp.ro.forEach(function(r){
+        var td=live(h('td'),r[1]);
+        ro.appendChild(h('tr',{},[h('th',{text:r[0]})]));ro.appendChild(h('tr',{},[td]));
+      });
+      row.appendChild(h('button',{class:'sy-c',type:'button',title:'Open '+cp.id,onclick:function(){openTab(cp.id)}},[h('span',{html:ico(cp.ico)}),h('span',{class:'nm',text:cp.id}),ro]));
+    });
+    grp.appendChild(row);L.appendChild(grp);
+  });
+  var tabsHost=h('div'),panelHost=h('div',{class:'ib-panel'});
+  Rr.appendChild(tabsHost);Rr.appendChild(panelHost);
+  function renderTabs(){
+    tabsHost.innerHTML='';
+    tabsHost.appendChild(tabStrip(openTabs,activeTab,function(n){activeTab=n;renderTabs();renderPanel()},function(n){
+      openTabs=openTabs.filter(function(x){return x!==n});if(activeTab===n)activeTab=openTabs[0]||null;renderTabs();renderPanel();
+    }));
+  }
+  function renderPanel(){
+    plive=[];panelHost.innerHTML='';
+    if(!activeTab){panelHost.appendChild(h('p',{class:'ph-n',text:'Click a component on the left to open its screen.'}));return}
+    (PANEL[activeTab]||pGeneric)(panelHost,activeTab);
+    refresh();
+  }
+  function openTab(n){if(openTabs.indexOf(n)<0)openTabs.push(n);activeTab=n;renderTabs();renderPanel()}
+  renderTabs();renderPanel();
+};
+
+var PANEL={};
+function title(c,t,sub){c.appendChild(h('h3',{class:'pn-t',text:t}));if(sub)c.appendChild(h('div',{class:'pn-s',text:sub}))}
+function pGeneric(c,id){title(c,id);c.appendChild(h('p',{class:'ph-n',text:'This screen is not simulated in detail.'}))}
+function numField(block,withMove){
+  var inp=h('input',{type:'number',step:'any',class:'ib-in'});
+  plive.push(function(){if(document.activeElement!==inp){var b=B(block),v=b.sp!=null?b.sp:b.v;inp.value=String(+v.toFixed(3))}});
+  inp.onkeydown=function(e){if(e.key==='Enter'){trySet(block,parseFloat(inp.value))}};
+  return inp;
+}
+PANEL['Detector']=function(c){
+  title(c,'SANS2D Vacuum Tank');
+  var X=function(z){return 60+z/12500*470};
+  var svg='<svg viewBox="0 0 590 140" class="pn-svg"><text x="4" y="82" class="big">Front</text><text x="548" y="82" class="big" text-anchor="end">Rear</text>';
+  svg+='<rect x="'+X(0)+'" y="62" width="'+(X(12500)-X(0))+'" height="26" style="fill:var(--i-ic)" stroke="#666"/>';
+  [0,2500,5000,7500,10000,12500].forEach(function(z){svg+='<path d="M'+X(z)+' 96v6" stroke="currentColor"/><text x="'+X(z)+'" y="116" text-anchor="middle">'+z.toFixed(1)+'</text>'});
+  function tri(id,label,z,col){return'<g id="tri-'+id+'" data-z="'+z+'"><text x="'+X(0)+'" y="28" text-anchor="middle" font-weight="700">'+label+'</text><polygon points="'+(X(0)-14)+',34 '+(X(0)+14)+',34 '+X(0)+',64" fill="'+col+'" stroke="#333"/></g>'}
+  svg+=tri('FD','FD',0,'#7a2be2')+tri('FB','FB',0,'#f2e100')+tri('RB','RB',0,'#f2e100')+tri('RD','RD',0,'#7a2be2')+'</svg>';
+  var holder=h('div',{html:svg});c.appendChild(holder);
+  function place(id,z){var g=holder.querySelector('#tri-'+id);if(g)g.setAttribute('transform','translate('+(X(z)-X(0))+',0)')}
+  plive.push(function(){place('FD',B('Front_Det_Z').v);place('FB',B('Front_Baffle_Z').v);place('RB',B('Rear_Baffle_Z').v);place('RD',B('Rear_Det_Z').v)});
+  var g=h('div',{class:'dt'});
+  var warn=h('div',{class:'dt-warn'});
+  function mv(n,v){try{sim.setBlock(n,v);warn.textContent=''}catch(e){warn.textContent='⚠ '+(e.msg||e.message);toast(e.msg||e.message)}}
+  [['Front Detector','Front_Det_Z'],['Front Baffle','Front_Baffle_Z'],['Rear Baffle','Rear_Baffle_Z'],['Rear Detector','Rear_Det_Z']].forEach(function(r){
+    var inp=numField(r[1]);inp.onkeydown=function(e){if(e.key==='Enter')mv(r[1],parseFloat(inp.value))};
+    g.appendChild(h('div',{class:'dt-b'},[h('b',{text:r[0]}),h('div',{class:'dt-r'},[h('span',{text:'Z:'}),plv(h('span',{class:'v'}),function(){return fv(B(r[1]))}),inp,btn('Move',function(){mv(r[1],parseFloat(inp.value))})])]));
+  });
+  g.appendChild(h('div',{class:'dt-b'},[h('b',{text:'Detector high voltage:'}),plv(h('span',{class:'v'}),function(){return sim.hvOn()?'ON (movement locked)':'OFF (movement allowed)'}),h('span',{class:'n',text:' Turn it off in the CAEN screen to move the detectors and baffles.'})]));
+  g.appendChild(warn);
+  g.appendChild(h('div',{class:'dt-b'},[h('b',{text:'Vacuum Status:'}),h('span',{text:' AT VACUUM'}),h('div',{class:'dt-r'},[btn('STOP MOTION',function(){sim.stopMotors();toast('Motion stopped.')},'ib-red'),led(function(){return['Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'].some(function(n){return sim.isMoving(B(n))})},'amb'),h('span',{class:'n',text:'moving'})])]));
+  c.appendChild(g);
+  c.appendChild(h('p',{class:'ph-n',text:'Type a Z position and press Enter or Move. The detectors and baffles share one rail and must stay at least 250 mm apart, so a move that would make them crash is refused with a warning. They also cannot move while the detector high voltage is on. From a script: g.cset("Rear_Det_Z", 6000).'}));
+};
+PANEL['Vacuum']=function(c){
+  title(c,'SANS2D Vacuum System','Vacuum');
+  function grp(name,rows,extra){
+    var box=h('div',{class:'vb'},[h('b',{text:name})]);
+    rows.forEach(function(r){box.appendChild(r)});return box;
+  }
+  function lr(label,fn,cls){return h('div',{class:'vr'},[h('span',{text:label}),led(fn,cls)])}
+  function vr(label,fn){return h('div',{class:'vr'},[h('span',{text:label}),plv(h('span',{class:'v'}),fn)])}
+  var G=h('div',{class:'vac'});
+  [0,1,2,3].forEach(function(k){
+    var rows=[lr('Running',function(){return sim.pumps[k]},'on'),lr('Overload tripped',function(){return false},'err')];
+    if(k<3)rows.push(lr('Emergency stop button',function(){return false},'err'),lr('SP guard - warning',function(){return false},'err'),lr('SP guard - fault',function(){return false},'err'));
+    G.appendChild(grp('Pump '+(k+1),rows));
+  });
+  c.appendChild(G);
+  var G1=h('div',{class:'vac w'});
+  G1.appendChild(grp('Gauge 1',[lr('Gauge Link to PLC',function(){return true},'on'),vr('G7 - tank pipework',function(){return'0.024 mbar'}),vr('G1 - RP1',function(){return'870.000 mbar'}),vr('G2 - RP2',function(){return'1000.000 mbar'}),vr('G3 - RP3',function(){return'0.023 mbar'})]));
+  G1.appendChild(grp('Gauge 2',[lr('Gauge Link to PLC',function(){return true},'on'),vr('G11 - RP4',function(){return'0.018 mbar'}),vr('G10 - buffer pipework',function(){return'970.000 mbar'}),vr('G4 - guide pressure',function(){return fv(B('Guide_Pressure'))}),vr('G5 - tank pressure',function(){return fv(B('Tank_Pressure'))})]));
+  var perm=h('span',{class:'perm'});
+  plive.push(function(){var ok=!sim.vacOn();perm.textContent=ok?'CAN MOVE':'CANNOT MOVE';perm.className='perm '+(ok?'ok':'no')});
+  G1.appendChild(grp('General Status',[h('div',{class:'vr'},[h('span',{text:'Galil permission to move:'}),perm]),lr('Common alarm',function(){return false},'err')]));
+  G1.appendChild(grp('Valve 8',[lr('Open',function(){return true},'on'),lr('Error',function(){return false},'err')]));
+  c.appendChild(G1);
+  var G2=h('div',{class:'vac w'});
+  G2.appendChild(grp('Seal Pressure',[vr('Status',function(){return'INFLATED'}),vr('Supply',function(){return'5028 mbar'}),vr('Inflation',function(){return'4795 mbar'})]));
+  var gs=grp('Guide System',[vr('Status',function(){return sim.guideState()}),h('div',{class:'vr'},[btn('Start',function(){sim.guideStart()}),btn('Stop',function(){sim.guideStop()})])]);
+  G2.appendChild(gs);
+  G2.appendChild(grp('Fast Shutter',[lr('Open',function(){return B('Fast_Shutter').v==='OPEN'},'on'),h('div',{class:'vr'},[btn('Open',function(){trySet('Fast_Shutter','OPEN')}),btn('Close',function(){trySet('Fast_Shutter','CLOSED')})]),lr('Error',function(){return false},'err'),vr('Status',function(){return B('Fast_Shutter').pending?'MOVING':B('Fast_Shutter').v})]));
+  G2.appendChild(grp('Monitor 3',[lr('In',function(){return B('M3').v==='IN'},'on'),lr('Out',function(){return B('M3').v==='OUT'},'on'),h('div',{class:'vr'},[btn('Insert',function(){trySet('M3','IN')}),btn('Extract',function(){trySet('M3','OUT')})]),lr('Error',function(){return false},'err'),vr('Status',function(){return B('M3').pending?'MOVING':B('M3').v})]));
+  c.appendChild(G2);
+  c.appendChild(h('p',{class:'ph-n',text:'The Guide System Start and Stop buttons control the vacuum pumps. The collimation (Aperture_Guide) can only be moved when "Galil permission to move" shows CAN MOVE, which is once the guide system is stopped. The guide pressure rises while it is stopped and falls again when you start it.'}));
+};
+PANEL['FastShutter']=function(c){
+  title(c,'Fast Shutter');
+  c.appendChild(kvGrid([['Status',function(){return B('Fast_Shutter').pending?'MOVING':B('Fast_Shutter').v}]]));
+  c.appendChild(h('div',{class:'pn-row'},[btn('Open',function(){trySet('Fast_Shutter','OPEN')}),btn('Close',function(){trySet('Fast_Shutter','CLOSED')})]));
+  c.appendChild(h('p',{class:'ph-n',text:'Data only counts when the beam is on and both the fast shutter and the main shutter are open. From a script: g.cset(Fast_Shutter="CLOSED").'}));
+};
+function enumPanel(c,t,block,sub){
+  title(c,t,sub);
+  var sel=h('select',{class:'ib-in'},B(block).opts.map(function(o){return h('option',{text:o,value:o})}));
+  c.appendChild(kvGrid([['Target position',function(){return B(block).pending||B(block).v}],['Current position',function(){return B(block).pending?'moving…':B(block).v}]]));
+  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'In position:'}),led(function(){return!B(block).pending}),sel,btn('Select position',function(){trySet(block,sel.value)}),btn('STOP Motion',function(){sim.stopMotors()},'ib-red')]));
+  c.appendChild(h('p',{class:'ph-n',text:'The positions listed here are illustrative. From a script: g.cset('+block+'="'+B(block).opts[0]+'").'+(block==='Aperture_Guide'?' The collimation cannot move until the guide system is stopped (Guide System, Stop, in the Vacuum screen): Galil permission to move must show CAN MOVE.':'')}));
+  if(block==='Aperture_Guide')c.appendChild(kvGrid([['Guide system',function(){return sim.guideState()}],['Galil permission to move',function(){return sim.vacOn()?'CANNOT MOVE':'CAN MOVE'}]]));
+}
+PANEL['S6']=function(c){enumPanel(c,'SANS2D Scraper Aperture','S6','S6')};
+PANEL['Collimation']=function(c){enumPanel(c,'SANS2D Apertures & guides','Aperture_Guide','Guide')};
+PANEL['M3']=function(c){
+  title(c,'Monitor 3');
+  c.appendChild(kvGrid([['Position',function(){return B('M3').pending?'moving…':B('M3').v}]]));
+  c.appendChild(h('div',{class:'pn-row'},[btn('Insert (IN)',function(){trySet('M3','IN')}),btn('Extract (OUT)',function(){trySet('M3','OUT')})]));
+};
+PANEL['Sample_Changer']=function(c){
+  title(c,'Sample changer','Click a position to move there');
+  var grid=h('div',{class:'sc-grid'});
+  ['T','B'].forEach(function(r){sim.posLetters.forEach(function(l){(function(n){
+    var b=h('button',{type:'button',class:'ib-btn pos',text:n,title:n+': '+SAMPLES.get(n).name,onclick:function(){trySet('SamplePos',n)}});
+    plive.push(function(){b.className='ib-btn pos'+(sim.samplePos()===n?' cur':'')});grid.appendChild(b);
+  })(l+r)})});
+  c.appendChild(grid);
+  c.appendChild(kvGrid([['SamplePos',function(){return sim.samplePos()||'(between positions)'}],['Sample',function(){var p=sim.samplePos();return p?SAMPLES.get(p).name:'—'}],['Sample_Changer_X',function(){return fv(B('Sample_Changer_X'))+'   (target '+(+B('Sample_Changer_X').sp.toFixed(3))+')'}],['Sample_Changer_Y',function(){return fv(B('Sample_Changer_Y'))+'   (target '+(+B('Sample_Changer_Y').sp.toFixed(3))+')'}]]));
+  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Moving:'}),led(function(){return sim.isMoving(B('Sample_Changer_X'))||sim.isMoving(B('Sample_Changer_Y'))},'amb'),btn('STOP Motion',function(){sim.stopMotors()},'ib-red')]));
+  c.appendChild(h('p',{class:'ph-n',text:'From a script: g.cset(SamplePos="BB") then g.waitfor_move().'}));
+  var rk=h('table',{class:'ib-tbl rack'},[h('tr',{},['Position','Sample','What to expect'].map(function(t){return h('th',{text:t})}))]);
+  SAMPLES.order.forEach(function(p){
+    var sm=SAMPLES.get(p),tr=h('tr',{},[h('td',{text:p}),h('td',{text:sm.name}),h('td',{text:sm.note})]);
+    plive.push(function(){tr.className=sim.samplePos()===p?'cur':''});rk.appendChild(tr);
+  });
+  c.appendChild(h('p',{class:'ph-n',text:'What is in the rack. Top row AT to TT: teaching samples. Bottom row AB to TB: random mixed samples.'}));
+  c.appendChild(rk);
+};
+function tempPanel(c,t,names){
+  title(c,t);
+  names.forEach(function(n){
+    var inp=numField(n+'_SP');
+    c.appendChild(h('div',{class:'dt-b'},[h('b',{text:n}),h('div',{class:'dt-r'},[h('span',{text:'Temperature:'}),plv(h('span',{class:'v'}),function(){return fv(B(n))}),h('span',{text:'Set point:'}),inp,btn('Set',function(){trySet(n+'_SP',parseFloat(inp.value))})])]));
+  });
+  c.appendChild(h('p',{class:'ph-n',text:'The temperature follows the set point slowly. From a script: g.cset(TEMP_1_SP=40).'}));
+}
+PANEL['Eurotherm']=function(c){tempPanel(c,'Eurotherm',['TEMP_1','TEMP_2'])};
+function julabo(c,id,ext){
+  title(c,id);
+  c.appendChild(kvGrid([[ext,function(){return fv(B(ext))}],['Status',function(){return'ON'}]]));
+  c.appendChild(h('p',{class:'ph-n',text:'The external probe reads room temperature (25 C) when idle. It rises with the temperature, sitting a little above it when hot and a little below it when cold. It follows the '+(ext==='Julabo_1_Ext'?'TEMP_1':'TEMP_2')+' block.'}));
+}
+PANEL['Julabo_1']=function(c){julabo(c,'Julabo_1','Julabo_1_Ext')};
+PANEL['Julabo_2']=function(c){julabo(c,'Julabo_2','Julabo_2_Ext')};
+PANEL['Chopper']=function(c){title(c,'Chopper');c.appendChild(kvGrid([['Frequency',function(){return'0 Hz'}],['Disc 1 phase',function(){return'3000 us'}],['Disc 2 phase',function(){return'94000 us'}]]));c.appendChild(h('p',{class:'ph-n',text:'Read-only in this simulation.'}))};
+PANEL['M2']=function(c){title(c,'M2');c.appendChild(h('p',{class:'ph-n',text:'Read-only in this simulation.'}))};
+PANEL['Jaws']=function(c){
+  title(c,'Jaw Set MOT:BIGJAWS');
+  var w=373,hh=176;
+  c.appendChild(h('div',{html:'<svg viewBox="0 0 220 130" class="pn-svg" style="max-width:260px"><rect x="6" y="6" width="208" height="118" style="fill:var(--i-ic)" stroke="#666"/><rect x="'+(110-w/8)+'" y="'+(65-hh/8)+'" width="'+(w/4)+'" height="'+(hh/4)+'" style="fill:var(--i-pn)" stroke="#c0392b"/></svg>'}));
+  c.appendChild(kvGrid([['Horizontal centre',function(){return'-116.50'}],['Vertical centre',function(){return'12.00'}],['Horizontal gap',function(){return'373.00'}],['Vertical gap',function(){return'176.00'}],['North / South',function(){return'100.00 / -76.00'}],['East / West',function(){return'70.00 / -303.00'}]]));
+};
+function detCount(c,id,rate){title(c,id);c.appendChild(kvGrid([['Total count rate',function(){return(counting()?rate:0)+' Hz'}]]));c.appendChild(h('p',{class:'ph-n',text:'The rate is zero unless a run is counting. Try g.begin() in the Scripting console, then look back here.'}))}
+
+/* ---------- simulated 2D detector images (SANS2D geometry) ---------- */
+/* Both detectors are 1 m x 1 m, shown here as 128 x 128 pixels.
+   Rear: beam in the centre behind a beamstop (with its support arm).
+   Front: much closer to the sample and moved sideways, so the direct beam passes just off its left edge. */
+var DET={log:true,N:128,size:1.0,lam:4.5,cache:{}};
+var KC=12,SAT=3e4;     /* counts per uAh per pixel for 1 cm-1 at 12 m; detector saturation (dead time) */
+function curSample(){var p=sim.run.sample||sim.samplePos();return SAMPLES.get(p)||SAMPLES.get('AT')}
+function noiseFor(which){
+  if(DET.noise&&DET.noise[which])return DET.noise[which];
+  DET.noise=DET.noise||{};
+  var N=DET.N,seed=which==='front'?7:13,Z=new Float32Array(N*N),U=new Float32Array(N*N);
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  for(var i=0;i<N*N;i++){var u=rnd()||1e-9,v=rnd();Z[i]=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);U[i]=Math.min(0.999999,Math.max(1e-6,rnd()))}
+  return DET.noise[which]={Z:Z,U:U};
+}
+var LAMW=[[0.8,0.25],[1,0.5],[1.25,0.25]];       /* the image sums over wavelengths: this smears rings a little */
+function detMap(which){
+  var smp=curSample(),mk=SAMPLES.make(smp,B('TEMP_1').v);
+  var z=B(which==='front'?'Front_Det_Z':'Rear_Det_Z').v,arm=String(B('Aperture_Guide').v).indexOf('4m')===0,key=which+Math.round(z/10)+(arm?'a':'c')+'|'+mk.key;
+  if(DET.cache[key])return DET.cache[key];
+  if(Object.keys(DET.cache).length>24)DET.cache={};
+  var N=DET.N,pix=DET.size/N,L=z/1000,cx=which==='front'?-0.52:0,cy=0;
+  var E=new Float32Array(N*N),mask=new Uint8Array(N*N),Q=new Float32Array(N*N),nz=noiseFor(which);
+  var geo=Math.pow(12/L,2);
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+    var px=(x+.5)*pix-DET.size/2,py=(y+.5)*pix-DET.size/2,dx=px-cx,dy=py-cy,r=Math.sqrt(dx*dx+dy*dy);
+    var th=Math.atan(r/L),q=4*Math.PI/DET.lam*Math.sin(th/2),k=y*N+x;
+    Q[k]=q;
+    var along=(dx-dy)/Math.SQRT2,across=Math.abs(dx+dy)/Math.SQRT2;                  /* diagonal arm towards the top right */
+    var stop=which==='rear'&&(r<0.022||(arm&&along>0&&across<0.006));            /* circular beamstop, plus a diagonal arm for 4 m */
+    mask[k]=stop?1:0;
+    if(stop){E[k]=0;continue}
+    var qx=r>0?q*dx/r:0,qy=r>0?q*dy/r:0,I=0;
+    for(var w=0;w<LAMW.length;w++)I+=LAMW[w][1]*mk.ev(qx*LAMW[w][0],qy*LAMW[w][0]);
+    var rate=KC*I*geo;E[k]=rate/(1+rate/SAT);
+  }
+  var m={E:E,mask:mask,Z:nz.Z,U:nz.U,Q:Q,L:L,cx:cx,qmin:1e9,qmax:0};
+  for(var j=0;j<N*N;j++)if(!mask[j]){if(Q[j]<m.qmin)m.qmin=Q[j];if(Q[j]>m.qmax)m.qmax=Q[j]}
+  DET.cache[key]=m;return m;
+}
+function poisq(lam,u,z){        /* the same random number every time, so the picture grows steadily */
+  if(lam<=0)return 0;
+  if(lam>40)return Math.max(0,Math.round(lam+z*Math.sqrt(lam)));
+  var p=Math.exp(-lam),c=p,k=0;
+  while(c<u&&k<400){k++;p*=lam/k;c+=p}
+  return k;
+}
+var CMAP=[[0,[68,1,84]],[.13,[72,40,120]],[.25,[62,74,137]],[.38,[49,104,142]],[.5,[38,130,142]],[.63,[31,158,137]],[.75,[53,183,121]],[.88,[144,215,67]],[1,[253,231,37]]];
+function jet(t){ /* t in 0..1 -> rgb (viridis-like, easy on the eye) */
+  t=Math.max(0,Math.min(1,t));
+  for(var i=1;i<CMAP.length;i++)if(t<=CMAP[i][0]){
+    var a=CMAP[i-1],b=CMAP[i],f=(t-a[0])/(b[0]-a[0]);
+    return[Math.round(a[1][0]+(b[1][0]-a[1][0])*f),Math.round(a[1][1]+(b[1][1]-a[1][1])*f),Math.round(a[1][2]+(b[1][2]-a[1][2])*f)];
+  }
+  return CMAP[CMAP.length-1][1];
+}
+function detCounts(which){
+  var m=detMap(which),u=sim.run.duah,N=DET.N,out=new Float32Array(N*N),tot=0;
+  for(var k=0;k<N*N;k++){
+    if(m.mask[k]){out[k]=-1;continue}
+    var c=poisq(m.E[k]*u,m.U[k],m.Z[k]);out[k]=c;tot+=c;
+  }
+  /* colour scale follows the data: from a low percentile to the brightest pixel */
+  var pos=[];for(var q=0;q<out.length;q++)if(out[q]>0)pos.push(out[q]);
+  pos.sort(function(x,y){return x-y});
+  var mx=pos.length?pos[pos.length-1]:1,lo=pos.length?pos[Math.floor(pos.length*0.01)]:1;
+  lo=Math.max(1,lo);if(mx<=lo)mx=lo+1;
+  return{img:out,tot:tot,m:m,max:mx,lo:lo};
+}
+function drawDetector(cv,which){
+  var g=cv.getContext('2d'),N=DET.N,S=cv.width/N,res=detCounts(which),img=res.img;
+  g.clearRect(0,0,cv.width,cv.height);
+  var inM3=B('M3').v==='IN';
+  var dark=css('--i-pn');
+  g.fillStyle='#440154';g.fillRect(0,0,cv.width,cv.height);
+  var id=g.createImageData(N,N);
+  for(var k=0;k<N*N;k++){
+    var c=img[k],o=4*k,rgb;
+    if(c<0)rgb=[20,20,20];
+    else if(c<=0)rgb=jet(0);
+    else rgb=jet(DET.log?(Math.log(c)-Math.log(res.lo))/(Math.log(res.max)-Math.log(res.lo)):c/res.max);
+    id.data[o]=rgb[0];id.data[o+1]=rgb[1];id.data[o+2]=rgb[2];id.data[o+3]=255;
+  }
+  var tmp=document.createElement('canvas');tmp.width=N;tmp.height=N;tmp.getContext('2d').putImageData(id,0,0);
+  g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,cv.width,cv.height);
+  res.cv=cv;return res;
+}
+function detPanel(c,which){
+  var nm=which==='front'?'Front detector':'Rear detector',zb=which==='front'?'Front_Det_Z':'Rear_Det_Z';
+  title(c,nm,'2D scattering image (illustrative micelle with a hard-sphere structure factor)');
+  var wrap=h('div',{class:'det-wrap'});
+  var cv=h('canvas',{width:384,height:384,class:'det-cv','aria-label':nm+' image'});
+  var msg=h('div',{class:'det-msg'});
+  var bar=h('canvas',{width:16,height:384,class:'det-bar','aria-label':'Colour scale (log counts)'});
+  var bg=bar.getContext('2d');for(var i=0;i<384;i++){var t=1-i/383,rgb=jet(t);bg.fillStyle='rgb('+rgb[0]+','+rgb[1]+','+rgb[2]+')';bg.fillRect(0,i,16,1)}
+  var ticks=h('div',{class:'det-tk'});
+  wrap.appendChild(h('div',{class:'det-cvbox'},[cv,msg]));wrap.appendChild(h('div',{class:'det-sc'},[bar,ticks]));
+  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Intensity scale:'}),btn('Log',function(){DET.log=true}),btn('Linear',function(){DET.log=false}),plv(h('span',{class:'v'}),function(){return DET.log?'log (the colour range follows the data)':'linear (the colour range follows the data)'})]));
+  c.appendChild(wrap);
+  var tot=0;
+  c.appendChild(kvGridLive([
+    ['Sample in beam',function(){var p=sim.run.sample||sim.samplePos();return p?p+': '+curSample().name:'(none)'}],
+    ['Z position',function(){return fv(B(zb))}],
+    ['M3',function(){return B('M3').pending?'moving…':B('M3').v}],
+    ['Counts in image',function(){return String(Math.round(tot)).replace(/\B(?=(\d{3})+$)/g,',')}],
+    ['q range (Å⁻¹)',function(){var m=detMap(which);return m.qmin.toFixed(4)+' to '+m.qmax.toFixed(3)}],
+    ['Scattering collected',function(){return sim.run.duah.toFixed(2)+' µAh'}]
+  ]));
+  var geo=which==='front'?'The front detector is close to the sample and shifted sideways, so the direct beam passes just off its left edge. It sees the high-q ring (the structure-factor peak).'
+    :'The rear detector is far from the sample with the beam in the centre, behind the beamstop (a dark circle, with a diagonal support arm for the 4m collimations). It sees the low-q region.';
+  c.appendChild(h('p',{class:'ph-n',text:geo+' The colour scale updates with the data. It only builds up for scattering runs (M3 OUT, as in do_sans) while the beam is on and both shutters are open; it resets at g.begin().'}));
+  vlive.push(function(){
+    var inM3=B('M3').v==='IN'||B('M3').pending==='IN';
+    if(inM3){cv.style.opacity='0.25';msg.textContent=B('M3').v==='IN'?'M3 is IN the beam (transmission measurement). The detector is not used.':'M3 moving in…'}
+    else{cv.style.opacity='1';msg.textContent=''}
+    var r=drawDetector(cv,which);tot=r.tot;
+    var key=(DET.log?'L':'N')+r.lo+'-'+r.max;
+    if(ticks.getAttribute('data-k')!==key){
+      ticks.setAttribute('data-k',key);ticks.innerHTML='';
+      var T=[];
+      if(DET.log){
+        var L0=Math.log(r.lo),L1=Math.log(r.max),fr=function(v){return(Math.log(v)-L0)/(L1-L0)};
+        T.push([r.max,1],[r.lo,0]);
+        for(var d=1;d<=1e6;d*=10){var f=fr(d);if(d>r.lo&&d<r.max&&f>0.08&&f<0.92)T.push([d,f])}
+      }else T=[[r.max,1],[Math.round(r.max/2),0.5],[0,0]];
+      T.forEach(function(t){ticks.appendChild(h('span',{class:'tk',text:String(t[0]),style:'bottom:'+(t[1]*100)+'%'}))});
+    }
+  });
+}
+PANEL['Front Det']=function(c){detPanel(c,'front')};
+PANEL['Rear Det']=function(c){detPanel(c,'rear')};
+PANEL['CAEN']=function(c){
+  title(c,'CAEN Summary Display','High voltage channels');
+  var t=h('table',{class:'ib-tbl'},[h('tr',{},['Channel','Status','Voltage','Power'].map(function(x){return h('th',{text:x})}))]);
+  caen.forEach(function(ch){
+    t.appendChild(h('tr',{},[h('td',{text:ch.n}),plv(h('td'),function(){return ch.on?'On':'Off'}),plv(h('td'),function(){return(ch.on?ch.v.toFixed(2):'0.00')+' V'}),h('td',{},[btn('On',function(){ch.on=true}),btn('Off',function(){ch.on=false}),led(function(){return ch.on})])]));
+  });
+  c.appendChild(t);
+  c.appendChild(h('div',{class:'pn-row'},[btn('All detector channels Off',function(){caen.forEach(function(ch){if(/^(Rear|Front)_P/.test(ch.n))ch.on=false})}),btn('All detector channels On',function(){caen.forEach(function(ch){if(/^(Rear|Front)_P/.test(ch.n))ch.on=true})})]));
+  c.appendChild(h('p',{class:'ph-n',text:'The detectors and baffles cannot be moved while any Front or Rear channel is On.'}));
+};
+
+/* DAE */
+VIEW.DAE=function(c){
+  var names=['Run Summary','Experiment Setup','Run Information','Spectra Plots','Combined Spectra Plots','Detector Diagnostics','Vetos'];
+  var host=h('div',{class:'dae-b'}),bar=h('div');
+  c.appendChild(bar);c.appendChild(host);
+  function render(){
+    bar.innerHTML='';bar.appendChild(tabStrip(names,daeTab,function(n){daeTab=n;render()}));
+    vlive=[];plive=[];host.innerHTML='';
+    (DAE[daeTab]||function(x){x.appendChild(h('p',{class:'ph-n',text:daeTab+' is not simulated here.'}))})(host);refresh();
+  }
+  render();
+};
+var DAE={};
+DAE['Run Summary']=function(c){
+  var R=sim.run;
+  c.appendChild(h('div',{class:'pn-row big'},['Begin','End','Pause','Resume','Abort'].map(function(n){
+    var key=n.toLowerCase(),b=btn(n==='Pause'||n==='Resume'?n:n+' run',function(){guiCall(key)},n==='Abort'?'ib-red':'');
+    vlive.push(function(){var s=R.state;b.disabled=!((key==='begin'&&s==='SETUP')||((key==='end'||key==='abort')&&(s==='RUNNING'||s==='PAUSED'))||(key==='pause'&&s==='RUNNING')||(key==='resume'&&s==='PAUSED'))});
+    return b;
+  })));
+  var ti=h('input',{class:'ib-in wide',type:'text',value:R.title});
+  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Title:'}),ti,btn('Change title',function(){guiChange(ti.value)})]));
+  var k=h('div',{class:'pn-kv'});
+  [['Run state',function(){return R.state}],['Run number',function(){return Sim.pad8(R.number)}],['Good frames',function(){return String(Math.floor(R.good))}],['Raw frames',function(){return String(Math.floor(R.raw))}],['Current uAmps (uAh)',function(){return R.uah.toFixed(3)}],['Run time',function(){return fmtHMS(R.time)}],['Monitor counts',function(){return String(Math.floor(R.mon))}],['Counting?',function(){return counting()?'Yes':'No (beam off or a shutter is closed)'}]].forEach(function(r){
+    k.appendChild(h('span',{class:'k',text:r[0]}));k.appendChild(live(h('span',{class:'v'}),r[1]));
+  });
+  c.appendChild(k);
+};
+function guiChange(t){it.call(it.root.get('g').attrs.change,[],{title:t});toast('Title changed.')}
+DAE['Experiment Setup']=function(c){
+  c.appendChild(h('div',{class:'apply',text:'Apply Changes'}));
+  var rows=[['Wiring Table','…/tables/wiring_gastubes_01_event.dat'],['Detector Table','…/tables/detector_gastubes_01.dat'],['Spectra Table','…/tables/spectrum_gastubes_01.dat']];
+  var t=h('div',{class:'grey'});
+  rows.forEach(function(r){t.appendChild(h('div',{class:'gr'},[h('span',{text:r[0]+':'}),h('span',{class:'fld',text:r[1]})]))});
+  t.appendChild(h('div',{class:'gr'},[h('span',{text:'Monitor spectrum:'}),h('span',{class:'fld',text:'2'}),h('span',{text:'from'}),h('span',{class:'fld',text:'5,000'}),h('span',{text:'to'}),h('span',{class:'fld',text:'80,000 µs'})]));
+  t.appendChild(h('div',{class:'gr'},[h('span',{text:'Vetoes:'})].concat(['Fermi Chopper','SMP (Chopper)','TS2 Pulse','ISIS 50 Hz','Veto 0','Veto 1','Veto 2','Veto 3'].map(function(v){return h('label',{class:'cb'},[h('input',{type:'checkbox',disabled:'disabled'}),v])}))));
+  t.appendChild(h('div',{class:'gr'},[h('span',{text:'DAE timing source:'}),h('span',{class:'fld',text:'Internal Test Clock'})]));
+  c.appendChild(t);
+  c.appendChild(h('p',{class:'ph-n',text:'These settings are normally changed by instrument staff, so they are read-only here.'}));
+};
+DAE['Run Information']=function(c){
+  var R=sim.run;
+  c.appendChild(kvGridLive([['Instrument',function(){return'SANS2D'}],['Run number',function(){return Sim.pad8(R.number)}],['Title',function(){return R.title}],['Users',function(){return R.users||'—'}],['RB number',function(){return R.rb||'—'}],['Start time',function(){return R.start?fmtDT(R.start):'—'}],['Period',function(){return'1 / 1'}]]));
+};
+function kvGridLive(rows){var g=h('div',{class:'pn-kv'});rows.forEach(function(r){g.appendChild(h('span',{class:'k',text:r[0]}));g.appendChild(live(h('span',{class:'v'}),r[1]))});return g}
+/* Four monitor spectra. M1 is always in the beam, M2 and M4 only with a 4 m collimation,
+   M3 only for a transmission measurement (M3 IN). Active ones show fresh noisy data about every 2 s while counting. */
+var MONS=[
+ {id:1,name:'Monitor 1 (incident)',on:function(){return true},share:1.0,why:''},
+ {id:2,name:'Monitor 2',on:function(){return String(B('Aperture_Guide').v).indexOf('4m')===0},share:0.7,why:'in the beam only with a 4m collimation'},
+ {id:3,name:'Monitor 3 (transmission)',on:function(){return B('M3').v==='IN'},share:0.9,why:'in the beam only during a transmission measurement (M3 IN)'},
+ {id:4,name:'Monitor 4',on:function(){return String(B('Aperture_Guide').v).indexOf('4m')===0},share:0.5,why:'in the beam only with a 4m collimation'}
+];
+var SPEC={};
+DAE['Spectra Plots']=function(c){
+  var grid=h('div',{class:'mon-grid'}),cvs=[];
+  MONS.forEach(function(m){
+    var cv=h('canvas',{width:420,height:190,class:'plot mon','aria-label':m.name+' spectrum'});
+    cvs.push(cv);grid.appendChild(cv);
+  });
+  c.appendChild(grid);
+  c.appendChild(h('p',{class:'ph-n',text:'Monitor 1 is always in the beam. Monitors 2 and 4 are only in the beam with a 4m collimation (Aperture_Guide = 4m_20_8mm or 4m_20_12mm). Monitor 3 is only in the beam during a transmission measurement, when M3 is IN (do_trans). The spectra are refreshed about every two seconds while counting, so the noise changes each time.'}));
+  vlive.push(function(){MONS.forEach(function(m,i){drawMon(cvs[i],m)})});
+};
+function drawMon(cv,mon){
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:46,r:8,t:22,b:30};
+  g.clearRect(0,0,W,H);g.font='11px IBM Plex Sans,sans-serif';
+  var N=100,ys=[],ts=[],tot=0,i,active=mon.on();
+  for(i=0;i<N;i++){var t=5000+(75000/N)*(i+.5);var y=Math.exp(-Math.pow((t-24000)/14000,2))+0.25*Math.exp(-Math.pow((t-45000)/20000,2))+0.03;ys.push(y);ts.push(t);tot+=y}
+  function randn(){var u=Math.random()||1e-9,v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+  var sp=SPEC[mon.id]=SPEC[mon.id]||{ts:0,y:null,mon:-1};
+  var cnt=sim.run.mon*mon.share;
+  if(active){
+    var now=performance.now();
+    if(!sp.y||sim.run.mon<sp.mon||(counting()&&now-sp.ts>2000)){
+      sp.y=ys.map(function(y,j){
+        var lam=ts[j]/(252.78*19.28),e=cnt*y/tot;
+        if(mon.id===3)e*=curSample().trans*Math.exp(-0.012*lam);       /* sample transmission */
+        if(mon.id===4)e*=0.6+0.8*lam/16;                   /* harder spectrum */
+        return Math.max(0,e+Math.sqrt(e)*randn());
+      });sp.ts=now;sp.mon=sim.run.mon;
+    }
+  }
+  var ymax=active&&sp.y?Math.max(10,Math.max.apply(null,sp.y)*1.15):10;
+  g.strokeStyle=css('--grid');g.fillStyle=css('--mute');g.lineWidth=1;
+  for(i=0;i<=4;i++){var yy=H-m.b-(H-m.t-m.b)*i/4;g.beginPath();g.moveTo(m.l,yy);g.lineTo(W-m.r,yy);g.stroke();g.textAlign='right';g.fillText(String(Math.round(ymax*i/4)),m.l-5,yy+4)}
+  [5000,30000,55000,80000].forEach(function(t){var x=m.l+(t-5000)/75000*(W-m.l-m.r);g.textAlign='center';g.fillText(String(t/1000)+'k',x,H-m.b+14)});
+  g.textAlign='center';g.fillText('Time of flight (µs)',(W+m.l)/2,H-3);
+  g.fillStyle=css('--ink')||css('--mute');g.textAlign='left';g.font='bold 12px IBM Plex Sans,sans-serif';g.fillText(mon.name,m.l,13);
+  if(!active){
+    g.font='12px IBM Plex Sans,sans-serif';g.fillStyle=css('--mute');g.textAlign='center';
+    g.fillText('Not in the beam',(W+m.l)/2,H/2-4);g.fillText(mon.why,(W+m.l)/2,H/2+12);
+    return;
+  }
+  g.strokeStyle=css('--accent');g.lineWidth=1.8;g.beginPath();
+  sp.y.forEach(function(y,j){var x=m.l+(j+.5)/N*(W-m.l-m.r),py=H-m.b-(H-m.t-m.b)*y/ymax;if(j===0)g.moveTo(x,py);else g.lineTo(x,py)});
+  g.stroke();
+}
+
+/* other views */
+VIEW['Experiment Details']=function(c){
+  var R=sim.run,rb=h('input',{class:'ib-in wide',type:'text',value:R.rb,placeholder:'e.g. 2400123'}),us=h('input',{class:'ib-in wide',type:'text',value:R.users});
+  c.appendChild(h('h3',{class:'pn-t',text:'Experiment Details'}));
+  c.appendChild(h('div',{class:'pn-kv big'},[h('span',{class:'k',text:'RB number'}),rb,h('span',{class:'k',text:'Users'}),us]));
+  c.appendChild(h('div',{class:'pn-row'},[btn('Apply',function(){R.rb=rb.value;R.users=us.value;sim.emit('state');sim.log('Experiment details updated');toast('Experiment details applied.')})]));
+  c.appendChild(h('p',{class:'ph-n',text:'The users appear in the Instrument status panel at the top. A script can set them too: g.change(users="A. Name").'}));
+};
+var BSWIN='hour';
+VIEW['Beam Status']=function(c){
+  var wrap=h('div',{class:'bs'}),L=h('div',{class:'bs-l'}),R2=h('div',{class:'bs-r'});
+  /* left: the beam current plot */
+  L.appendChild(h('div',{class:'bs-tabs'},[h('b',{text:'TS1 Beam Current'}),h('b',{text:'TS2 Beam Current'})]));
+  var rg=h('div',{class:'bs-rad'});
+  [['day','Last 24 Hours'],['hour','Last Hour'],['week','Last Week']].forEach(function(o){
+    var inp=h('input',{type:'radio',name:'bswin',onchange:function(){BSWIN=o[0]}});
+    if(BSWIN===o[0])inp.checked=true;
+    rg.appendChild(h('label',{},[inp,h('span',{text:' '+o[1]})]));
+  });
+  L.appendChild(rg);
+  var cv=h('canvas',{width:760,height:440,class:'bs-cv','aria-label':'Beam current: synchrotron, TS1 and TS2'});
+  L.appendChild(cv);
+  L.appendChild(h('div',{class:'pn-row'},[btn('Beam on',function(){sim.setBeam(true)}),btn('Beam off',function(){sim.setBeam(false)}),btn('Open main shutter',function(){trySet('Main_shutter','OPEN')}),btn('Close main shutter',function(){trySet('Main_shutter','CLOSED')}),live(h('span',{class:'v'}),function(){return (sim.beam.on?'Beam ON':'Beam OFF')+' · Counting: '+(counting()?'yes':(sim.counting()?'when a run is begun':'no'))})]));
+  L.appendChild(h('p',{class:'ph-n',text:'In a real experiment the beam and shutters are not yours to control. They are here so you can see what a script does when counting stops: close the shutter during a waitfor_uamps and it waits until you open it again.'}));
+  /* right: news and beam information */
+  var news=h('div',{class:'bs-news'}),newsKey='';
+  R2.appendChild(h('div',{class:'bs-h',text:'MCR News'}));R2.appendChild(news);
+  var info=h('div',{class:'bs-info'});
+  R2.appendChild(h('div',{class:'bs-h',text:'Beam Information'}));R2.appendChild(info);
+  function bn(){return sim.beamNow()}
+  function f2(x){return x.toFixed(2)}
+  function grp(title,rows){
+    var g=h('div',{class:'bs-g'},[h('div',{class:'bs-gh',text:title})]);
+    rows.forEach(function(r){g.appendChild(h('div',{class:'bs-row'},[h('span',{text:r[0]}),live(h('span',{class:'bs-v'+(r[2]?' w':'')}),r[1])]))});
+    return g;
+  }
+  var on=function(){return sim.beam.on};
+  info.appendChild(grp('Synchrotron',[['Beam Current',function(){return f2(bn().s)}],['Beam Frequency',function(){return on()?'40.00':'0.00'}],['Beam Energy',function(){return on()?'800.00':'0.00'}],['Bunch Length',function(){return'53.00'}],['Extract Delay',function(){return'150.00'}]]));
+  info.appendChild(grp('Target Station 1',[['TS1 Beam',function(){return on()?'ON':'OFF'}],['TS1 PPS',function(){return on()?'40.00':'0.00'}],['EPB1 Beam Current',function(){return f2(bn().a*1.0386)}],['Muon Beam Current',function(){return on()?'6.70':'0.00'}],['TS1 Beam Current',function(){return f2(bn().a)}],['TS1 µAh Since 08:30',function(){return f2(sim.beamInfo.ts1uah)}],['TS1 Last Beam Off',function(){return fmtDT(sim.beamInfo.lastOff)},1],['TS1 Last Beam On',function(){return fmtDT(sim.beamInfo.lastOn)},1],['Methane Temperature',function(){return'113.46'}],['Hydrogen Temperature',function(){return'22.06'}],['Muon Kicker',function(){return on()?'ON':'OFF'}]]));
+  info.appendChild(grp('Target Station 2',[['TS2 Beam',function(){return on()?'ON':'OFF'}],['TS2 PPS',function(){return on()?'10.00':'0.00'}],['TS2 Beam Current',function(){return f2(bn().b)}],['TS2 µAh Since 08:30',function(){return f2(sim.beamInfo.ts2uah)}],['TS2 Last Beam Off',function(){return fmtDT(sim.beamInfo.lastOff)},1],['TS2 Last Beam On',function(){return fmtDT(sim.beamInfo.lastOn)},1]]));
+  wrap.appendChild(L);wrap.appendChild(R2);c.appendChild(wrap);
+  vlive.push(function(){
+    drawBeam(cv,BSWIN);
+    var k=sim.news.length+':'+sim.news[0].t;
+    if(k!==newsKey){
+      newsKey=k;news.innerHTML='';
+      var M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+      sim.news.forEach(function(n){
+        var d=new Date(n.t);
+        news.appendChild(h('div',{class:'bs-n'},[h('div',{text:p2(d.getDate())+' '+M[d.getMonth()]+' '+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())}),h('div',{class:'bs-nm',text:n.m})]));
+      });
+    }
+  });
+};
+function drawBeam(cv,win){
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:60,r:12,t:44,b:42};
+  var st=getComputedStyle(cv),ink=st.getPropertyValue('--i-ink').trim()||'#111',mute=st.getPropertyValue('--i-mute').trim()||'#666',ln=st.getPropertyValue('--i-ln').trim()||'#bbb',pn=st.getPropertyValue('--i-pn').trim()||'#fff';
+  g.clearRect(0,0,W,H);g.fillStyle=pn;g.fillRect(0,0,W,H);
+  var span={hour:3600,day:86400,week:604800}[win]*1000,now=sim.clock,t0=now-span,pw=W-m.l-m.r,ph=H-m.t-m.b,ymax=240;
+  var X=function(t){return m.l+(t-t0)/span*pw},Y=function(v){return m.t+ph-v/ymax*ph};
+  g.font='12px Segoe UI,IBM Plex Sans,sans-serif';
+  /* grid and y axis */
+  g.lineWidth=1;g.strokeStyle=ln;g.fillStyle=ink;g.textAlign='right';
+  for(var v=0;v<=ymax;v+=20){var y=Y(v);g.globalAlpha=v===0?1:0.35;g.beginPath();g.moveTo(m.l,y);g.lineTo(W-m.r,y);g.stroke();g.globalAlpha=1;g.fillText(String(v),m.l-6,y+4)}
+  g.beginPath();g.moveTo(m.l,m.t);g.lineTo(m.l,m.t+ph);g.stroke();
+  /* x ticks */
+  var step={hour:5*60e3,day:3*3600e3,week:86400e3}[win],tz=new Date(now).getTimezoneOffset()*60000;
+  var first=Math.ceil((t0-tz)/step)*step+tz,firstLabel=true;
+  g.textAlign='center';
+  for(var t=first;t<=now;t+=step){
+    var x=X(t),d=new Date(t);g.beginPath();g.moveTo(x,m.t+ph);g.lineTo(x,m.t+ph+5);g.stroke();
+    g.fillStyle=ink;g.fillText(win==='week'?p2(d.getDate())+'/'+p2(d.getMonth()+1):p2(d.getHours())+':'+p2(d.getMinutes()),x,m.t+ph+18);
+    if(firstLabel){g.fillStyle=mute;g.fillText(d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),x,m.t+ph+33);firstLabel=false}
+  }
+  /* title and y label (coloured like the traces) */
+  var SER=[['b','TS2 [µA]','#d02090'],['a','TS1 [µA]','#1f3fd0'],['s','Synchrotron [µA]','#2a9d2a']];
+  g.fillStyle=ink;g.font='bold 15px Segoe UI,IBM Plex Sans,sans-serif';g.textAlign='center';g.fillText('Beam Current',m.l+pw/2,22);
+  g.save();g.translate(14,m.t+ph/2);g.rotate(-Math.PI/2);g.font='12px Segoe UI,IBM Plex Sans,sans-serif';g.textAlign='left';
+  var parts=[['Beam current (µA): ',ink],['TS1 [µA] ','#1f3fd0'],['TS2 [µA] ','#d02090'],['Synchrotron [µA]','#2a9d2a']],tw=0;
+  parts.forEach(function(p){tw+=g.measureText(p[0]).width});
+  var xx=-tw/2;parts.forEach(function(p){g.fillStyle=p[1];g.fillText(p[0],xx,0);xx+=g.measureText(p[0]).width});
+  g.restore();
+  /* traces: the lowest value in each pixel column, so short beam-off periods always show */
+  var H0=sim.beamHist,cols=Math.floor(pw),i,k;
+  SER.slice().reverse().forEach(function(s){
+    var arr=new Array(cols);
+    for(i=0;i<H0.length;i++){var p=H0[i];if(p.t<t0)continue;var col=Math.min(cols-1,Math.max(0,Math.floor((p.t-t0)/span*cols)));var val=p[s[0]];if(arr[col]===undefined||val<arr[col])arr[col]=val}
+    g.strokeStyle=s[2];g.lineWidth=1.6;g.beginPath();var started=false,lastv=null;
+    for(k=0;k<cols;k++){if(arr[k]===undefined)continue;var px=m.l+k+0.5,py=Y(arr[k]);if(!started){g.moveTo(px,py);started=true}else g.lineTo(px,py);lastv=arr[k]}
+    var cur=sim.beamNow()[s[0]];if(started)g.lineTo(m.l+pw,Y(cur));
+    g.stroke();
+  });
+}
+VIEW['Motors']=function(c){
+  c.appendChild(h('h3',{class:'pn-t',text:'Motors'}));
+  var t=h('table',{class:'ib-tbl'},[h('tr',{},['Motor','Set point','Position','Moving'].map(function(x){return h('th',{text:x})}))]);
+  sim.motors.forEach(function(n){
+    var inp=numField(n);
+    t.appendChild(h('tr',{},[h('td',{text:n}),h('td',{},[inp]),live(h('td'),function(){return fv(B(n))}),h('td',{},[(function(){var l=h('span',{class:'ib-led'});vlive.push(function(){l.className='ib-led'+(sim.isMoving(B(n))?' amb':'')});return l})()])]));
+  });
+  c.appendChild(t);
+  c.appendChild(h('p',{class:'ph-n',text:'Type a position and press Enter. Motors move at a fixed speed, and the simulation speed control above the window changes how fast time passes.'}));
+  plive.forEach(function(f){vlive.push(f)});plive=[];
+};
+VIEW['Alarms']=function(c){
+  c.appendChild(h('h3',{class:'pn-t',text:'Alarms'}));
+  var t=h('table',{class:'ib-tbl'},[h('tr',{},['PV / block','Severity','Message'].map(function(x){return h('th',{text:x})}))]);
+  ALARMS.forEach(function(a){t.appendChild(h('tr',{},[h('td',{text:a[0]}),h('td',{class:'sev',text:a[1]}),h('td',{text:a[2]})]))});
+  c.appendChild(t);
+};
+var ALARMS=[];
+VIEW['Journal Viewer']=function(c){
+  c.appendChild(h('h3',{class:'pn-t',text:'Journal Viewer'}));
+  var t=h('table',{class:'ib-tbl'}),shown=-1;
+  c.appendChild(t);
+  function draw(){
+    t.innerHTML='';t.appendChild(h('tr',{},['Run','Title','Users','Start','Duration','uAh','Good frames'].map(function(x){return h('th',{text:x})})));
+    sim.journal.slice().reverse().forEach(function(j){t.appendChild(h('tr',{},[Sim.pad8(j.run),j.title,j.users,fmtDT(j.start),fmtHMS(j.dur),j.uah.toFixed(2),String(j.good)].map(function(x){return h('td',{text:x})})))});
+    shown=sim.journal.length;
+  }
+  draw();vlive.push(function(){if(shown!==sim.journal.length)draw()});
+  c.appendChild(h('p',{class:'ph-n',text:'Every run you end with g.end() is added here. Aborted runs are not.'}));
+};
+VIEW['IOC Log']=function(c){
+  c.appendChild(h('h3',{class:'pn-t',text:'IOC Log'}));
+  var box=h('div',{class:'log'}),n=0;c.appendChild(box);
+  vlive.push(function(){
+    if(n===sim.logLines.length)return;
+    box.innerHTML='';sim.logLines.slice(-200).forEach(function(l){box.appendChild(h('div',{text:fmtDT(l.t)+'  '+l.m}))});n=sim.logLines.length;box.scrollTop=box.scrollHeight;
+  });
+};
+VIEW['Log Plotter']=function(c){
+  c.appendChild(h('h3',{class:'pn-t',text:'Log Plotter'}));
+  var names=sim.blocks.filter(function(b){return b.show&&typeof b.v==='number'&&b.kind!=='ro'||b.kind==='temp'}).map(function(b){return b.n});
+  var sel=h('select',{class:'ib-in'},names.map(function(n){return h('option',{text:n,value:n})}));
+  if(names.indexOf(plotBlock)<0)plotBlock=names[0];
+  sel.value=plotBlock;sel.onchange=function(){plotBlock=sel.value};
+  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Block:'}),sel]));
+  var cv=h('canvas',{width:700,height:300,class:'plot','aria-label':'Block value history'});c.appendChild(cv);
+  c.appendChild(h('p',{class:'ph-n',text:'History of the chosen block while this page has been open. Try g.cset(TEMP_1_SP=40) then watch TEMP_1 climb.'}));
+  vlive.push(function(){drawPlot(cv)});
+};
+function drawPlot(cv){
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:60,r:14,t:12,b:36},hs=sim.hist[plotBlock]||[];
+  g.clearRect(0,0,W,H);g.font='12px IBM Plex Sans,sans-serif';g.fillStyle=css('--mute');g.strokeStyle=css('--grid');
+  if(hs.length<2){g.fillText('Collecting data…',m.l,H/2);return}
+  var lo=Infinity,hi=-Infinity;hs.forEach(function(p){lo=Math.min(lo,p.v);hi=Math.max(hi,p.v)});
+  if(hi-lo<1e-6){lo-=1;hi+=1}else{var pd=(hi-lo)*0.08;lo-=pd;hi+=pd}
+  var t0=hs[0].t,t1=hs[hs.length-1].t,span=Math.max(t1-t0,1);
+  var X=function(t){return m.l+(t-t0)/span*(W-m.l-m.r)},Y=function(v){return H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b)};
+  for(var i=0;i<=4;i++){var v=lo+(hi-lo)*i/4,y=Y(v);g.beginPath();g.moveTo(m.l,y);g.lineTo(W-m.r,y);g.stroke();g.textAlign='right';g.fillText(String(+v.toFixed(2)),m.l-6,y+4)}
+  g.textAlign='center';g.fillText('time (simulated minutes ago)',(W+m.l)/2,H-4);
+  [0,.25,.5,.75,1].forEach(function(f){var t=t0+span*f;g.fillText(((t-t1)/60000).toFixed(1),X(t),H-m.b+16)});
+  g.strokeStyle=css('--accent');g.lineWidth=2;g.beginPath();hs.forEach(function(p,j){if(j===0)g.moveTo(X(p.t),Y(p.v));else g.lineTo(X(p.t),Y(p.v))});g.stroke();
+}
+
+/* Scripting: the console fills the view; the script editor is a separate floating window */
+VIEW.Scripting=function(c){
+  var wrap=h('div',{class:'scr1'});c.appendChild(wrap);
+  var out=h('div',{class:'cs-out'}),act=h('div',{class:'cs-act'}),prompt=h('span',{class:'cs-p',text:'>>>'}),ta2=h('textarea',{class:'cs-in',rows:1,spellcheck:'false',autocomplete:'off',autocapitalize:'off','aria-label':'Python console input'});
+  var stop=btn('Stop (Ctrl+C)',function(){con.stop()},'ib-red');stop.disabled=true;
+  var clear=btn('Clear',function(){con.lines=[];out.innerHTML=''});
+  var chips=h('div',{class:'chips'});
+  Object.keys(sim.fs).forEach(function(n){chips.appendChild(h('button',{type:'button',class:'chip',text:'g.load_script("'+n+'")',title:'Put this in the console',onclick:function(){ta2.value='g.load_script("'+n+'")';ta2.focus()}}))});
+  ['script()','g.cshow()','g.get_runstate()','help()'].forEach(function(t){chips.appendChild(h('button',{type:'button',class:'chip',text:t,title:'Put this in the console',onclick:function(){ta2.value=t;ta2.focus()}}))});
+  wrap.appendChild(h('div',{class:'ib-h'},[h('span',{text:'Python console'}),h('span',{class:'sp'}),btn('Script editor…',function(){edShow(true)}),stop,clear]));
+  wrap.appendChild(out);wrap.appendChild(act);
+  wrap.appendChild(h('div',{class:'cs-row'},[prompt,ta2]));
+  wrap.appendChild(chips);
+  con.dom={out:out,ta:ta2,prompt:prompt,stop:stop};
+  con.lines.forEach(function(l){out.appendChild(clEl(l.t,l.k))});
+  out.scrollTop=out.scrollHeight;
+  con.setBusy(con.busy);
+  function fit(){ta2.rows=Math.min(6,ta2.value.split('\n').length)}
+  ta2.oninput=fit;
+  ta2.onkeydown=function(e){
+    if((e.ctrlKey||e.metaKey)&&(e.key==='c'||e.key==='C')&&con.busy){e.preventDefault();con.stop();return}
+    if(e.key==='Enter'&&!e.shiftKey){
+      e.preventDefault();if(con.busy)return;
+      var v=ta2.value;ta2.value='';fit();
+      if(v.trim()&&con.hist[con.hist.length-1]!==v)con.hist.push(v);con.hi=con.hist.length;
+      con.submit(v);return;
+    }
+    if(e.key==='ArrowUp'&&ta2.value.indexOf('\n')<0&&con.hist.length){e.preventDefault();con.hi=Math.max(0,con.hi-1);ta2.value=con.hist[con.hi];fit();return}
+    if(e.key==='ArrowDown'&&ta2.value.indexOf('\n')<0&&con.hist.length){e.preventDefault();con.hi=Math.min(con.hist.length,con.hi+1);ta2.value=con.hist[con.hi]||'';fit();return}
+    if(e.key==='Tab'){e.preventDefault();var s=ta2.selectionStart;ta2.value=ta2.value.slice(0,s)+'    '+ta2.value.slice(ta2.selectionEnd);ta2.selectionStart=ta2.selectionEnd=s+4}
+  };
+  vlive.push(function(){
+    var a=sim.activity,t='';
+    if(a)t='⏳ '+a.label+(a.prog?'  —  '+a.prog():'');
+    else if(con.busy)t='⏳ running…';
+    if(act.textContent!==t)act.textContent=t;
+  });
+  setTimeout(function(){if(cur==='Scripting')ta2.focus({preventScroll:true})},0);
+};
+
+/* run several console commands one after another */
+function runSeq(list){
+  if(con.busy){toast('The console is busy. Press Stop first.');return}
+  var i=0;
+  (function next(){
+    if(i>=list.length)return;
+    con.submit(list[i++]);
+    (function wait(){if(con.busy)setTimeout(wait,40);else next()})();
+  })();
+}
+
+/* ---- floating script editor (Notepad++ style) ---- */
+var ED={open:['my_first_run.py'],active:'my_first_run.py',buf:{},dirty:{},x:150,y:90,w:620,h:430,shown:false,line:0,runFile:null},EDW=null;
+function edText(n){if(!(n in ED.buf))ED.buf[n]=sim.fs[n]||'';return ED.buf[n]}
+function edShow(v){ED.shown=v;if(EDW){EDW.style.display=v?'flex':'none';if(v){var t=EDW.querySelector('textarea');if(t)t.focus({preventScroll:true})}}}
+function edOpen(n){if(ED.open.indexOf(n)<0)ED.open.push(n);ED.active=n;edRender()}
+function edSave(n){sim.fs[n]=edText(n);sim.mtime[n]=sim.clock;ED.dirty[n]=false;saveFiles()}
+function edGutter(){
+  if(!EDW)return;
+  var ta=EDW.querySelector('textarea'),g=EDW.querySelector('.ed-g');if(!ta||!g)return;
+  var n=ta.value.split('\n').length,html='';
+  for(var i=1;i<=n;i++)html+='<div'+(ED.runFile===ED.active&&ED.line===i?' class="cur"':'')+'>'+i+'</div>';
+  g.innerHTML=html;g.scrollTop=ta.scrollTop;
+}
+function edStatus(){
+  if(!EDW)return;
+  var ta=EDW.querySelector('textarea'),st=EDW.querySelector('.ed-s');if(!ta||!st)return;
+  var pre=ta.value.slice(0,ta.selectionStart).split('\n');
+  st.textContent='Ln '+pre.length+', Col '+(pre[pre.length-1].length+1)+'   |   Python file   |   '+(ED.dirty[ED.active]?'modified, not saved':'saved')+(ED.runFile===ED.active&&ED.line?'   |   running line '+ED.line:'');
+}
+function edRender(){
+  if(!EDW)return;
+  EDW.innerHTML='';
+  if(!ED.active||ED.open.indexOf(ED.active)<0)ED.active=ED.open[0]||null;
+  var tl=h('div',{class:'ed-title'},[h('b',{text:'Script editor'}),h('span',{class:'sp'}),h('span',{class:'ed-x',text:'×',title:'Close the editor',onclick:function(){edShow(false)}})]);
+  tl.onpointerdown=function(e){
+    if(e.target.classList.contains('ed-x'))return;
+    var sx=e.clientX-ED.x,sy=e.clientY-ED.y;tl.setPointerCapture(e.pointerId);
+    tl.onpointermove=function(m){ED.x=Math.max(0,Math.min(root.clientWidth-120,m.clientX-sx));ED.y=Math.max(0,Math.min(root.clientHeight-40,m.clientY-sy));EDW.style.left=ED.x+'px';EDW.style.top=ED.y+'px'};
+    tl.onpointerup=function(){tl.onpointermove=null;tl.onpointerup=null};
+  };
+  var op=h('select',{class:'ib-in',title:'Open a script from the scripts folder',onchange:function(){if(this.value)edOpen(this.value)}},[h('option',{text:'Open…',value:''})].concat(Object.keys(sim.fs).map(function(n){return h('option',{text:n,value:n})})));
+  var tools=h('div',{class:'ed-tools'},[
+    btn('New',function(){var i=1,n;do{n='new_script_'+i+'.py';i++}while(n in sim.fs);sim.fs[n]='from genie_python import genie as g\n\ndef script():\n    print("Hello from IBEX")\n';ED.buf[n]=sim.fs[n];saveFiles();edOpen(n)}),
+    op,
+    btn('Save',function(){if(ED.active){edSave(ED.active);edRender();toast('Saved '+ED.active)}}),
+    btn('Save & load',function(){if(!ED.active)return;edSave(ED.active);edRender();runSeq(['g.load_script("'+ED.active+'")'])}),
+    btn('▶ Run',function(){if(!ED.active)return;edSave(ED.active);edRender();if(cur!=='Scripting')show('Scripting');runSeq(['g.load_script("'+ED.active+'")','script()'])},'ib-run'),
+    ED.active&&ED.active in DEFAULT_SCRIPTS&&sim.fs[ED.active]!==DEFAULT_SCRIPTS[ED.active]?btn('Restore original',function(){sim.fs[ED.active]=DEFAULT_SCRIPTS[ED.active];ED.buf[ED.active]=DEFAULT_SCRIPTS[ED.active];ED.dirty[ED.active]=false;saveFiles();edRender()}):null
+  ]);
+  var tabs=h('div',{class:'ed-tabs'});
+  ED.open.forEach(function(n){
+    tabs.appendChild(h('span',{class:'ed-tab'+(n===ED.active?' on':''),onclick:function(){ED.active=n;edRender()}},[n+(ED.dirty[n]?' ●':''),h('b',{class:'x',text:'×',title:'Close tab',onclick:function(e){e.stopPropagation();ED.open=ED.open.filter(function(x){return x!==n});edRender()}})]));
+  });
+  var body=h('div',{class:'ed-body'}),gut=h('div',{class:'ed-g'}),ta=h('textarea',{class:'ed-ta',spellcheck:'false',wrap:'off','aria-label':'Script text'});
+  ta.value=ED.active?edText(ED.active):'';
+  if(!ED.active)ta.disabled=true;
+  ta.oninput=function(){ED.buf[ED.active]=ta.value;if(!ED.dirty[ED.active]){ED.dirty[ED.active]=true;var t=tabs.querySelector('.ed-tab.on');if(t)t.firstChild.nodeValue=ED.active+' ●'}edGutter();edStatus()};
+  ta.onscroll=function(){gut.scrollTop=ta.scrollTop};
+  ta.onkeyup=ta.onclick=edStatus;
+  ta.onkeydown=function(e){
+    if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;ta.oninput()}
+    if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();edSave(ED.active);edRender();toast('Saved '+ED.active)}
+  };
+  body.appendChild(gut);body.appendChild(ta);
+  EDW.appendChild(tl);EDW.appendChild(tools);EDW.appendChild(tabs);EDW.appendChild(body);EDW.appendChild(h('div',{class:'ed-s'}));
+  edGutter();edStatus();
+}
+function edBuild(){
+  EDW=h('div',{class:'ed',role:'dialog','aria-label':'Script editor'});
+  EDW.style.left=ED.x+'px';EDW.style.top=ED.y+'px';EDW.style.width=ED.w+'px';EDW.style.height=ED.h+'px';EDW.style.display=ED.shown?'flex':'none';
+  root.appendChild(EDW);
+  if(window.ResizeObserver)new ResizeObserver(function(){if(EDW.offsetWidth>0){ED.w=EDW.offsetWidth;ED.h=EDW.offsetHeight}}).observe(EDW);
+  edRender();
+}
+function hl(file,line){
+  if(!file||line<=0){ED.line=0;edGutter();edStatus();return}
+  if(!(file in sim.fs))return;
+  ED.runFile=file;ED.line=line;
+  if(ED.shown&&file!==ED.active){ED.open.indexOf(file)<0&&ED.open.push(file);ED.active=file;edRender()}
+  else{edGutter();edStatus()}
+  var g=EDW&&EDW.querySelector('.ed-g .cur'),ta=EDW&&EDW.querySelector('textarea');
+  if(g&&ta){var top=g.offsetTop,bot=top+g.offsetHeight;if(top<ta.scrollTop)ta.scrollTop=top;else if(bot>ta.scrollTop+ta.clientHeight)ta.scrollTop=bot-ta.clientHeight}
+}
+
+/* ---------- window shell ---------- */
+var SIDE=[['Alarms','⚠'],['Beam Status','✺'],['DAE','▤'],['Device Screens','▦'],['Experiment Details','✎'],['IOC Log','☰'],['Journal Viewer','❐'],['Log Plotter','∿'],['Motors','⚙'],['Moxa Ports','⇄'],['Script Server','▶'],['Scripting','⌨'],['Synoptic','◍'],['Web Links','⌘']];
+function show(name){
+  cur=name;vlive=[];plive=[];if(con)con.dom=null;
+  vc.innerHTML='';
+  (VIEW[name]||placeholder(name))(vc);
+  sideBtns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===name)});
+  refresh();
+}
+function build(){
+  root.innerHTML='';glive=[];sideBtns=[];
+  var menu=h('div',{class:'ib-menu'},['IBEX','Configuration','Synoptic','IOC','Run-Control','Preferences','Help'].map(function(m){return h('span',{text:m,onclick:function(){toast('Menus are not simulated.')}})}));
+  menu.appendChild(h('span',{class:'sp'}));menu.appendChild(h('span',{class:'ttl',text:'ndxsans2d (simulated)'}));
+  var side=h('div',{class:'ib-side'});
+  side.appendChild(h('button',{class:'ib-sb red',type:'button',onclick:function(){openTabs=['Detector'];activeTab='Detector';daeTab='Run Summary';show('Synoptic');toast('Layout reset.')}},[h('span',{class:'g',text:'↺'}),'Reset Layout']));
+  side.appendChild(h('button',{class:'ib-sb',type:'button',onclick:function(){toast('PVs refreshed.')}},[h('span',{class:'g',text:'↻'}),'Refresh PVs']));
+  side.appendChild(h('hr'));
+  SIDE.forEach(function(s){
+    var lab=s[0]==='Alarms'?'Alarms ('+ALARMS.length+')':s[0];
+    var b=h('button',{class:'ib-sb'+(s[0]==='Alarms'&&ALARMS.length?' alarm':''),type:'button','data-v':s[0],onclick:function(){show(s[0])}},[h('span',{class:'g',text:s[1]}),lab]);
+    sideBtns.push(b);side.appendChild(b);
+  });
+  /* top: status + blocks */
+  var st=h('div',{class:'ib-status'});
+  st.innerHTML='<div class="big"><span>SANS2D</span> is <b data-k="state"></b></div><div class="r1"><span>Run:</span><b data-k="run"></b><i></i><span>Shutter:</span><b data-k="shut"></b><button type="button" class="ib-btn shb" data-k="shb"></button></div><div class="t">Title: <span data-k="title"></span></div><div class="t">Users: <span data-k="users"></span></div><div class="g"><span>Good / Raw Frames:</span><b data-k="frames"></b><span>Inst. Time:</span><b data-k="itime"></b><span>Current / Total:</span><b data-k="uah"></b><span>Run Time:</span><b data-k="rtime"></b><span>Monitor Counts:</span><b data-k="mon"></b><span>Period:</span><b data-k="period"></b></div>';
+  var q=function(k){return st.querySelector('[data-k="'+k+'"]')},R=sim.run;
+  var set=function(k,t){var e=q(k);if(e&&e.textContent!==t)e.textContent=t};
+  var shb=q('shb');
+  shb.onclick=function(){var s=B('Main_shutter'),open=(s.pending||s.v)==='OPEN';trySet('Main_shutter',open?'CLOSED':'OPEN');toast('Safety shutter '+(open?'closing':'opening')+'.')};
+  glive.push(function(){
+    var s=B('Main_shutter'),open=(s.pending||s.v)==='OPEN',t=open?'Close safety shutter':'Open safety shutter';
+    if(shb.textContent!==t)shb.textContent=t;shb.classList.toggle('closed',!open);
+  });
+  glive.push(function(){
+    var ds=sim.dispState();st.setAttribute('data-s',ds);
+    set('state',ds);set('run',Sim.pad8(R.number));set('shut',B('Main_shutter').pending?'MOVING':B('Main_shutter').v);set('title',R.title);set('users',R.users);
+    set('frames',Math.floor(R.good)+' / '+Math.floor(R.raw));set('itime',fmtDT(sim.clock));set('uah',sim.beamNow().b.toFixed(3)+' / '+R.uah.toFixed(3));set('rtime',fmtHMS(R.time));set('mon',String(Math.floor(R.mon)));set('period','1 / 1');
+  });
+  var bl=h('div',{class:'ib-blocks'});
+  function grpEl(name,rows,cls){
+    var g=h('div',{class:'ib-grp'+(cls?' '+cls:'')}),hd=h('div',{class:'ib-gh'+(rows.some(function(b){return b.bad})?' bad':'')},[h('b',{class:'mn',text:'−'}),name]);
+    g.appendChild(hd);
+    var tb=h('div',{class:'rows'});
+    rows.forEach(function(b){
+      var v=h('span',{class:'ib-val'+(b.bad?' bad':'')});
+      glive.push(function(){var t=fv(b);if(v.textContent!==t)v.textContent=t;v.classList.toggle('mv',sim.isMoving(b))});
+      tb.appendChild(h('span',{class:'n',text:b.n}));tb.appendChild(v);
+    });
+    g.appendChild(tb);return g;
+  }
+  var vis=function(n){return sim.blocks.filter(function(b){return b.grp===n&&b.show})};
+  bl.appendChild(grpEl('Sample_Area',vis('Sample_Area')));
+  bl.appendChild(grpEl('Tank',vis('Tank')));
+  var fe=vis('Front_End');
+  var feWrap=h('div',{class:'ib-grp fe'});feWrap.appendChild(h('div',{class:'ib-gh'},[h('b',{class:'mn',text:'−'}),'Front_End']));
+  var two=h('div',{class:'two'});
+  [fe.slice(0,9),fe.slice(9)].forEach(function(part){
+    var tb=h('div',{class:'rows'});
+    part.forEach(function(b){var v=h('span',{class:'ib-val'});glive.push(function(){var t=fv(b);if(v.textContent!==t)v.textContent=t;v.classList.toggle('mv',sim.isMoving(b))});tb.appendChild(h('span',{class:'n',text:b.n}));tb.appendChild(v)});
+    two.appendChild(tb);
+  });
+  feWrap.appendChild(two);bl.appendChild(feWrap);
+  bl.appendChild(grpEl('EuroThrm',vis('EuroThrm')));
+  var top=h('div',{class:'ib-top'},[st,bl]);
+  vc=h('div',{class:'ib-view'});
+  var right=h('div',{class:'ib-right'},[top,vc]);
+  var foot=h('div',{class:'ib-foot'});
+  foot.innerHTML='<span>Server Status is:</span><b class="up">UP</b><button class="ib-btn" type="button" data-t="d">Details</button><span class="sp"></span><button class="ib-btn" type="button" data-t="s">Stop All Motors</button><span class="cfg">Config: Sample_Changer</span><span class="mm">Manager mode: Yes</span><span>Motors are: <b data-k="mot">STATIONARY</b></span><button class="ib-btn" type="button" data-t="s">Stop All Motors</button>';
+  foot.querySelectorAll('[data-t="s"]').forEach(function(b){b.onclick=function(){sim.stopMotors();toast('All motors stopped.')}});
+  foot.querySelector('[data-t="d"]').onclick=function(){toast('Server details are not simulated.')};
+  glive.push(function(){var m=foot.querySelector('[data-k="mot"]'),t=sim.anyMoving()?'MOVING':'STATIONARY';if(m.textContent!==t)m.textContent=t});
+  root.appendChild(menu);root.appendChild(h('div',{class:'ib-grid'},[side,right]));root.appendChild(foot);root.appendChild(h('div',{class:'ib-toast',role:'status'}));
+  edBuild();
+}
+function refresh(){glive.forEach(function(f){f()});vlive.forEach(function(f){f()});plive.forEach(function(f){f()})}
+
+/* ---------- start-up and page wiring ---------- */
+function init(){
+  sim=Sim.create({files:loadFiles()});sim.speed=speed;
+  caen=[];['Rear_P1','Rear_P2','Rear_P3','Rear_P4','Rear_P5','Front_P1','Front_P2','Front_P3','Front_P4','Front_P5','MON1','MON2','MON3','MON4'].forEach(function(n,i){caen.push({n:n,on:true,v:i<10?1452.5:[631.5,751,701,851.25][i-10]})});
+  sim.hvOn=function(){return caen.some(function(ch){return ch.on&&/^(Rear|Front)_P/.test(ch.n)})};
+  con=makeConsole();
+  it=sim.makeInterp(con.print);
+  con.print('Python console. g (genie_python) is already imported. Type help() to list the commands that work here.','note');
+  it.onLine=function(file,line){hl(file,line)};
+    sim.on('journal',function(){});
+  build();show('Synoptic');
+}
+var last=performance.now();
+setInterval(function(){var n=performance.now();if(sim)sim.tick((n-last)/1000);last=n},100);
+setInterval(function(){if(sim&&vc)refresh()},250);
+window.addEventListener('themechange',function(){if(sim)refresh()});
+
+init();
+
+/* speed + reset controls */
+var spd=$('spd');
+[['1×',1],['10×',10],['60×',60],['600×',600]].forEach(function(s){
+  var b=h('button',{type:'button',text:s[0],role:'tab','aria-selected':String(s[1]===speed),onclick:function(){speed=s[1];sim.speed=speed;[].forEach.call(spd.querySelectorAll('button'),function(x){x.setAttribute('aria-selected',String(x===b))})}});
+  spd.appendChild(b);
+});
+$('simReset').onclick=function(){if(con&&con.busy){con.stop()}setTimeout(function(){openTabs=['Detector'];activeTab='Detector';init()},50)};
+
+function tryCmd(text){
+  if(con.busy){toast('The console is busy. Press Stop first.');root.scrollIntoView({block:'nearest'});return}
+  if(cur!=='Scripting')show('Scripting');con.submit(text);
+  var g=$('ibex');if(g&&g.getBoundingClientRect().top<-40)g.scrollIntoView({behavior:'smooth'});
+}
+document.querySelectorAll('[data-try]').forEach(function(b){b.onclick=function(){tryCmd(b.getAttribute('data-try'))}});
+document.querySelectorAll('[data-stop]').forEach(function(b){b.onclick=function(){con.stop()}});
+var tb=$('cmdBody');
+Sim.CMDS.forEach(function(r){
+  var tr=h('tr',{},[h('td',{},[h('code',{text:r[0]})]),h('td',{text:r[1]}),h('td',{},[r[2]?h('button',{type:'button',text:'Try',onclick:function(){tryCmd(r[2])}}):null])]);
+  tb.appendChild(tr);
+});
+$('srcShow').textContent=DEFAULT_SCRIPTS['my_first_run.py'];
+})();
+
+</script>
+<script>
+/* keep section headings clear of the menu bar, however many rows it wraps to */
+(function(){var n=document.querySelector("nav");function pad(){document.documentElement.style.scrollPaddingTop=(getComputedStyle(n).position==="sticky"?n.offsetHeight+12:12)+"px"}
+pad();window.addEventListener("resize",pad);window.addEventListener("load",pad)})();
+(function(){var r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),b=document.getElementById("theme");
+function dark(){var t=r.dataset.theme;return t?t==="dark":m.matches}
+function label(){var d=dark();document.getElementById("themeIcon").textContent=d?"☀️":"🌙";document.getElementById("themeLabel").textContent=d?"Light mode":"Dark mode"}
+b.onclick=function(){r.dataset.theme=dark()?"light":"dark";label();window.dispatchEvent(new Event("themechange"))};
+m.addEventListener("change",label);label()})();
+
+</script>
+<script src="nav.js"></script>
+</body></html>

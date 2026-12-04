@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../device-redirect.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reducing data activity</title>
+<meta name="author" content="Lauren Matthews">
+<meta name="copyright" content="(c) 2026 Lauren Matthews">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!--
+  ISIS SANS 101
+  Copyright (c) 2026 Lauren Matthews.
+  Developed with the assistance of Claude (Anthropic).
+  Text and figures: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    https://creativecommons.org/licenses/by-sa/4.0/
+  Source code: MIT License (see LICENSE.txt at the site root).
+  Third-party material is excluded from these licences; see the credits page.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#14212b;--mute:#5a6b78;--line:#d3dce3;--accent:#0b6e79;--accent2:#c2410c;--soft:#e2f0f1;--grid:#e6ebef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}
+nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav button.themebtn:hover{border-color:var(--accent)}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+header,main,nav .in{max-width:1000px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+nav .in{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+nav a{padding:14px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,5vw,46px);margin:40px 0 10px}
+h2{font-size:28px;margin:0 0 6px}
+h3{font-size:18px;margin:24px 0 6px}
+.lede{color:var(--mute);max-width:none;margin:0 0 30px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section>p{max-width:none;color:var(--mute);margin:0 0 18px}
+a{color:var(--accent)}
+strong{color:var(--accent);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block;touch-action:none}
+label{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer;font-size:15px}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+input[type=range]{width:100%;accent-color:var(--accent);user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.steps button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+figcaption.note {text-align: center;width: 100%;}
+.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.out{font-size:22px;font-family:Newsreader,serif;font-weight:600}
+.warn{color:var(--accent2);font-weight:500}
+.bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:.9em}
+.tabs{display:flex;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 18px;font-weight:500;color:var(--mute);margin-bottom:-1px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+
+
+.cmdt{width:100%;border-collapse:collapse;font-size:15px}
+.cmdt th,.cmdt td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmdt th{color:var(--mute);font-weight:500;font-size:13px}
+pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4px;overflow:auto;font-size:12.5px;line-height:1.5;max-height:260px}
+.tryrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.tryrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.scroll{overflow:auto;max-height:420px}
+@media(min-width:1041px){.wide{width:min(1200px,100vw - 40px);margin-inline:calc(50% - min(600px,50vw - 20px))}}
+
+/* ---------- simulated Mantid windows (always light, like the real thing) ---------- */
+.mw{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.mx{--g:#f0f0f0;--l:#c4c4c4;min-width:1100px;background:var(--g);color:#111;font:12.5px/1.35 "Segoe UI","IBM Plex Sans",system-ui,sans-serif;position:relative;color-scheme:light}
+.mx button,.mx select,.mx input{font:inherit;color:#111;background:#fff;border:1px solid var(--l);border-radius:3px;padding:3px 8px}
+.mx button{cursor:pointer}.mx button:hover{border-color:#0a64c2;background:#e5f1fb}
+.mx label{display:flex;gap:5px;align-items:center;margin:2px 0;font-size:inherit}
+.mx input[type=checkbox],.mx input[type=radio]{width:14px;height:14px;margin:0;accent-color:#0a64c2}
+.ttl{display:flex;justify-content:space-between;padding:5px 10px;background:#faf3ef;border-bottom:1px solid var(--l)}
+.gui{display:grid;grid-template-columns:165px minmax(0,1fr);gap:10px;padding:10px}
+.side{background:#fff;border:1px solid var(--l);padding:8px;display:flex;flex-direction:column;gap:14px}
+.mx .side button{text-align:left;border:0;background:#f6f6f6;padding:5px 8px}
+.mx .side button.on{background:#d6d6d6;box-shadow:inset 0 0 0 1px #999}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px}
+.fields{display:grid;grid-template-columns:95px minmax(0,1fr);gap:7px 6px;align-content:start;align-items:center}
+.mx .fields input{width:100%;background:var(--g);color:#666}
+.btns{display:flex;flex-direction:column;gap:6px}
+.tools{display:flex;gap:6px;align-items:center;margin:8px 0 6px;flex-wrap:wrap}
+.mx .tools button{width:30px;height:28px;padding:0;font-size:15px}
+.tools .sp{flex:1}.tools i{width:1px;height:26px;background:var(--l);margin:0 4px}
+.tw{height:340px;overflow:auto;background:#fff;border:1px solid #999}
+.bt{border-collapse:collapse;width:100%;font-size:12px}
+.bt th{position:sticky;top:0;background:#fff;font-weight:400;text-align:left;padding:5px 4px;border-bottom:1px solid var(--l);border-right:1px solid #ddd;white-space:nowrap;z-index:1}
+.bt td{border:1px solid #ddd;padding:0}
+.bt td.rn{width:26px;text-align:center;background:var(--g);cursor:pointer;user-select:none}
+.mx .bt input{border:0;border-radius:0;width:100%;min-width:52px;padding:2px 4px;background:transparent}
+.mx .bt input.name{min-width:140px}
+.bt tr.sel td{background:#cde4fb}.bt tr.ok td.rn{background:#8fd694}.bt tr.bad td.rn{background:#f19a9a}
+.mx .bt input.err{box-shadow:inset 0 0 0 2px #d33}
+.prog{display:flex;align-items:center;gap:8px;margin:7px 0}
+.prog div{flex:1;height:18px;background:#e4e4e4;border:1px solid var(--l)}.prog b{display:block;height:100%;width:0;background:#3fbf4f}
+.opts{display:flex;justify-content:flex-end;gap:8px;align-items:flex-start}
+.mx fieldset{border:1px solid #999;border-radius:6px;margin:0;padding:2px 10px 5px}
+.col{display:flex;flex-direction:column;gap:4px}.cols{display:flex;gap:16px}
+.page{background:#fff;border:1px solid var(--l);padding:14px;min-height:560px}
+.page h3{margin:0 0 8px}
+.set{display:grid;grid-template-columns:max-content 140px;gap:6px 14px;align-items:center}
+/* workbench */
+.wb{display:grid;grid-template-columns:270px minmax(0,1fr) 260px;gap:8px;padding:8px}
+.pane{background:#fff;border:1px solid var(--l);display:flex;flex-direction:column;min-width:0}
+.pane>h4{margin:0;padding:3px 8px;background:#e4e4e4;font-size:12.5px;font-weight:600}
+.list{height:430px;overflow:auto;padding:3px 0}
+.list label{padding:1px 8px;margin:0;word-break:break-all;cursor:pointer}
+.list .gh{padding:4px 8px 1px;color:#666}
+.pbar{display:flex;gap:6px;padding:5px 6px;flex-wrap:wrap;align-items:center;border-top:1px solid #ddd}
+#plot{width:100%;height:auto;display:block}
+.log{height:470px;overflow:auto;padding:4px 8px;font:11.5px/1.45 Consolas,"Courier New",monospace}
+.log .e{color:#c0271b}.log .w{color:#a86400}.log .n{color:#0a64c2}
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:5px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:80%;z-index:5}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a href="../practical_course.html">← Practical course</a>
+<a href="#mantid">Mantid simulator</a><a href="#reduce">Reducing data</a><a href="#batch">Batch file</a><a href="#runs">Run numbers</a><a href="#errors">When it goes wrong</a>
+<button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
+<header>
+<h1>Reducing SANS data in Mantid</h1>
+<p class="lede">Mantid is the software used to turn raw SANS runs into I(Q). At ISIS you tell the SANS Reduction GUI which run numbers belong to each sample, and it does the corrections and subtractions for you. <strong>Here is a practice copy for a simulated SANS2D: fill in the run numbers and sample ID, or load a batch file for the whole sample rack, then process and plot the results.</strong></p>
+</header>
+<main>
+
+<section id="mantid" style="border-top:0;padding-top:0">
+<h2>A simulated ISIS SANS GUI</h2>
+<p>Type in the table, or press <b>Load Batch File</b>. Then press <b>Process All</b>, or click row numbers and press <b>Process Selected</b>. Results appear in the workspace list underneath.</p>
+<div class="box wide">
+<div class="mw"><div class="mx" id="gui">
+<div class="ttl"><span>⏳ ISIS SANS Reduction GUI (practice copy)</span><span aria-hidden="true">— ☐ ✕</span></div>
+<div class="gui">
+<div class="side" id="side"></div>
+<div>
+<div data-page="Runs">
+<div class="top"><div class="fields">
+<span>Instrument:</span><span>SANS2D</span>
+<span>User File:</span><input id="userfile" readonly aria-label="User file" value="U:/Training/Masks/USER_SANS2D_Training.toml">
+<span>Batch File:</span><input id="batchname" readonly aria-label="Batch file">
+<span>Save Directory:</span><span>U:/Training/Reduced/</span>
+</div><div class="btns">
+<button data-a="dirs">Manage Directories</button><button data-a="user">Load User File</button><button data-a="batch">Load Batch File</button><button data-a="sel">Process Selected</button><button data-a="all">Process All</button><button data-a="load">Load</button>
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+</div></div>
+<div class="tools">
+<button data-a="ins" title="Insert row">▤+</button><button data-a="del" title="Delete selected rows">▤×</button><i></i>
+<button data-a="copy" title="Copy rows">⧉</button><button data-a="cut" title="Cut rows">✂</button><button data-a="paste" title="Paste rows">📋</button><button data-a="erase" title="Erase contents of rows">⌫</button><i></i>
+<button data-a="export" title="Export table as a batch file">🗎</button><span class="sp"></span>
+<label><input type="checkbox" id="multi">Multi-period</label>
+<label><input type="checkbox" id="geom">Sample Geometry</label>
+<label><input type="checkbox" id="scaled" checked>Scaled Background Subtraction</label>
+</div>
+<div class="tw"><table class="bt" id="tbl"></table></div>
+<div class="prog"><div><b id="bar"></b></div><span id="pct">0%</span></div>
+<div class="opts">
+<div class="col"><fieldset><legend>Reduction</legend><div class="cols"><label><input type="radio" name="dim" value="1D" checked>1D</label><label><input type="radio" name="dim" value="2D">2D</label></div></fieldset><button data-a="other">Save Other</button></div>
+<fieldset><legend>Save Options</legend><div class="cols">
+<div><label><input type="radio" name="save" value="Memory">Memory</label><label><input type="radio" name="save" value="File">File</label><label><input type="radio" name="save" value="Both" checked>Both</label><label><input type="checkbox" id="savecan">Save Can</label></div>
+<div><label><input type="checkbox" id="cansas" checked>CanSAS (1D)</label><label><input type="checkbox" id="nx" checked>NxCanSAS (1D/2D)</label><label><input type="checkbox" id="rkh">RKH (1D/2D)</label></div>
+<div><label><input type="checkbox" id="zef" checked>Zero Error Free</label><label><input type="checkbox" checked>Use Optimizations</label></div>
+</div></fieldset>
+</div>
+</div>
+<div data-page="Settings" class="page" hidden><h3>Settings</h3><p>These come from the user file. Change them, then process again. Load User File puts them back.</p>
+<div class="set">
+<label for="qmin">1D Q min (Å⁻¹)</label><input id="qmin" type="number" step="0.001">
+<label for="qmax">1D Q max (Å⁻¹)</label><input id="qmax" type="number" step="0.05">
+<label for="nbin">Number of Q bins (logarithmic)</label><input id="nbin" type="number" step="10">
+<label for="q2">2D |Qx|, |Qy| max (Å⁻¹)</label><input id="q2" type="number" step="0.01">
+</div></div>
+<div data-page="Beam Centre" class="page" hidden><h3>Beam Centre</h3><p>The real GUI finds the beam centre here. In this practice copy it is already correct.</p></div>
+<div data-page="Sum Runs" class="page" hidden><h3>Sum Runs</h3><p>The real GUI can add repeated runs together here. Not simulated.</p></div>
+<div data-page="Diagnostic Page" class="page" hidden><h3>Diagnostic Page</h3><p>Detector diagnostic integrals. Not simulated.</p></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+</div></div>
+
+<h3>Mantid Workbench: workspaces, plot and messages</h3>
+<div class="mw"><div class="mx">
+<div class="wb">
+<div class="pane"><h4>Workspaces</h4><div class="list" id="ws"></div><div class="pbar"><button type="button" id="wsNone">Untick all</button><button type="button" id="wsClear">Clear</button></div></div>
+<div class="pane"><h4 id="plotTitle">Plot</h4><canvas id="plot" width="760" height="560" aria-label="Plot of the ticked workspaces"></canvas>
+<div class="pbar"><label><input type="checkbox" id="logx" checked>log Q</label><label><input type="checkbox" id="logy" checked>log I</label><label><input type="checkbox" id="ebar" checked>Error bars</label><label><input type="checkbox" id="mark" checked>Markers</label><label><input type="checkbox" id="line">Lines</label><span id="readout" style="margin-left:auto"></span></div></div>
+<div class="pane"><h4>Messages</h4><div class="log" id="log"></div><div class="pbar" id="saved"></div></div>
+</div></div></div>
+<p class="note">Illustrative data calculated from simple models, with noise added. The layout follows the real GUI, but this is a teaching simulation: it is not Mantid and its numbers should not be used for anything real.</p>
+</div>
+</section>
+
+<section id="reduce">
+<h2>Reducing data</h2>
+<p>Each row of the table is one reduction. A sample needs up to three runs, and its background (the "can") needs up to three more.</p>
+<div class="box"><table class="cmdt"><thead><tr><th>Column</th><th>What goes in it</th></tr></thead><tbody>
+<tr><td>Sample Scatter</td><td>The run number of the <code>_SANS</code> run. This is the only column you must fill in.</td></tr>
+<tr><td>Sample Transmission</td><td>The run number of the <code>_TRANS</code> run for the same sample.</td></tr>
+<tr><td>Sample Direct</td><td>The direct (empty beam) run. Give it whenever you give a transmission run, and not otherwise.</td></tr>
+<tr><td>Can Scatter / Transmission / Direct</td><td>The same three runs for the background to subtract, here the empty cuvette in AT.</td></tr>
+<tr><td>Output Name</td><td>The sample ID. It names the reduced workspace and files.</td></tr>
+<tr><td>User File</td><td>Leave empty to use the one at the top.</td></tr>
+<tr><td>Sample Thickness</td><td>Path length in mm. I(Q) is divided by it.</td></tr>
+<tr><td>Options</td><td>Overrides for one row, for example <code>QMin=0.01, QMax=0.3</code>.</td></tr>
+<tr><td>Background Workspace, Scale Factor</td><td>Subtract an already reduced result, multiplied by the factor. For example, subtract the D<sub>2</sub>O result (scaled by about 1 − volume fraction) from the 50 % latex.</td></tr>
+</tbody></table>
+<div class="tryrow"><button type="button" class="pri" data-ex="one">Fill in one sample for me</button><button type="button" class="pri" data-ex="rack">Load the rack batch file</button></div>
+<p class="note">Things to try: process AT with no can, then BT with AT as the can. Delete the transmission and direct runs and see how I(Q) changes. Switch to 2D and look at the aligned cylinders (MT).</p></div>
+</section>
+
+<section id="batch">
+<h2>The batch file</h2>
+<p>A batch file is a text file with one reduction per line, written as pairs of name and value separated by commas. This one covers all 20 positions in the top row of the sample changer, with the empty cuvette (AT) as the can.</p>
+<div class="box"><div class="tryrow" style="margin-top:0"><button type="button" class="pri" data-ex="rack">Load into the GUI</button><button type="button" id="dlBatch">Download rack_batch.csv</button></div>
+<pre class="src" id="batchShow" aria-label="Contents of rack_batch.csv"></pre></div>
+</section>
+
+<section id="runs">
+<h2>Run numbers (the journal)</h2>
+<p>On the instrument you read these from the Journal Viewer in IBEX. They are the runs you would get by running <code>measure_rack.py</code> on the <a href="ibex-scripting.html">IBEX page</a> from a fresh start, plus one direct beam run. All samples are at 25 °C.</p>
+<div class="box scroll"><table class="cmdt" id="journal"></table></div>
+</section>
+
+<section id="errors">
+<h2>When it goes wrong</h2>
+<p>A row that cannot be processed turns red, the problem box is outlined and the reason appears in Messages. The usual causes are a mistyped run number, a transmission run in the scatter column (or the other way round), or a transmission run with no direct run.</p>
+<div class="box"><div class="tryrow" style="margin:0"><button type="button" class="pri" data-ex="bad">Fill in a row with a mistake</button></div><p class="note" style="margin-bottom:0">Not every mistake raises an error. Putting another sample's transmission run in a row still processes, but the intensity is wrong, so always check the titles in the journal.</p></div>
+</section>
+
+</main>
+<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">Illustrative simulation. Nothing here is connected to a real instrument or to real data, and only a small part of the ISIS SANS GUI is reproduced. Mantid is open-source software developed by the Mantid project; this page is an independent teaching simulation and is not part of it. Always follow your local contact's instructions.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
+
+<script>
+/* ===== The sample rack: what is in each sample changer position, and how it scatters =====
+   Top row AT..TT is a set of teaching samples; the bottom row AB..TB are random mixed samples.
+   Intensities are in cm^-1 (approximate textbook formulas, not fitted to real data). */
+var SAMPLES=(function(){
+  var NAV=6.022e-7;                      /* molecules per A^3 for 1 mM */
+  var RHO={D2O:6.36,PS:1.41,AOT:0.4,ALKANE:-0.50,AIR:0,SDSTAIL:-0.4};
+  /* ---- maths helpers ---- */
+  function j1(x){                         /* Bessel J1 (Numerical Recipes) */
+    var ax=Math.abs(x),y,n,d;
+    if(ax<8){
+      y=x*x;
+      n=x*(72362614232.0+y*(-7895059235.0+y*(242396853.1+y*(-2972611.439+y*(15704.48260+y*(-30.16036606))))));
+      d=144725228442.0+y*(2300535178.0+y*(18583304.74+y*(99447.43394+y*(376.9991397+y))));
+      return n/d;
+    }
+    var z=8/ax,xx=ax-2.356194491;y=z*z;
+    var a1=1.0+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6))));
+    var a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));
+    var ans=Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);
+    return x<0?-ans:ans;
+  }
+  function fs(x){return x<1e-3?1-x*x/10:3*(Math.sin(x)-x*Math.cos(x))/(x*x*x)}   /* sphere amplitude */
+  function sinc(x){return Math.abs(x)<1e-4?1:Math.sin(x)/x}
+  function py(q,R,f){                      /* Percus-Yevick hard-sphere structure factor */
+    var A=2*q*R;
+    if(f<=0)return 1;
+    if(A<0.01)return Math.pow(1-f,4)/Math.pow(1+2*f,2);
+    var al=Math.pow(1+2*f,2)/Math.pow(1-f,4),be=-6*f*Math.pow(1+f/2,2)/Math.pow(1-f,4),ga=f*al/2;
+    var s=Math.sin(A),c=Math.cos(A);
+    var G=al*(s-A*c)/(A*A)+be*(2*A*s+(2-A*A)*c-2)/(A*A*A)+ga*(-Math.pow(A,4)*c+4*((3*A*A-6)*c+(A*A*A-6*A)*s+6))/Math.pow(A,5);
+    return 1/(1+24*f*G/A);
+  }
+  var NQ=3000,QMIN=2e-4,QMAX=1.0,LQ0=Math.log(QMIN),DL=Math.log(QMAX/QMIN)/(NQ-1);
+  function tabulate(fn){var t=new Float32Array(NQ);for(var i=0;i<NQ;i++)t[i]=fn(Math.exp(LQ0+i*DL));return t}
+  function look(t,q){
+    var u=(Math.log(Math.max(q,QMIN))-LQ0)/DL;if(u>=NQ-1)return t[NQ-1];
+    var i=Math.floor(u),f=u-i;return t[i]*(1-f)+t[i+1]*f;
+  }
+  /* ---- components: {iso:function(q)} or {aniso:function(qx,qy)} ---- */
+  function sphere(R,pd,phi,drho,hs){
+    return{iso:function(q){
+      var sw=0,sv=0,sf=0;
+      for(var k=-6;k<=6;k++){
+        var x=k*0.5,w=Math.exp(-x*x/2),r=R*(1+pd*x),V=4/3*Math.PI*r*r*r,f=fs(q*r);
+        sw+=w;sv+=w*V;sf+=w*V*V*f*f;
+      }
+      var Vm=sv/sw,F2=sf/sw;
+      return 1e8*(phi/Vm)*F2*drho*drho*1e-12*py(q,hs?R:0,hs?phi:0);
+    }};
+  }
+  function coreshell(Rc,t,rc,rs,rm,n,Rhs,phiEff){       /* n in A^-3 */
+    var Rt=Rc+t,Vc=4/3*Math.PI*Rc*Rc*Rc,Vt=4/3*Math.PI*Rt*Rt*Rt;
+    return{iso:function(q){
+      var F=((rc-rs)*Vc*fs(q*Rc)+(rs-rm)*Vt*fs(q*Rt))*1e-6;
+      return 1e8*n*F*F*py(q,Rhs,phiEff);
+    }};
+  }
+  function micelle(C,cmc,nagg){                          /* SDS-like micelles, C in mM */
+    var n=Math.max(0,(C-cmc)/nagg)*NAV,Rhs=32,phi=Math.min(0.4,n*4/3*Math.PI*Rhs*Rhs*Rhs);
+    if(n<=0)return{iso:function(){return 0}};
+    return coreshell(17,5,RHO.SDSTAIL,3.0,RHO.D2O,n,Rhs,phi);
+  }
+  function cylIso(R,L,phi,drho){
+    var V=Math.PI*R*R*L;
+    return{iso:function(q){
+      var s=0,N=60;
+      for(var i=0;i<N;i++){
+        var a=(i+0.5)/N*Math.PI/2,sa=Math.sin(a),ca=Math.cos(a),x=q*R*sa;
+        var F=(x<1e-4?1:2*j1(x)/x)*sinc(q*L*ca/2);s+=F*F*sa;
+      }
+      return 1e8*phi*V*drho*drho*1e-12*s*(Math.PI/2/N);
+    }};
+  }
+  function cylAligned(R,L,phi,drho,psi0,spread){
+    var V=Math.PI*R*R*L,pre=1e8*phi*V*drho*drho*1e-12,P=[],W=[],sw=0;
+    for(var k=-4;k<=4;k++){var x=k*0.75,w=Math.exp(-x*x/2);P.push(psi0+x*spread);W.push(w);sw+=w}
+    return{aniso:function(qx,qy){
+      var s=0;
+      for(var i=0;i<P.length;i++){
+        var ax=Math.cos(P[i]),ay=Math.sin(P[i]),par=qx*ax+qy*ay,perp=Math.abs(qx*ay-qy*ax),x=perp*R;
+        var F=(x<1e-4?1:2*j1(x)/x)*sinc(par*L/2);s+=W[i]*F*F;
+      }
+      return pre*s/sw;
+    }};
+  }
+  function peaks(q1,ratios,heights,wid){
+    return{iso:function(q){
+      var s=0;
+      for(var i=0;i<ratios.length;i++){var qi=q1*ratios[i],w=Math.max(wid,0.02*qi),d=(q-qi)/w;if(Math.abs(d)<6)s+=heights[i]*Math.exp(-d*d/2)}
+      return s;
+    }};
+  }
+  var HEXR=[1,Math.sqrt(3),2,Math.sqrt(7),3],HEXH=[60,30,18,9,6];
+  var CUBR=[Math.sqrt(2),Math.sqrt(3),2,Math.sqrt(6),Math.sqrt(8),3],CUBH=[60,40,25,14,10,6];
+  var LAMR=[1,2,3,4],LAMH=[70,30,16,8];
+  function lamellar(d,h){return peaks(2*Math.PI/d,LAMR,LAMH.map(function(x){return x*(h||1)}),0.0008)}
+  function hexagonal(a,h){return peaks(4*Math.PI/(Math.sqrt(3)*a),HEXR,HEXH.map(function(x){return x*(h||1)}),0.0008)}
+  function cubic(a,h){return peaks(2*Math.PI/a,CUBR,CUBH.map(function(x){return x*(h||1)}),0.0008)}
+  /* ---- turn a list of components into a function of (qx,qy) ---- */
+  function evaluator(list){
+    list.forEach(function(c){if(c.iso&&!c.tab)c.tab=tabulate(c.iso)});
+    return function(qx,qy){
+      var q=Math.sqrt(qx*qx+qy*qy),s=0;
+      for(var i=0;i<list.length;i++){var c=list[i];s+=c.iso?look(c.tab,q):c.aniso(qx,qy)}
+      return s;
+    };
+  }
+  /* ---- the rack ---- */
+  var letters='ABCDEFGHIJKLMNOPQRST'.split(''),RACK={},ORDER=[];
+  function add(pos,name,note,o){
+    o.id=pos;o.name=name;o.note=note;o.inc=o.inc===undefined?0.05:o.inc;o.trans=o.trans||0.88;
+    RACK[pos]=o;ORDER.push(pos);
+  }
+  /* microemulsion droplets: water core 40 A, AOT shell 11 A, 8 % droplets in alkane */
+  function me(rhoCore){var Rt=51,Vt=4/3*Math.PI*Rt*Rt*Rt;return[coreshell(40,11,rhoCore,RHO.AOT,RHO.ALKANE,0.08/Vt,Rt,0.08)]}
+  add('AT','Empty cuvette','Quartz cuvette with nothing in it',{comps:[],inc:0.004,trans:0.98});
+  add('BT','D2O','Heavy water: flat incoherent background only',{comps:[],inc:0.05});
+  add('CT','0.6 CMC h-SDS in D2O','Below the CMC: no micelles, looks like D2O',{comps:[micelle(0.6*8.2,8.2,64)],inc:0.052});
+  add('DT','1.1 CMC h-SDS in D2O','Just above the CMC: very few micelles',{comps:[micelle(1.1*8.2,8.2,64)],inc:0.052});
+  add('ET','10 CMC h-SDS in D2O','Micelles with a weak interaction peak',{comps:[micelle(10*8.2,8.2,64)],inc:0.06,trans:0.87});
+  add('FT','Latex in D2O, r = 100 nm, 5 % (v/v)','Polydispersity 0.01: sharp form-factor rings',{comps:[sphere(1000,0.01,0.05,RHO.PS-RHO.D2O,true)],inc:0.06,trans:0.65});
+  add('GT','Latex in D2O, r = 100 nm, 50 % (v/v)','Polydispersity 0.01: dense, strong structure factor',{comps:[sphere(1000,0.01,0.5,RHO.PS-RHO.D2O,true)],inc:0.1,trans:0.30});
+  add('HT','AOT / D2O / n-alkane microemulsion','D2O core: the droplet cores scatter strongly',{comps:me(RHO.D2O),inc:0.08,trans:0.82});
+  add('IT','AOT / D2O / n-alkane, core matched to alkane','D2O/H2O core matches the n-alkane: only the AOT shell is seen',{comps:me(RHO.ALKANE),inc:0.2,trans:0.8});
+  add('JT','AOT / D2O / n-alkane, core matched to AOT','D2O/H2O core matches AOT: the droplet looks like a solid sphere',{comps:me(RHO.AOT),inc:0.2,trans:0.8});
+  add('KT','AOT / D2O / n-alkane, core matched to air','D2O/H2O core has SLD 0 (air)',{comps:me(RHO.AIR),inc:0.2,trans:0.8});
+  add('LT','Unaligned cylinders','Rods in D2O, random orientations: rings',{comps:[cylIso(25,500,0.01,5.56)],inc:0.06,trans:0.85});
+  add('MT','Aligned cylinders','Rods in D2O aligned vertically: streak across the detector',{comps:[cylAligned(25,500,0.01,5.56,Math.PI/2,0.08)],inc:0.06,trans:0.85});
+  add('NT','Surfactant crystalline lamellar phase','Bragg rings, spacing d = 400 A',{comps:[lamellar(400)],inc:0.15,trans:0.8});
+  add('OT','Surfactant crystalline hexagonal phase','Bragg rings in the ratio 1 : sqrt(3) : 2 : sqrt(7)',{comps:[hexagonal(500)],inc:0.15,trans:0.8});
+  add('PT','Surfactant crystalline cubic phase','Bragg rings in the ratio sqrt(2) : sqrt(3) : 2 : sqrt(6)',{comps:[cubic(600)],inc:0.15,trans:0.8});
+  /* gel phases: crystalline (lamellar-like rings) below the transition, micelles above it */
+  [['QT',20],['RT',50],['ST',80],['TT',120]].forEach(function(g){
+    add(g[0],'Gel-like phase, melts at about '+g[1]+' C','Crystalline below '+g[1]+' C, micelles above (follows TEMP_1)',
+      {gel:{Tm:g[1],cr:[lamellar(350,1.2)],mic:[micelle(160,8.2,70)]},inc:0.12,trans:0.82});
+  });
+  /* bottom row: random mixed samples */
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  var KINDS=['spheres','micelles','cylinders','aligned rods','lamellar','hexagonal','cubic','dense spheres'];
+  letters.forEach(function(l,i){
+    var r=rng(1000+i*77),n=1+(r()<0.45?1:0),comps=[],desc=[];
+    function pick(){
+      var k=KINDS[Math.floor(r()*KINDS.length)],u=function(a,b){return a+(b-a)*r()};
+      if(k==='spheres'){var R=u(30,400);comps.push(sphere(R,u(0.05,0.2),u(0.005,0.06),u(1.5,5),false));desc.push('spheres')}
+      else if(k==='dense spheres'){var R2=u(40,200);comps.push(sphere(R2,u(0.05,0.12),u(0.2,0.4),u(1.5,5),true));desc.push('concentrated spheres')}
+      else if(k==='micelles'){comps.push(micelle(u(30,200),8.2,u(50,90)));desc.push('micelles')}
+      else if(k==='cylinders'){comps.push(cylIso(u(15,60),u(150,800),u(0.005,0.04),u(2,5.5)));desc.push('rods')}
+      else if(k==='aligned rods'){comps.push(cylAligned(u(15,50),u(200,800),u(0.005,0.04),u(2,5.5),u(0,Math.PI),u(0.05,0.2)));desc.push('aligned rods')}
+      else if(k==='lamellar'){comps.push(lamellar(u(250,600),u(0.3,1)));desc.push('lamellar phase')}
+      else if(k==='hexagonal'){comps.push(hexagonal(u(300,600),u(0.3,1)));desc.push('hexagonal phase')}
+      else{comps.push(cubic(u(350,700),u(0.3,1)));desc.push('cubic phase')}
+    }
+    for(var j=0;j<n;j++)pick();
+    var pos=l+'B';
+    add(pos,'Mixed sample '+(i+1),desc.join(' + '),{comps:comps,inc:0.05+0.1*r(),trans:0.7+0.25*r()});
+  });
+  /* ---- public: evaluator for a sample at a temperature ---- */
+  var cache={};
+  function make(s,T){
+    var key=s.id,f=0;
+    if(s.gel){f=1/(1+Math.exp((T-s.gel.Tm)/0.8));key+=':'+Math.round(f*40)}
+    if(cache[key])return cache[key];
+    var ev;
+    if(s.gel){
+      var ec=evaluator(s.gel.cr),em=evaluator(s.gel.mic),ff=Math.round(f*40)/40;
+      ev=function(qx,qy){return ff*ec(qx,qy)+(1-ff)*em(qx,qy)+s.inc};
+    }else{
+      var e0=evaluator(s.comps);ev=function(qx,qy){return e0(qx,qy)+s.inc};
+    }
+    var o={ev:ev,key:key};cache[key]=o;return o;
+  }
+  return{rack:RACK,order:ORDER,get:function(pos){return pos&&RACK[String(pos).toUpperCase()]||null},make:make};
+})();
+
+
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function el(t,a,k){var e=document.createElement(t),x;for(x in a||{}){if(x==='text')e.textContent=a[x];else if(x.slice(0,2)==='on')e[x]=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){e.append(c)});return e}
+function radio(n){return document.querySelector('input[name='+n+']:checked').value}
+
+/* ---------- the journal of simulated runs ---------- */
+var DIRECT=90955,RUNS={};
+RUNS[DIRECT]={type:'DIRECT',pos:'',title:'Direct beam_TRANS',uah:1};
+var SHORT={AT:'Empty_cuvette',BT:'D2O',CT:'0.6CMC_hSDS',DT:'1.1CMC_hSDS',ET:'10CMC_hSDS',FT:'Latex_5pc',GT:'Latex_50pc',HT:'ME_D2O_core',IT:'ME_alkane_match',JT:'ME_AOT_match',KT:'ME_air_match',LT:'Cylinders',MT:'Aligned_cylinders',NT:'Lamellar',OT:'Hexagonal',PT:'Cubic',QT:'Gel_20C',RT:'Gel_50C',ST:'Gel_80C',TT:'Gel_120C'};
+var TOP=SAMPLES.order.slice(0,20);
+TOP.forEach(function(p,i){
+  var n=SAMPLES.get(p).name;
+  RUNS[90958+2*i]={type:'TRANS',pos:p,title:n+'_TRANS',uah:0.5};
+  RUNS[90959+2*i]={type:'SANS',pos:p,title:n+'_SANS',uah:2};
+});
+function rackRow(p){
+  var i=TOP.indexOf(p),r={ss:90959+2*i,st:90958+2*i,sd:DIRECT,name:p+'_'+SHORT[p],th:'1'};
+  if(i>0){r.cs=90959;r.ct=90958;r.cd=DIRECT}
+  return r;
+}
+var KEYS=[['ss','sample_sans'],['st','sample_trans'],['sd','sample_direct_beam'],['cs','can_sans'],['ct','can_trans'],['cd','can_direct_beam'],['name','output_as'],['uf','user_file'],['th','sample_thickness'],['h','sample_height'],['w','sample_width'],['bg','background_ws'],['sf','scale_factor']];
+function toCSV(rows){
+  return rows.map(function(r){return KEYS.filter(function(k){return r[k[0]]!==undefined&&String(r[k[0]])!==''}).map(function(k){return k[1]+','+String(r[k[0]]).replace(/[,\r\n]+/g,' ')}).join(',')}).join('\n')+'\n';
+}
+function parseCSV(text){
+  var map={},rows=[];KEYS.forEach(function(k){map[k[1]]=k[0]});
+  text.split(/\r?\n/).forEach(function(line,n){
+    if(!line.trim()||line.trim()[0]==='#')return;
+    var c=line.split(',').map(function(s){return s.trim()}),r={};
+    for(var i=0;i<c.length;i+=2){
+      if(!c[i])continue;
+      if(!map[c[i]])throw new Error('Line '+(n+1)+': unknown key "'+c[i]+'"');
+      r[map[c[i]]]=c[i+1]||'';
+    }
+    rows.push(r);
+  });
+  if(!rows.length)throw new Error('The file has no reductions in it');
+  return rows;
+}
+var RACK_CSV=toCSV(TOP.map(rackRow));
+
+/* ---------- table ---------- */
+var COLS=[['ss','Sample Scatter'],['st','Sample Transmission'],['sd','Sample Direct'],['cs','Can Scatter'],['ct','Can Transmission'],['cd','Can Direct'],['name','Output Name'],['uf','User File'],['th','Sample Thickness'],['h','Sample Height'],['w','Sample Width'],['opt','Options'],['bg','Background Workspace'],['sf','Scale Factor']];
+var rows=[{}],sel=new Set(),clip=[],busy=false,anchor=0;
+function visible(){return COLS.filter(function(c){if(c[0]==='h'||c[0]==='w')return $('geom').checked;if(c[0]==='bg'||c[0]==='sf')return $('scaled').checked;return true})}
+function render(){
+  var t=$('tbl');t.innerHTML='';
+  t.append(el('tr',{},[el('th')].concat(visible().map(function(c){return el('th',{text:c[1]})}))));
+  rows.forEach(function(r,i){
+    var tr=el('tr',{},[el('td',{class:'rn',text:String(i+1),title:'Click to select (Ctrl or Shift for more)',onclick:function(e){
+      if(e.shiftKey){for(var k=Math.min(anchor,i);k<=Math.max(anchor,i);k++)sel.add(k)}
+      else if(e.ctrlKey||e.metaKey){sel.has(i)?sel.delete(i):sel.add(i);anchor=i}
+      else{var only=sel.size===1&&sel.has(i);sel.clear();if(!only)sel.add(i);anchor=i}
+      marks();
+    }})]);
+    visible().forEach(function(c){
+      var inp=el('input',{'data-k':c[0],'aria-label':c[1]+', row '+(i+1),class:c[0]==='name'?'name':'',spellcheck:'false'});
+      inp.value=r[c[0]]===undefined?'':r[c[0]];
+      if(r._bad===c[0])inp.classList.add('err');
+      inp.oninput=function(){r[c[0]]=inp.value;r._s='';r._bad='';inp.classList.remove('err');marks()};
+      tr.append(el('td',{},[inp]));
+    });
+    t.append(tr);
+  });
+  marks();
+}
+function marks(){[].slice.call($('tbl').rows,1).forEach(function(tr,i){tr.className=(sel.has(i)?'sel ':'')+(rows[i]._s||'')})}
+function setRows(list){rows=list.length?list:[{}];sel.clear();progress(0);render()}
+function copyRow(r){var o={};COLS.forEach(function(c){if(r[c[0]]!==undefined)o[c[0]]=r[c[0]]});return o}
+function picked(){return Array.from(sel).sort(function(a,b){return a-b})}
+function isEmpty(r){return COLS.every(function(c){return !String(r[c[0]]===undefined?'':r[c[0]]).trim()})}
+
+/* ---------- messages, files ---------- */
+var toastT;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},3500)}
+function log(m,c){var d=el('div',{class:c||'',text:m});$('log').append(d);$('log').scrollTop=1e9}
+function download(name,text){var a=el('a',{href:URL.createObjectURL(new Blob([text],{type:'text/plain'})),download:name});document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+
+/* ---------- simulated physics ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(2*Math.PI*r())}
+function cell(q){return 0.002*Math.pow(Math.max(q,0.001)/0.01,-3)}      /* scattering from the quartz */
+function model(run){
+  var s=SAMPLES.get(run.pos),ev=SAMPLES.make(s,25).ev;
+  return{s:s,I:function(qx,qy){return ev(qx,qy)+cell(Math.sqrt(qx*qx+qy*qy))}};
+}
+var LAM=[];for(var l=1.75;l<=16.5;l+=0.25)LAM.push(l);
+function transCurve(run){
+  var T=SAMPLES.get(run.pos).trans,r=rng(+run.num*13),y=[],e=[];
+  LAM.forEach(function(w){var v=Math.pow(T,0.55+0.075*w),s=0.002+0.0006*w;y.push(v+s*gauss(r));e.push(s)});
+  return{x:LAM,y:y,e:e,T:T};
+}
+/* what is measured is I(true) x thickness(true, 1 mm) x transmission; dividing by the measured
+   transmission and the entered thickness undoes it */
+function factor(scat,trans,th){
+  var T=SAMPLES.get(scat.pos).trans;
+  return T/(trans?SAMPLES.get(trans.pos).trans:1)/th;
+}
+function reduce1D(scat,trans,th,q){
+  var m=model(scat),f=factor(scat,trans,th),r=rng(+scat.num*31),out={x:[],y:[],e:[]};
+  var n=q.n,lr=Math.log(q.max/q.min)/n,aniso=scat.pos==='MT';
+  for(var i=0;i<n;i++){
+    var Q=q.min*Math.exp(lr*(i+0.5)),s=0,na=aniso?90:1;
+    [[-1.5,.12],[-.75,.23],[0,.30],[.75,.23],[1.5,.12]].forEach(function(w){
+      var qq=Q*(1+0.04*w[0]),v=0;
+      for(var a=0;a<na;a++){var p=(a+0.5)/na*Math.PI/2;v+=m.I(qq*Math.cos(p),qq*Math.sin(p))}
+      s+=w[1]*v/na;
+    });
+    var y=s*f,counts=Math.max(20,scat.uah*2.5e7*Q*Q*lr*s*m.s.trans/(1+Math.pow(Q/0.25,3)));
+    var e=y*Math.sqrt(1/counts+0.004*0.004);
+    out.x.push(Q);out.y.push(y+e*gauss(r));out.e.push(e);
+  }
+  return out;
+}
+var N2=100;
+function reduce2D(scat,trans,th,qm){
+  var m=model(scat),f=factor(scat,trans,th),r=rng(+scat.num*57),z=new Float64Array(N2*N2),v=new Float64Array(N2*N2);
+  for(var j=0;j<N2;j++)for(var i=0;i<N2;i++){
+    var qx=((i+0.5)/N2*2-1)*qm,qy=((j+0.5)/N2*2-1)*qm,y=m.I(qx,qy)*f,counts=Math.max(4,scat.uah*y*m.s.trans*600),e=y/Math.sqrt(counts),k=j*N2+i;
+    z[k]=y+e*gauss(r);v[k]=e;
+  }
+  return{z:z,e:v,qm:qm};
+}
+function subtract(a,b,scale){
+  var o;
+  if(a.z){
+    if(!b.z||b.qm!==a.qm)throw new Error('the workspaces have different binning; process both again with the same settings');
+    o={z:a.z.map(function(v,i){return v-scale*b.z[i]}),e:a.e.map(function(v,i){return Math.hypot(v,scale*b.e[i])}),qm:a.qm};
+  }else{
+    if(!b.x||b.x.length!==a.x.length||Math.abs(b.x[0]-a.x[0])>1e-9||Math.abs(b.x[b.x.length-1]-a.x[a.x.length-1])>1e-9)throw new Error('the workspaces have different binning; process both again with the same settings');
+    o={x:a.x,y:a.y.map(function(v,i){return v-scale*b.y[i]}),e:a.e.map(function(v,i){return Math.hypot(v,scale*b.e[i])})};
+  }
+  return o;
+}
+
+/* ---------- processing ---------- */
+function fail(col,msg){var e=new Error(msg);e.col=col;throw e}
+function run(r,key,label,want){
+  var v=String(r[key]===undefined?'':r[key]).trim();
+  if(!v)return null;
+  var num=v.replace(/^SANS2D0*/i,''),R=/^\d+$/.test(num)&&RUNS[+num];
+  if(!R)fail(key,label+': run "'+v+'" was not found. Check the run numbers table.');
+  if(want.indexOf(R.type)<0)fail(key,label+': run '+v+' is "'+R.title+'", which is not a '+(want[0]==='SANS'?'scattering':want[0]==='DIRECT'?'direct beam':'transmission')+' run.');
+  return{num:+num,type:R.type,pos:R.pos,uah:R.uah,title:R.title};
+}
+function trio(r,p,label){
+  var s=run(r,p+'s',label+' Scatter',['SANS']),t=run(r,p+'t',label+' Transmission',['TRANS','DIRECT']),d=run(r,p+'d',label+' Direct',['DIRECT']);
+  if(!!t!==!!d)fail(p+(t?'d':'t'),label+': give both a Transmission and a Direct run, or neither.');
+  if(!s&&t)fail(p+'s',label+': there is a transmission run but no Scatter run.');
+  if(s&&t&&t.pos&&t.pos!==s.pos)log('Warning: '+label+' transmission is "'+t.title+'" but the scatter run is "'+s.title+'".','w');
+  return{s:s,t:t};
+}
+function positive(r,key,label,def){
+  var v=String(r[key]===undefined?'':r[key]).trim();if(!v)return def;
+  if(!(+v>0))fail(key,label+' must be a positive number.');
+  return +v;
+}
+function settings(r){
+  var q={min:+$('qmin').value,max:+$('qmax').value,n:Math.round(+$('nbin').value),q2:+$('q2').value};
+  String(r.opt||'').split(',').forEach(function(p){
+    if(!p.trim())return;
+    var m=/^\s*(QMin|QMax)\s*=\s*([\d.eE+-]+)\s*$/i.exec(p);
+    if(!m)fail('opt','Options: only QMin=... and QMax=... are simulated.');
+    q[m[1].toLowerCase()==='qmin'?'min':'max']=+m[2];
+  });
+  if(!(q.min>=0.001&&q.max<=1&&q.max>q.min&&q.n>=10&&q.n<=400&&q.q2>=0.005&&q.q2<=0.6))fail('opt','Check the Q settings: 0.001 ≤ Q min < Q max ≤ 1, 10 to 400 bins, 2D maximum 0.005 to 0.6.');
+  return q;
+}
+var WS=[],saved=[];
+function addWS(w){
+  var i=WS.findIndex(function(o){return o.name===w.name});
+  if(i>=0)WS.splice(i,1);
+  WS.push(w);
+}
+function findWS(n){return WS.find(function(w){return w.name===n})||WS.slice().reverse().find(function(w){return w.out===n&&w.kind==='red'})}
+function wsName(base,dim){return base+'_rear_'+dim+'_1.75_16.5'}
+function processRow(r){
+  var dim=radio('dim'),s=trio(r,'s','Sample'),c=trio(r,'c','Can');
+  if(!s.s)fail('ss','Sample Scatter is empty.');
+  var th=positive(r,'th','Sample Thickness',1);positive(r,'h','Sample Height',8);positive(r,'w','Sample Width',8);
+  var q=settings(r),out=String(r.name||'').trim()||String(s.s.num);
+  var reduce=function(x){return dim==='1D'?reduce1D(x.s,x.t,th,q):reduce2D(x.s,x.t,th,q.q2)};
+  var data=reduce(s),can=null;
+  if(!s.t)log('Warning: no transmission for '+out+', so I(Q) is not corrected for it.','w');
+  if(c.s){can=reduce(c);data=subtract(data,can,1)}
+  var bg=String(r.bg||'').trim();
+  if(bg&&$('scaled').checked){
+    var b=findWS(dim==='2D'&&!/_2D_/.test(bg)?wsName(bg,'2D'):bg)||findWS(bg);
+    if(!b||b.kind!=='red')fail('bg','Background Workspace "'+bg+'" is not in the workspace list. Process it first.');
+    var sf=String(r.sf||'').trim()===''?1:+r.sf;
+    if(!isFinite(sf))fail('sf','Scale Factor must be a number.');
+    try{data=subtract(data,b.d,sf)}catch(e){fail('bg',e.message)}
+  }
+  WS.forEach(function(w){w.on=false});
+  [s,c].forEach(function(x){if(x.t){var t=transCurve(x.t);addWS({name:x.t.num+'_trans_1.75_16.5',kind:'trans',group:'Transmissions',d:t,on:false})}});
+  var name=wsName(out,dim);
+  addWS({name:name,out:out,kind:'red',group:'Reduced',d:data,on:true});
+  var mode=radio('save');
+  if(mode!=='Memory'){
+    var list=[{name:name,d:data}];
+    if(can&&$('savecan').checked)list.push({name:name+'_can',d:can});
+    list.forEach(function(w){
+      if($('cansas').checked&&!w.d.z)saveFile(w.name+'.xml',canSAS(w));
+      if($('rkh').checked)saveFile(w.name+(w.d.z?'.dat':'.txt'),rkh(w));
+    });
+    if($('nx').checked)log('NxCanSAS (.h5) files are not written by this simulation.','w');
+  }
+  if(mode==='File'){WS.splice(WS.findIndex(function(w){return w.name===name}),1)}
+  log('Reduced '+out+' ('+dim+(c.s?', can subtracted':', no can')+')','n');
+}
+function points(d){var p=[];d.x.forEach(function(q,i){if(!$('zef').checked||d.e[i]>0)p.push([q,d.y[i],d.e[i]])});return p}
+function canSAS(w){
+  var t=w.name.replace(/[<>&"]/g,'_');
+  return '<?xml version="1.0"?>\n<SASroot version="1.0" xmlns="cansas1d/1.0">\n<SASentry name="'+t+'">\n<Title>'+t+' (simulated)</Title>\n<Run>simulated</Run>\n<SASdata>\n'+points(w.d).map(function(p){return '<Idata><Q unit="1/A">'+p[0].toPrecision(6)+'</Q><I unit="1/cm">'+p[1].toPrecision(6)+'</I><Idev unit="1/cm">'+p[2].toPrecision(4)+'</Idev></Idata>'}).join('\n')+'\n</SASdata>\n</SASentry>\n</SASroot>\n';
+}
+function rkh(w){
+  var head=w.name+' (simulated)\n';
+  if(!w.d.z)return head+'Q(1/A) I(1/cm) dI\n'+points(w.d).map(function(p){return p.map(function(v){return v.toExponential(5)}).join(' ')}).join('\n')+'\n';
+  var s=head+'Qx(1/A) Qy(1/A) I(1/cm) dI\n',qm=w.d.qm;
+  w.d.z.forEach(function(v,k){s+=(((k%N2+0.5)/N2*2-1)*qm).toExponential(4)+' '+(((Math.floor(k/N2)+0.5)/N2*2-1)*qm).toExponential(4)+' '+v.toExponential(4)+' '+w.d.e[k].toExponential(3)+'\n'});
+  return s;
+}
+function saveFile(name,text){
+  saved=saved.filter(function(f){return f.name!==name});saved.push({name:name,text:text});
+  log('Saved U:/Training/Reduced/'+name);
+}
+function progress(p){$('bar').style.width=p+'%';$('pct').textContent=Math.round(p)+'%'}
+function process(idx){
+  if(busy)return;
+  idx=idx.filter(function(i){return !isEmpty(rows[i])});
+  if(!idx.length){toast('There is nothing to process. Fill in a row first.');return}
+  busy=true;var done=0,bad=0;progress(0);
+  (function next(){
+    if(done>=idx.length){
+      busy=false;listWS();draw();
+      log('Finished: '+(idx.length-bad)+' reduced, '+bad+' failed.',bad?'e':'n');
+      return;
+    }
+    var i=idx[done],r=rows[i];
+    try{processRow(r);r._s='ok';r._bad=''}
+    catch(e){bad++;r._s='bad';r._bad=e.col||'';log('Row '+(i+1)+': '+e.message,'e')}
+    done++;progress(100*done/idx.length);render();listWS();draw();
+    setTimeout(next,30);
+  })();
+}
+function loadRaw(){
+  var n=0;
+  rows.forEach(function(r,i){
+    if(isEmpty(r))return;
+    try{trio(r,'s','Sample');trio(r,'c','Can');
+      ['ss','st','sd','cs','ct','cd'].forEach(function(k){
+        var v=String(r[k]||'').trim().replace(/^SANS2D0*/i,'');if(!v)return;
+        log('Loaded SANS2D000'+v+': '+RUNS[+v].title);n++;
+      });r._s='';r._bad='';
+    }catch(e){r._s='bad';r._bad=e.col||'';log('Row '+(i+1)+': '+e.message,'e')}
+  });
+  render();toast(n?'Checked and loaded the runs in the table.':'No runs to load.');
+}
+
+/* ---------- workspace list and plot ---------- */
+var COL=['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#555555','#bcbd22','#17becf'];
+function listWS(){
+  var box=$('ws');box.innerHTML='';
+  ['Reduced','Transmissions'].forEach(function(g){
+    var l=WS.filter(function(w){return w.group===g});if(!l.length)return;
+    box.append(el('div',{class:'gh',text:g}));
+    l.forEach(function(w){
+      var c=el('input',{type:'checkbox',onchange:function(){
+        w.on=c.checked;
+        if(w.on)WS.forEach(function(o){if(o!==w&&(o.kind!==w.kind||!!o.d.z||!!w.d.z))o.on=false});
+        listWS();draw();
+      }});
+      c.checked=w.on;box.append(el('label',{},[c,w.name]));
+    });
+  });
+  if(!WS.length)box.append(el('div',{class:'gh',text:'Nothing yet. Process a row.'}));
+  var s=$('saved');s.innerHTML='';
+  if(saved.length){
+    var pick=el('select',{'aria-label':'Saved files',style:'max-width:150px'},saved.slice().reverse().map(function(f){return el('option',{text:f.name,value:f.name})}));
+    s.append(pick,el('button',{type:'button',text:'Download',onclick:function(){var f=saved.find(function(x){return x.name===pick.value});if(f)download(f.name,f.text)}}));
+  }
+}
+var VIR=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function vir(t){t=Math.max(0,Math.min(1,t))*4;var i=Math.min(3,Math.floor(t)),f=t-i;return VIR[i].map(function(a,k){return Math.round(a+(VIR[i+1][k]-a)*f)})}
+var view=null;
+function ticks(a,b,log){
+  var t=[],i;
+  if(log){for(i=Math.floor(Math.log10(a));i<=Math.ceil(Math.log10(b));i++){var v=Math.pow(10,i);if(v>=a*0.999&&v<=b*1.001)t.push(v)}if(t.length>1)return t}
+  var step=Math.pow(10,Math.floor(Math.log10((b-a)/4))),m=(b-a)/5/step;step*=m>5?10:m>2?5:m>1?2:1;
+  t=[];for(i=Math.ceil(a/step)*step;i<=b+step*1e-6;i+=step)t.push(i);
+  return t;
+}
+function fmt(v){var a=Math.abs(v);return a===0||a<step0?'0':(a<0.001||a>=10000)?v.toExponential(0):String(+v.toPrecision(3))}
+var step0=1e-12;
+function draw(){
+  var cv=$('plot'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:70,r:20,t:16,b:52};
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.font='14px Segoe UI,sans-serif';view=null;$('readout').textContent='';
+  var on=WS.filter(function(w){return w.on});
+  if(!on.length){g.fillStyle='#666';g.textAlign='center';g.fillText('Tick a workspace to plot it',W/2,H/2);$('plotTitle').textContent='Plot';return}
+  if(on[0].d.z){draw2D(g,on[0],W,H);return}
+  var trans=on[0].kind==='trans',lx=!trans&&$('logx').checked,ly=!trans&&$('logy').checked;
+  $('plotTitle').textContent=trans?'Transmission against wavelength':'I(Q)';
+  var x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  on.forEach(function(w){w.d.x.forEach(function(x,i){var y=w.d.y[i];x0=Math.min(x0,x);x1=Math.max(x1,x);if(ly&&y<=0)return;y0=Math.min(y0,y);y1=Math.max(y1,y)})});
+  if(!isFinite(y0)){y0=0.001;y1=1}
+  if(ly){y0=Math.max(y0,y1*1e-7)/1.5;y1*=1.6}else{var pad=(y1-y0)*0.07||0.1;y0-=pad;y1+=pad}
+  var T=function(v,l){return l?Math.log10(v):v};
+  var X=function(x){return m.l+(T(x,lx)-T(x0,lx))/(T(x1,lx)-T(x0,lx))*(W-m.l-m.r)};
+  var Y=function(y){return H-m.b-(T(y,ly)-T(y0,ly))/(T(y1,ly)-T(y0,ly))*(H-m.t-m.b)};
+  g.strokeStyle='#ddd';g.fillStyle='#222';g.lineWidth=1;
+  ticks(x0,x1,lx).forEach(function(v){g.beginPath();g.moveTo(X(v),m.t);g.lineTo(X(v),H-m.b);g.stroke();g.textAlign='center';g.fillText(fmt(v),X(v),H-m.b+18)});
+  ticks(y0,y1,ly).forEach(function(v){g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(W-m.r,Y(v));g.stroke();g.textAlign='right';g.fillText(fmt(v),m.l-6,Y(v)+5)});
+  g.strokeStyle='#222';g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);
+  g.textAlign='center';g.fillText(trans?'Wavelength (Å)':'Q (Å⁻¹)',(W+m.l)/2,H-12);
+  g.save();g.translate(18,(H-m.b)/2);g.rotate(-Math.PI/2);g.fillText(trans?'Transmission':'I(Q) (cm⁻¹)',0,0);g.restore();
+  g.save();g.beginPath();g.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);g.clip();
+  on.forEach(function(w,k){
+    g.strokeStyle=g.fillStyle=COL[k%COL.length];
+    if($('line').checked){
+      var pen=false;g.lineWidth=1.6;g.beginPath();
+      w.d.x.forEach(function(x,i){var y=w.d.y[i];if(ly&&y<=0){pen=false;return}if(pen)g.lineTo(X(x),Y(y));else g.moveTo(X(x),Y(y));pen=true});
+      g.stroke();g.lineWidth=1;
+    }
+    w.d.x.forEach(function(x,i){
+      var y=w.d.y[i],e=w.d.e[i];if(ly&&y<=0)return;
+      if($('ebar').checked){g.globalAlpha=0.45;g.beginPath();g.moveTo(X(x),Y(y+e));g.lineTo(X(x),Y(ly?Math.max(y-e,y0):y-e));g.stroke();g.globalAlpha=1}
+      if($('mark').checked){g.beginPath();g.arc(X(x),Y(y),2.6,0,7);g.fill()}
+    });
+  });
+  g.restore();
+  on.slice(0,20).forEach(function(w,k){g.fillStyle=COL[k%COL.length];g.textAlign='right';g.font='12px Segoe UI,sans-serif';g.fillText('● '+(w.out||w.name),W-m.r-6,m.t+15+k*15)});
+  view={x:function(px){var f=(px-m.l)/(W-m.l-m.r);if(f<0||f>1)return null;var v=T(x0,lx)+f*(T(x1,lx)-T(x0,lx));return lx?Math.pow(10,v):v},y:function(py){var f=(H-m.b-py)/(H-m.t-m.b);if(f<0||f>1)return null;var v=T(y0,ly)+f*(T(y1,ly)-T(y0,ly));return ly?Math.pow(10,v):v}};
+}
+function draw2D(g,w,W,H){
+  var d=w.d,S=480,x=70,y=20,lo=Infinity,hi=0;
+  $('plotTitle').textContent='I(Qx, Qy): '+w.out;
+  var pos=Array.from(d.z).filter(function(v){return v>0}).sort(function(a,b){return a-b});
+  if(pos.length){lo=pos[Math.floor(pos.length*0.02)];hi=pos[pos.length-1]}else{lo=0.001;hi=1}
+  if(hi<=lo)hi=lo*10;
+  var tmp=document.createElement('canvas');tmp.width=tmp.height=N2;
+  var tg=tmp.getContext('2d'),im=tg.createImageData(N2,N2);
+  for(var j=0;j<N2;j++)for(var i=0;i<N2;i++){
+    var v=d.z[(N2-1-j)*N2+i],c=vir(v>0?Math.log(v/lo)/Math.log(hi/lo):0),o=4*(j*N2+i);
+    im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255;
+  }
+  tg.putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(tmp,x,y,S,S);
+  g.fillStyle='#222';g.strokeStyle='#222';g.strokeRect(x,y,S,S);
+  [-1,-0.5,0,0.5,1].forEach(function(f){g.textAlign='center';g.fillText(String(+(f*d.qm).toPrecision(2)),x+(f+1)/2*S,y+S+18);g.textAlign='right';g.fillText(String(+(f*d.qm).toPrecision(2)),x-6,y+(1-f)/2*S+5)});
+  g.textAlign='center';g.fillText('Qx (Å⁻¹)',x+S/2,H-12);
+  g.save();g.translate(16,y+S/2);g.rotate(-Math.PI/2);g.fillText('Qy (Å⁻¹)',0,0);g.restore();
+  for(var k=0;k<S;k++){var c2=vir(1-k/S);g.fillStyle='rgb('+c2.join(',')+')';g.fillRect(x+S+30,y+k,20,1.5)}
+  g.fillStyle='#222';g.textAlign='left';g.fillText(hi.toPrecision(2),x+S+56,y+10);g.fillText(lo.toPrecision(2),x+S+56,y+S);g.fillText('cm⁻¹ (log)',x+S+56,y+S/2);
+}
+$('plot').onmousemove=function(e){
+  if(!view)return;var r=this.getBoundingClientRect(),x=view.x((e.clientX-r.left)*this.width/r.width),y=view.y((e.clientY-r.top)*this.height/r.height);
+  $('readout').textContent=x===null||y===null?'':'x = '+x.toPrecision(3)+'   y = '+y.toPrecision(3);
+};
+['logx','logy','ebar','mark','line'].forEach(function(i){$(i).onchange=draw});
+$('wsNone').onclick=function(){WS.forEach(function(w){w.on=false});listWS();draw()};
+$('wsClear').onclick=function(){WS=[];saved=[];$('log').innerHTML='';listWS();draw()};
+
+/* ---------- buttons ---------- */
+function loadBatch(text,name){
+  try{var l=parseCSV(text);setRows(l);$('batchname').value=name;log('Loaded batch file '+name+' ('+l.length+' rows)','n')}
+  catch(e){log('Could not load '+name+': '+e.message,'e');toast('Could not load the batch file. See Messages.')}
+}
+function defaults(){$('qmin').value=0.002;$('qmax').value=0.5;$('nbin').value=110;$('q2').value=0.08}
+var ACT={
+  dirs:function(){toast('Run files are found automatically. Save directory: U:/Training/Reduced/')},
+  user:function(){defaults();toast('Loaded the training user file. Settings are back to their defaults.')},
+  batch:function(){$('file').value='';$('batchDlg').hidden=false},
+  sel:function(){if(!sel.size){toast('Click a row number to select a row first.');return}process(picked())},
+  all:function(){process(rows.map(function(_,i){return i}))},
+  load:loadRaw,
+  ins:function(){var i=sel.size?picked().pop()+1:rows.length;rows.splice(i,0,{});sel.clear();render()},
+  del:function(){if(!sel.size){toast('Select rows first.');return}setRows(rows.filter(function(_,i){return !sel.has(i)}))},
+  copy:function(){if(!sel.size){toast('Select rows first.');return}clip=picked().map(function(i){return copyRow(rows[i])});toast('Copied '+clip.length+' row(s).')},
+  cut:function(){if(!sel.size){toast('Select rows first.');return}ACT.copy();ACT.del()},
+  paste:function(){if(!clip.length){toast('Nothing copied yet.');return}var i=sel.size?picked()[0]:rows.length;rows.splice.apply(rows,[i,sel.size].concat(clip.map(copyRow)));sel.clear();render()},
+  erase:function(){if(!sel.size){toast('Select rows first.');return}picked().forEach(function(i){rows[i]={}});render()},
+  export:function(){var l=rows.filter(function(r){return !isEmpty(r)});if(!l.length){toast('The table is empty.');return}download('my_batch.csv',toCSV(l))},
+  other:function(){var on=WS.filter(function(w){return w.on&&w.kind==='red'});if(!on.length){toast('Tick a reduced workspace first.');return}on.forEach(function(w){download(w.name+(w.d.z?'.dat':'.txt'),rkh(w))})}
+};
+/* Load Batch File asks which file to use */
+var dlg=el('div',{id:'batchDlg',style:'position:absolute;right:150px;top:110px;background:#fff;border:1px solid #2b5797;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:12px;z-index:6;display:flex;gap:8px'},[
+  el('button',{type:'button',text:'rack_batch.csv (training)',onclick:function(){dlg.hidden=true;loadBatch(RACK_CSV,'rack_batch.csv')}}),
+  el('button',{type:'button',text:'Open my own file…',onclick:function(){dlg.hidden=true;$('file').click()}}),
+  el('button',{type:'button',text:'Cancel',onclick:function(){dlg.hidden=true}})
+]);
+var st=el('style',{text:'#batchDlg[hidden]{display:none!important}'});document.head.append(st);
+dlg.hidden=true;$('gui').append(dlg);
+$('file').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){loadBatch(t,f.name)})};
+document.querySelectorAll('[data-a]').forEach(function(b){b.type='button';b.onclick=function(){if(busy){toast('Still processing.');return}ACT[b.getAttribute('data-a')]()}});
+['Runs','Settings','Beam Centre','Sum Runs','Diagnostic Page'].forEach(function(n,i){
+  var b=el('button',{type:'button',class:i?'':'on',text:['▶ ','⚙ ','⊙ ','＋ ','⚕ '][i]+n,onclick:function(){
+    document.querySelectorAll('[data-page]').forEach(function(p){p.hidden=p.getAttribute('data-page')!==n});
+    $('side').querySelectorAll('button').forEach(function(x){x.className=x===b?'on':''});
+  }});
+  $('side').append(b);
+});
+$('geom').onchange=$('scaled').onchange=render;
+$('multi').onchange=function(){if(this.checked)toast('The simulated runs have only one period.');this.checked=false};
+
+document.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){
+  var k=b.getAttribute('data-ex');
+  if(busy)return;
+  if(k==='rack')loadBatch(RACK_CSV,'rack_batch.csv');
+  else if(k==='one'){$('batchname').value='';setRows([rackRow('ET')])}
+  else{var r=rackRow('ET');r.ss=r.st;$('batchname').value='';setRows([r])}
+  $('side').querySelector('button').click();
+  $('mantid').scrollIntoView({behavior:'smooth'});
+}});
+$('batchShow').textContent=RACK_CSV;
+$('dlBatch').onclick=function(){download('rack_batch.csv',RACK_CSV)};
+var j=$('journal');
+j.append(el('tr',{},['Run','Position','Title','µAh'].map(function(t){return el('th',{text:t})})));
+Object.keys(RUNS).forEach(function(n){var r=RUNS[n];j.append(el('tr',{},[n,r.pos||'—',r.title,String(r.uah)].map(function(t){return el('td',{text:t})})))});
+
+defaults();render();listWS();draw();
+window.SANSSIM={csv:RACK_CSV};
+})();
+</script>
+<script>
+(function(){var n=document.querySelector("nav");function pad(){document.documentElement.style.scrollPaddingTop=(getComputedStyle(n).position==="sticky"?n.offsetHeight+12:12)+"px"}
+pad();window.addEventListener("resize",pad);window.addEventListener("load",pad)})();
+(function(){var r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),b=document.getElementById("theme");
+function dark(){var t=r.dataset.theme;return t?t==="dark":m.matches}
+function label(){var d=dark();document.getElementById("themeIcon").textContent=d?"☀️":"🌙";document.getElementById("themeLabel").textContent=d?"Light mode":"Dark mode"}
+b.onclick=function(){r.dataset.theme=dark()?"light":"dark";label()};
+m.addEventListener("change",label);label()})();
+</script>
+<script src="nav.js"></script>
+</body></html>

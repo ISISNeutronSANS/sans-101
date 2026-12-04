@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../device-redirect.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading samples activity</title>
+<meta name="author" content="Lauren Matthews">
+<meta name="copyright" content="(c) 2026 Lauren Matthews">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!--
+  ISIS SANS 101
+  Copyright (c) 2026 Lauren Matthews.
+  Developed with the assistance of Claude (Anthropic).
+  Text and figures: CC BY-SA 4.0. Source code: MIT License (see LICENSE.txt at the site root).
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#14212b;--mute:#5a6b78;--line:#d3dce3;--accent:#0b6e79;--accent2:#c2410c;--soft:#e2f0f1;--grid:#e6ebef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a21;--panel:#162531;--ink:#e6edf2;--mute:#9bb0bd;--line:#2a3d4b;--accent:#4cc3cf;--accent2:#fb923c;--soft:#173844;--grid:#223441;color-scheme:dark}
+nav button.themebtn{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;line-height:1.3;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav button.themebtn:hover{border-color:var(--accent)}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+header,main,nav .in{max-width:1000px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+nav .in{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+nav a{padding:14px 0;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,5vw,46px);margin:40px 0 10px}
+h2{font-size:28px;margin:0 0 6px}
+h3{font-size:18px;margin:24px 0 6px}
+.lede{color:var(--mute);max-width:none;margin:0 0 30px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section>p{max-width:none;color:var(--mute);margin:0 0 18px}
+a{color:var(--accent)}
+strong{color:var(--accent);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.box h3:first-child{margin-top:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button:hover:disabled{border-color:var(--line)}
+button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:500}
+.mute{color:var(--mute)}
+section>p+.box{margin-top:0}
+/* the sample changer and script table need more room than the text column */
+@media(min-width:1041px){.wide{width:min(1360px,100vw - 40px);margin-inline:calc(50% - min(680px,50vw - 20px))}}
+.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.beamline{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}
+.beamline button{flex:1 0 92px;font-size:13px;line-height:1.3}
+.beamline span{display:block;font-size:22px}
+.bench{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+@media(max-width:760px){.bench{grid-template-columns:1fr}}
+.vials{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.vials button{font-size:13px;line-height:1.3}
+.glass{position:relative;display:inline-block;width:30px;height:46px;border:2px solid var(--mute);border-radius:3px 3px 9px 9px;overflow:hidden;vertical-align:bottom}
+.glass i{position:absolute;left:0;right:0;bottom:0;transition:height .3s}
+.vials .glass{display:block;margin:0 auto 6px}
+.cell{text-align:center}
+.bubble{position:absolute;width:10px;height:10px;border:2px solid var(--ink);border-radius:50%;left:55%;bottom:18%;z-index:1}
+.deck{display:grid;grid-template-columns:64px 1fr 1fr;gap:10px;align-items:center;min-width:900px;margin-bottom:12px}
+.block{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:8px 6px;border-radius:6px;background:linear-gradient(#cfd5d9,#9aa4ab)}
+.block button{padding:0;border:2px solid transparent;border-radius:4px;background:#eef0f1;color:#14212b;font-size:11px;line-height:1.4}
+.block button.over{border-color:#c2410c;background:#ffe9dc}
+.mini{position:relative;display:block;height:70px;margin:2px 3px}
+.mini.in .cellsvg{position:relative}.mini .hole{position:absolute;left:50%;width:18px;height:18px;margin-left:-9px;bottom:30%;border-radius:50%;background:#2b3338}
+.mini .liq{position:absolute;left:2px;right:2px;bottom:0;opacity:.8}
+
+
+.chip{display:flex;flex-direction:column;align-items:center;width:104px;font-size:12px;line-height:1.3;cursor:grab}
+.chip .mini{width:48px}
+.drag{touch-action:none;user-select:none;-webkit-user-select:none}
+.ghost{position:fixed;width:34px;pointer-events:none;z-index:20;margin:-35px 0 0 -17px}
+.ghost .mini{margin:0;background:#fff}
+select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px}
+.bench-cell{width:130px;height:208px;margin:0 auto}
+.cellsvg{display:block;width:100%;height:100%;overflow:visible}
+.gl{fill:rgba(190,215,228,.22);stroke:var(--mute);stroke-width:2.5;stroke-linejoin:round}
+.ptfe{fill:#f7f7f4;stroke:#7d868c;stroke-width:1.5}
+.metal{fill:#aab2b8;stroke:#59656d;stroke-width:2}
+.beamwin{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:5 3}
+.mini .beamwin{stroke:#14212b}.mini .gl{stroke:#52616b}
+.picks{display:grid;grid-template-columns:64px 1fr 1fr;gap:10px;min-width:900px;margin-bottom:8px;align-items:center;font-size:13px}
+.todo{columns:2;font-size:14px;padding-left:20px}.todo .done{text-decoration:line-through;color:var(--mute)}
+.gen{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;margin-top:12px}
+@media(max-width:760px){.gen{grid-template-columns:1fr}}
+.settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.settings input[type=text]{width:165px;font-size:12px}pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:12px;line-height:1.5}
+.settings input[type=number],.settings output{width:90px;font-size:13px}.settings select{width:165px;font-size:12px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:3px 5px}
+.grid{min-width:700px;table-layout:fixed;font-size:12px}.grid th,.grid td{border:1px solid var(--line);padding:2px}
+.grid input{width:100%;border:0;font-size:13px}.grid input.err{outline:2px solid var(--accent2)}
+.gen .flex{margin:12px 0}.settings h3{margin-top:18px}#scriptOut{margin-top:20px}
+.grid th{padding:7px 6px;text-align:left}.grid input{padding:7px 6px}
+.grid th:nth-child(2),.grid th:nth-child(4){width:8%}.grid th:nth-child(3),.grid th:nth-child(5){width:16%}.grid th:nth-child(6){width:28%}
+.info{display:inline-block;margin-left:5px;color:var(--accent);font:400 14px/1 "IBM Plex Sans",system-ui,sans-serif;cursor:help;vertical-align:middle}
+.settings label .info{margin-right:auto}.settings label>input,.settings label>select,.settings label>output{flex:none}
+#tip{position:fixed;z-index:30;max-width:280px;padding:9px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.win{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;border:3px solid var(--ink);border-radius:50%;z-index:1}
+.photo{display:block;width:100%;max-width:420px;border-radius:6px;margin:0 0 16px}
+.sw{overflow-x:auto}
+.msg{min-height:1.6em;margin:10px 0 0}
+.bad{color:var(--accent2);font-weight:500}
+.warn{border-left:4px solid #d69e00;padding-left:10px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+[hidden]{display:none!important}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a href="../practical_course.html">← Practical course</a>
+<a href="#beam">1. Beamline</a><a href="#fill">2. Prepare samples</a><a href="#load">3. Load changer</a><a href="#check">4. SANS script</a>
+<button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
+<header>
+<h1>Load SANS2D</h1>
+<p class="lede">Your task: prepare the samples, their solvent backgrounds and empty holders, then load them into the sample changer ready for measurement.</p>
+</header>
+<main>
+<section id="beam" style="border-top:0;padding-top:0">
+<h2>1. Find where the samples go</h2>
+<p>Select the part of the instrument where you load samples.</p>
+<div class="box"><div class="beamline" id="beamline"></div><p class="msg" id="beamMsg" aria-live="polite"></p></div>
+</section>
+
+<div id="game" hidden>
+<section id="fill">
+<h2>2. Prepare your samples</h2>
+<p>Choose a holder and a path length, then a sample. Fill it, deal with bubbles or loose powder, close it and clean it. The dashed circle shows the 8 mm beam on every holder, which the sample must cover. For scale, a skinny cuvette is 12 mm wide.</p>
+<div class="box"><h3>To prepare</h3><ul class="todo" id="todo"></ul></div>
+<div class="box bench" style="margin-top:12px">
+<div>
+<h3>Holder</h3><div class="flex" id="holders"></div>
+<p class="mute" id="holderNote" style="font-size:14px"></p>
+<h3>Path length</h3><div class="flex" id="paths"></div>
+<h3 style="margin-top:16px">Samples and backgrounds</h3><div class="vials" id="vials"></div>
+</div>
+<div class="cell">
+<h3 id="cellName"></h3>
+<div class="bench-cell" id="cellGlass" role="img"></div>
+<p id="volume" class="mute"></p>
+<div class="flex" style="justify-content:center">
+<button type="button" id="addS"></button><button type="button" id="addL"></button>
+<button type="button" id="settle"></button><button type="button" id="cap"></button><button type="button" id="wipe">Wipe windows</button>
+<button type="button" id="discard">Discard</button><button type="button" id="rack" class="go">Put in rack</button>
+</div>
+<p class="msg" id="pathMsg" aria-live="polite"></p>
+<p class="msg" id="fillMsg" aria-live="polite"></p>
+</div>
+</div>
+</section>
+
+<section id="load">
+<h2>3. Load the sample changer</h2>
+<p>Choose which block goes in each of the four places, then drag each holder from your rack into a matching position. Without a mouse, select a holder and then a position.</p>
+<div class="box wide">
+<img class="photo" src="../images/sans2d_album_07.jpg" alt="The SANS2D double decker sample changer" onerror="this.remove()">
+<h3>Your rack</h3><div class="flex" id="rackList"></div>
+<p><button type="button" id="topup" hidden>Take selected holder back to the bench</button></p>
+<h3 style="margin-top:18px">Double decker sample changer</h3>
+<div class="sw" id="changer"></div>
+<p class="msg" id="loadMsg" aria-live="polite"></p>
+<div class="flex"><button type="button" id="checkBtn" class="go">Check setup</button><button type="button" id="reset">Start again</button></div>
+<div id="result" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="check">
+<h2>4. Fill in the SANS script generator</h2>
+<p>Enter a row for each position you want to measure. For a full experiment, include every loaded position and an EmptyBeam row at an empty position. Then calculate the script time and write the script.</p>
+<div class="box wide">
+<h3>What you loaded</h3><div id="loadedList" class="mute"></div>
+<div class="gen">
+<div class="settings">
+<div class="flex"><button type="button" id="newTable">Create New Table</button></div>
+<h3>Settings</h3>
+<label>Script name <input type="text" id="sname"></label>
+<label>Order <select id="order"><option>Alternate - SANS first</option><option>Alternate - TRANS first</option></select></label>
+<label>Do SANS (times) <input type="number" id="doSans" value="1" min="1"></label>
+<label>Do TRANS (times) <input type="number" id="doTrans" value="1" min="1"></label>
+<label>Loop over each run? <input type="checkbox" id="loop"></label>
+<label>A6 Setting, SANS <select id="a6s"><option>Medium = 12 mm</option></select></label>
+<label>A6 Setting, TRANS <select id="a6t"><option>Medium = 12 mm</option></select></label>
+<label>Sample Geometry <select id="geom"><option>Disc</option></select></label>
+<label>Sample Height (mm) <input type="number" id="height" value="8" min="1"></label>
+<label>Sample Width (mm) <input type="number" id="width" value="8" min="1"></label>
+<label>Collection Mode <select id="mode"><option>Events</option></select></label>
+<h3>Estimated Script Time</h3>
+<label>Est. count rate (µA/hr) <input type="number" id="rate" value="40" min="1"></label>
+<label>Est. time between moves (s) <input type="number" id="move" value="120" min="0"></label>
+<label>Est. script time <output id="time">–</output></label>
+<div class="flex"><button type="button" id="calc">Calculate</button></div>
+</div>
+<div style="min-width:0">
+<div class="sw"><table class="grid"><thead id="gridHead"></thead><tbody id="gridBody"></tbody></table></div>
+<div class="flex"><button type="button" id="addRow">Add row</button><button type="button" id="preview">Preview Script</button><button type="button" id="write" class="go">Write Script</button></div>
+</div>
+</div>
+<div id="scriptOut" aria-live="polite"></div>
+</div>
+</section>
+</div>
+</main>
+<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">This is a training illustration: follow your instrument scientist's instructions on the beamline.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
+
+<script>
+(function(){
+/* ===== EDIT THESE to match your course ===== */
+/* fill = minimum volume in µL for each path length (mm); per = positions in one changer block */
+var HOLDERS={
+ skinny:{name:"Skinny cuvette",short:"skinny",per:10,fill:{1:250,2:400,5:1000}},
+ banjo:{name:"Banjo cuvette",short:"banjo",per:9,fill:{1:280,2:560,5:1400}},
+ tank:{name:"Tank cuvette",short:"tank",per:7,fill:{1:1000,2:2000,5:5000}},
+ sandwich:{name:"Sandwich cell",short:"sandwich",per:6,fill:{1:100,2:100},note:"For gels and solid-like samples. The path length is set by the spacer."},
+ foil:{name:"Foil sheet",short:"foil",per:9,anyBlock:true,fill:{0:100},note:"For films. A foil sheet can go in any sample holder block."}
+};
+var OVER=1.2; /* more than 1.2 x the minimum volume counts as over-filled */
+/* kind: liquid, powder, film, gel. h = H2O-rich (1 mm only). d = D2O-rich (2 mm preferred). bg = solvent background */
+var VIALS=[
+ {id:"polyD",name:"Polymer in D₂O",colour:"#7c9cf5",kind:"liquid",sample:1,bg:"d2o",d:1},
+ {id:"micD",name:"Micelles in D₂O",colour:"#b58be8",kind:"liquid",sample:1,bg:"d2o",d:1},
+ {id:"protH",name:"Protein in H₂O buffer",colour:"#e8b44c",kind:"liquid",sample:1,bg:"bufH",h:1},
+ {id:"cv100",name:"Contrast series: 100% D₂O",colour:"#e0607e",kind:"liquid",sample:1,bg:"d2o",d:1,cv:1},
+ {id:"cv70",name:"Contrast series: 70% D₂O",colour:"#e8839a",kind:"liquid",sample:1,bg:"mix70",cv:1},
+ {id:"cv40",name:"Contrast series: 40% D₂O",colour:"#f0a6b6",kind:"liquid",sample:1,bg:"mix40",h:1,cv:1},
+ {id:"cv0",name:"Contrast series: 0% D₂O",colour:"#f7c9d2",kind:"liquid",sample:1,bg:"bufH",h:1,cv:1},
+ {id:"powder",name:"Powder",colour:"#c9b28a",kind:"powder",sample:1},
+ {id:"film",name:"Polymer film",colour:"#5fbf8f",kind:"film",sample:1},
+ {id:"gel",name:"Hydrogel",colour:"#59c3c9",kind:"gel",sample:1},
+ {id:"d2o",name:"D₂O",colour:"#8fd3e8",kind:"liquid",d:1},
+ {id:"mix70",name:"70% D₂O buffer",colour:"#93d6dc",kind:"liquid"},
+ {id:"mix40",name:"40% D₂O buffer",colour:"#98d9ce",kind:"liquid",h:1},
+ {id:"bufH",name:"H₂O buffer",colour:"#9fdcc0",kind:"liquid",h:1},
+ {id:"empty",name:"Empty holder",colour:"transparent",kind:"empty"}
+];
+var ROWS=["Top","Bottom"], BLOCKS=2, WIN_TOP=62.5;  /* WIN_TOP = top of the beam, % of cell height */
+/* =========================================== */
+var $=function(i){return document.getElementById(i)};
+function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn){var b=el("button",text);b.type="button";b.onclick=fn;return b}
+function vial(id){return VIALS.filter(function(v){return v.id===id})[0]}
+function say(id,text,bad){$(id).textContent=text;$(id).className="msg"+(bad?" bad":"")}
+
+var holder,path,cell,rack,slots,held,blocks;
+function fresh(){return {id:null,vol:0,loose:false,capped:false,wiped:false}}
+function reset(){holder="skinny";path=1;cell=fresh();rack=[];slots={};held=null;
+ blocks={Top:["skinny","skinny"],Bottom:["skinny","skinny"]};
+ $("result").innerHTML="";say("fillMsg","");say("loadMsg","");render()}
+
+/* beamline */
+[["☢️","Target"],["❄️","Moderator"],["🔄","Bender"],["⏳","Choppers"],["🛡️","Collimation"],["⚡","Apertures"],["🛡️","Shutter"],["🧪","Sample area"],["📊","Detector tank"]].forEach(function(p){
+ var b=btn("",function(){
+  var ok=p[1]==="Sample area";
+  say("beamMsg",ok?"Correct. The sample area is open: scroll down to prepare your samples.":p[1]+" is not where samples are loaded. Try again.",!ok);
+  if(ok){$("game").hidden=false;b.setAttribute("aria-pressed","true");$("fill").scrollIntoView({behavior:"smooth"})}});
+ var s=el("span",p[0]);s.setAttribute("aria-hidden","true");b.appendChild(s);b.appendChild(document.createTextNode(p[1]));$("beamline").appendChild(b)});
+
+/* ---- descriptions and rules ---- */
+function min(c){return HOLDERS[c.holder].fill[c.path]}
+function solid(c){var k=vial(c.id).kind;return k==="film"||k==="gel"}
+function covered(c){return c.id==="empty"||c.vol>=min(c)}
+function desc(c){return HOLDERS[c.holder].short+(c.path?" "+c.path+" mm":"")}
+function current(){return {id:cell.id,holder:holder,path:path,vol:cell.vol,capped:cell.capped,loose:cell.loose}}
+/* reasons this sample cannot go in this holder */
+function mismatch(){
+ if(!cell.id||cell.id==="empty")return "";
+ var v=vial(cell.id);
+ if(v.kind==="film"&&holder!=="foil")return "A film goes in a foil sheet.";
+ if(v.kind==="gel"&&holder!=="sandwich")return "A hydrogel goes in a sandwich cell.";
+ if((v.kind==="liquid"||v.kind==="powder")&&(holder==="foil"||holder==="sandwich"))return "Use a cuvette for a "+v.kind+".";
+ if(v.cv&&holder!=="skinny")return "Put the contrast variation series in skinny cuvettes.";
+ if(v.kind==="powder"&&path!==1)return "Use a 1 mm cell for the powder.";
+ if(v.h&&path>1)return "Do not use a "+path+" mm cell for H₂O-rich samples or buffers. The extra H₂O increases the incoherent background too much. Use 1 mm.";
+ return ""}
+function pathAdvice(){
+ var err=mismatch(),text="",cls="msg",v=cell.id&&vial(cell.id);
+ if(err){text="Error: "+err+" Discard this one and start again.";cls+=" bad"}
+ else if(v&&v.d&&path===1){text="Warning: a 2 mm cell is better for D₂O, as it reduces the counting time. If you don't have much sample, 1 mm is fine.";cls+=" warn"}
+ if($("pathMsg").textContent!==text)$("pathMsg").textContent=text;
+ $("pathMsg").className=cls}
+
+/* ---- drawing ---- */
+function level(c){return Math.min(100,c.vol/min(c)*WIN_TOP*(vial(c.id).kind==="liquid"||vial(c.id).kind==="powder"?1:1.15))}
+/* one drawing per holder type, used on the bench, in the rack and in the changer.
+   c = {holder,id,vol,path,capped,loose}; id is null for a clean holder */
+/* drawing scale: the skinny cuvette body is 34 units = 12 mm wide; every holder shows the same 8 mm beam */
+var BEAM_MM=8, SKINNY_MM=12, BEAM_R=34*BEAM_MM/SKINNY_MM/2;
+var uid=0;
+function cellSVG(c){
+ var n=++uid,v=c.id&&vial(c.id),h=c.holder,has=v&&v.id!=="empty"&&c.vol>0,out="",
+  col=has?v.colour:"none",full=has&&c.vol>=HOLDERS[h].fill[c.path];
+ function rect(x,y,w,ht,cls,rx){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+ht+'" rx="'+(rx||0)+'" class="'+cls+'"/>'}
+ function circ(x,y,r,attr){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attr+'/>'}
+ function cap(x,w){return rect(x,8,w,17,"ptfe",3)+'<path d="M'+(x+w*.25)+' 10v13M'+(x+w*.5)+' 10v13M'+(x+w*.75)+' 10v13" stroke="#b7bdc1" stroke-width="1.2"/>'}
+ if(h==="sandwich"){
+  out+=circ(50,100,48,'class="metal"')+circ(50,100,33,'fill="#e8edf0" stroke="#59656d" stroke-width="2"');
+  if(has)out+=circ(50,100,full?29:8,'fill="'+col+'"');
+  out+=circ(50,100,BEAM_R,'class="beamwin"');
+  if(has&&c.loose)out+=circ(60,92,5,'fill="#fff" stroke="#52616b"')+circ(41,110,3,'fill="#fff" stroke="#52616b"');
+  if(c.capped){out+=circ(50,100,37,'fill="none" stroke="#6f7a82" stroke-width="8"');
+   [[50,63],[87,100],[50,137],[13,100]].forEach(function(p){out+=circ(p[0],p[1],3,'fill="#2f383e"')})}
+ }else if(h==="foil"){
+  out+='<path d="M8 55L92 52L94 148L6 146Z" fill="#c6ced4" stroke="#6b777f" stroke-width="2"/><path d="M8 55L45 95M92 52L62 100M6 146L40 112" stroke="#eef2f4" stroke-width="2" fill="none"/>';
+  if(has){var w=full?56:16;out+='<rect x="'+(50-w/2)+'" y="'+(100-w/2)+'" width="'+w+'" height="'+w+'" fill="'+col+'" opacity=".9"/>';
+}
+  if(c.capped)out+='<path d="M7 70H93M7 132H93" stroke="#6b777f" stroke-width="3"/>';
+  if(c.loose&&c.vol>0)out+='<path d="M12 64L28 83L22 96L41 108L35 129L48 142M30 58L46 74L63 70L72 92L90 97M10 112L30 117L52 103L68 121L88 116M58 56L55 90L74 108L66 144M80 62L70 78L86 86" stroke="#4d5960" stroke-width="2" fill="none"/><path d="M14 66L30 85L24 98L43 110M32 60L48 76L65 72L74 94M60 58L57 92L76 110" stroke="#fff" stroke-width="1.5" fill="none"/>';
+  out+=circ(50,100,BEAM_R,'class="beamwin"');
+ }else{
+  var body,necks,bottom,H;
+  if(h==="banjo"){body='<path d="M40 22V61A48 48 0 1 0 60 61V22Z"';necks=[[37,26]];bottom=153;H=96}
+  else if(h==="tank"){body='<path d="M22 22H38V42H62V22H78V42H84V156H16V42H22Z"';necks=[[20,20],[60,20]];bottom=154;H=112}
+  else{body='<path d="M41 22V38L33 44V156H67V44L59 38V22Z"';necks=[[37,26]];bottom=154;H=110}
+  out+=body+' class="gl"/>';
+  if(has){
+   var top=bottom-H*level(c)/100,paint=col;
+   out+='<defs><clipPath id="clip'+n+'">'+body+'/></clipPath>';
+   if(v.kind==="powder"){paint="url(#grain"+n+")";out+='<pattern id="grain'+n+'" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="'+col+'"/><circle cx="2" cy="2" r="1.4" fill="#7a6440"/></pattern>'}
+   out+='</defs><g clip-path="url(#clip'+n+')"><rect x="0" y="'+top+'" width="100" height="'+(160-top)+'" fill="'+paint+'" opacity=".85"/></g>'+body+' fill="none" stroke="#52616b" stroke-width="2"/>';
+   if(c.loose&&v.kind==="liquid")out+=circ(57,bottom-H*.2,5,'fill="#fff" stroke="#14212b" stroke-width="1.5"')}
+  out+=circ(50,bottom-H*WIN_TOP/100+BEAM_R,BEAM_R,'class="beamwin"');
+  necks.forEach(function(k){out+=rect(k[0]+1,22,k[1]-2,9,"gl",2);if(c.capped)out+=cap(k[0],k[1])});
+ }
+ return '<svg class="cellsvg" viewBox="0 0 100 160" aria-hidden="true">'+out+'</svg>'}
+function level(c){return Math.min(100,c.vol/min(c)*WIN_TOP)}
+function mini(c){
+ var m=el("span",null,"mini"+(c?" in":""));
+ if(c)m.innerHTML=cellSVG(c);else m.appendChild(el("span",null,"hole"));
+ return m}
+
+function choice(box,items,isOn,pick,off){
+ $(box).innerHTML="";
+ items.forEach(function(it){var b=btn(it[1],function(){pick(it[0]);render()});b.setAttribute("aria-pressed",String(isOn(it[0])));b.disabled=off;$(box).appendChild(b)})}
+
+function render(){
+ var H=HOLDERS[holder],v=cell.id&&vial(cell.id),kind=v?v.kind:"liquid";
+ choice("holders",Object.keys(HOLDERS).map(function(k){return [k,HOLDERS[k].name]}),function(k){return k===holder},
+  function(k){holder=k;if(!(path in HOLDERS[k].fill))path=+Object.keys(HOLDERS[k].fill)[0]},!!cell.id);
+ choice("paths",Object.keys(H.fill).map(function(p){return [+p,+p?p+" mm":"Set by the film"]}),function(p){return p===path},function(p){path=p},!!cell.id);
+ $("holderNote").textContent=H.note||(path?"Minimum volume: "+H.fill[path]+" µL.":"");
+ $("vials").innerHTML="";
+ VIALS.forEach(function(x){
+  var b=btn("",function(){cell=fresh();cell.id=x.id;say("fillMsg","");render()});
+  var g=el("span",null,"glass"),f=el("i");f.style.height=x.kind==="empty"?"0":"70%";f.style.background=x.colour;g.appendChild(f);
+  b.appendChild(g);b.appendChild(document.createTextNode(x.name));b.disabled=!!cell.id;$("vials").appendChild(b)});
+
+ var g=$("cellGlass");
+ $("cellName").textContent=(v?v.name+" · ":"Clean ")+desc({holder:holder,path:path});
+ g.setAttribute("aria-label",(v?v.name+" in ":"Empty ")+H.name+(cell.capped?", closed":""));
+ g.innerHTML=cellSVG(current());
+ var empty=kind==="empty",cut=kind==="film"||kind==="gel",unit=H.fill[path],S=Math.round(unit/5),L=Math.round(unit/2);
+ $("addS").textContent=cut?"Cut a small piece":kind==="powder"?"Add a little powder":"+"+S+" µL";
+ $("addL").textContent=cut?"Cut a large piece":kind==="powder"?"Add a spatula full":"+"+L+" µL fast";
+ $("settle").textContent=kind==="powder"?"Tap to pack powder":kind==="film"?"Smooth out creases":kind==="gel"?"Press out air gaps":"Tap out bubbles";
+ $("cap").textContent=holder==="foil"?"Fold and seal foil":holder==="sandwich"?"Screw cell closed":holder==="tank"?"Put on PTFE caps":"Put on PTFE cap";
+ $("volume").textContent=(!v||empty?"":cut?(cell.vol?(cell.vol>=unit?"Large piece in place":"Small piece in place"):"Nothing in place yet"):kind==="powder"?(cell.vol>=unit?"Window covered":"Window not covered")+(cell.loose?", loosely packed":""):cell.vol+" µL")+(cell.capped?" · closed":"")+(cell.wiped?" · wiped":"");
+ $("addS").disabled=$("addL").disabled=!v||empty||cell.capped;
+ $("settle").disabled=!cell.loose||(cell.capped&&holder!=="foil");
+ $("cap").disabled=!v||cell.capped;
+ $("wipe").hidden=holder==="foil";$("wipe").disabled=!v||cell.wiped;
+ $("discard").disabled=$("rack").disabled=!v;
+ pathAdvice();
+
+ $("todo").innerHTML="";
+ var made=rack.concat(Object.keys(slots).map(function(k){return slots[k]}));
+ VIALS.forEach(function(x){if(x.kind==="empty")return;
+  var li=el("li",x.name+(x.sample?"":" (background)"));if(made.some(function(c){return c.id===x.id}))li.className="done";$("todo").appendChild(li)});
+ $("todo").appendChild(el("li","Matching empty holders"));
+
+ $("rackList").innerHTML="";
+ if(!rack.length)$("rackList").appendChild(el("span","Nothing in the rack yet.","mute"));
+ rack.forEach(function(c){
+  var b=btn("",function(){held=held===c?null:c;render()});b.className="chip drag";
+  b.appendChild(mini(c));b.appendChild(document.createTextNode(vial(c.id).name+" · "+desc(c)));
+  b.setAttribute("aria-pressed",String(held===c));draggable(b,c,null);$("rackList").appendChild(b)});
+ $("topup").hidden=!held;
+ var keys=Object.keys(slots);
+ $("loadedList").textContent=keys.length?keys.map(function(k){var c=slots[k];return k+": "+vial(c.id).name+" ("+desc(c)+")"}).join(" · "):"Nothing loaded yet.";
+ renderChanger()}
+
+/* position names count down to A at the right-hand end of each deck: e.g. TT ... AT */
+function perDeck(row){return blocks[row].reduce(function(n,t){return n+HOLDERS[t].per},0)}
+function posName(row,n){return String.fromCharCode(65+perDeck(row)-n)+row.charAt(0)}
+function renderChanger(){
+ $("changer").innerHTML="";
+ ROWS.forEach(function(row){
+  var picks=el("div",null,"picks");picks.appendChild(el("span"));
+  var deck=el("div",null,"deck");deck.appendChild(el("strong",row));var n=0;
+  var occupied=Object.keys(slots).some(function(k){return k.charAt(1)===row.charAt(0)});
+  for(var k=0;k<BLOCKS;k++)(function(k){
+   var type=blocks[row][k],sel=el("select");
+   Object.keys(HOLDERS).forEach(function(t){if(HOLDERS[t].anyBlock)return;var o=el("option",HOLDERS[t].name+" block ("+HOLDERS[t].per+")");o.value=t;sel.appendChild(o)});
+   sel.value=type;sel.disabled=occupied;sel.title=occupied?"Empty this deck to change its blocks":"";
+   sel.setAttribute("aria-label",row+" deck, block "+(k+1));
+   sel.onchange=function(){blocks[row][k]=sel.value;done()};picks.appendChild(sel);
+   var block=el("div",null,"block");
+   for(var j=0;j<HOLDERS[type].per;j++)(function(key){
+    var c=slots[key];
+    var b=btn("",function(){
+     if(held)place(held,null,key);else if(c)toRack(key);
+     else say("loadMsg","Drag a holder here, or select one from your rack first.",true)});
+    b.setAttribute("data-slot",key);b.setAttribute("data-type",type);b.appendChild(mini(c));b.appendChild(el("span",key));
+    var label=key+": "+(c?vial(c.id).name+", "+desc(c):"empty "+HOLDERS[type].short+" position");
+    b.setAttribute("aria-label",label);b.title=label;
+    if(c){b.className="drag";draggable(b,c,key)}
+    block.appendChild(b)})(posName(row,++n));
+   deck.appendChild(block)})(k);
+  $("changer").appendChild(picks);$("changer").appendChild(deck)})}
+
+/* ---- loading and dragging ---- */
+function done(){held=null;$("result").innerHTML="";render()}
+function slotType(key){return document.querySelector('[data-slot="'+key+'"]').getAttribute("data-type")}
+function place(c,from,to){
+ if(to===from){done();return}
+ if(slots[to]){say("loadMsg",to+" is already occupied.",true);done();return}
+ var need=c.holder;
+ if(!HOLDERS[need].anyBlock&&slotType(to)!==need){say("loadMsg","A "+HOLDERS[c.holder].name.toLowerCase()+" needs a "+HOLDERS[need].short+" block. Change one of the blocks, or choose another position.",true);done();return}
+ if(!covered(c)){say("loadMsg",vial(c.id).name+" does not cover the window, so the beam would miss part of the sample. Take it back to the bench and add more.",true);held=c;render();return}
+ if(from)delete slots[from];else rack.splice(rack.indexOf(c),1);
+ slots[to]=c;say("loadMsg","Loaded into "+to+".");done()}
+function toRack(key){rack.push(slots[key]);delete slots[key];say("loadMsg","Removed from "+key+".");done()}
+var dragged=false;
+function draggable(node,c,from){
+ node.addEventListener("pointerdown",function(e){
+  if(e.button)return;
+  var x=e.clientX,y=e.clientY,ghost=null,over=null;dragged=false;
+  function target(ev){var t=document.elementFromPoint(ev.clientX,ev.clientY);return t&&t.closest("[data-slot],#rackList")}
+  function move(ev){
+   if(!ghost){if(Math.hypot(ev.clientX-x,ev.clientY-y)<6)return;dragged=true;ghost=el("div",null,"ghost");ghost.appendChild(mini(c));document.body.appendChild(ghost)}
+   ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+   if(over)over.classList.remove("over");over=target(ev);if(over&&over.hasAttribute("data-slot"))over.classList.add("over")}
+  function end(ev){
+   removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);
+   if(!ghost)return;
+   ghost.remove();if(over)over.classList.remove("over");
+   var t=ev.type==="pointerup"&&target(ev);
+   if(t&&t.hasAttribute("data-slot"))place(c,from,t.getAttribute("data-slot"));
+   else if(t&&from)toRack(from);
+   setTimeout(function(){dragged=false},0)}
+  addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end)})}
+addEventListener("click",function(e){if(dragged){e.stopPropagation();e.preventDefault()}},true);
+
+/* ---- bench actions ---- */
+function add(large){
+ var kind=vial(cell.id).kind,unit=HOLDERS[holder].fill[path];
+ if(kind==="film"||kind==="gel"){cell.vol=large?unit:Math.round(unit/2);cell.loose=true;say("fillMsg","")}
+ else{var n=Math.round(unit/(large?2:5));
+  if(cell.vol+n>unit*1.6){say("fillMsg","That would overflow the cell.",true);return}
+  cell.vol+=n;
+  if(kind==="powder")cell.loose=true;else if(large)cell.loose=true;
+  say("fillMsg",kind==="liquid"&&large?"Pipetting quickly has trapped a bubble.":"",kind==="liquid"&&large)}
+ cell.wiped=false;render()}
+$("addS").onclick=function(){add(false)};$("addL").onclick=function(){add(true)};
+$("settle").onclick=function(){cell.loose=false;say("fillMsg",holder==="foil"?"Creases smoothed: the foil is flat.":"Done.");render()};
+$("cap").onclick=function(){cell.capped=true;
+ if(holder==="foil"&&vial(cell.id).kind==="film"){cell.loose=true;say("fillMsg","Folding has creased the foil. Smooth out the creases so it lies flat.",true)}
+ render()};
+$("wipe").onclick=function(){cell.wiped=true;say("fillMsg","Windows clean.");render()};
+$("discard").onclick=function(){cell=fresh();say("fillMsg","Discarded.");render()};
+$("rack").onclick=function(){
+ var c=current(),v=vial(c.id),problems=[];
+ if(mismatch())problems.push(mismatch().replace(/\.$/,""));
+ if(v.kind!=="empty"&&c.vol===0)problems.push("there is no sample in it");
+ if(v.kind==="liquid"&&c.vol>min(c)*OVER)problems.push("it is over-filled");
+ if(cell.loose)problems.push(v.kind==="powder"?"the powder is not packed":v.kind==="film"?"the foil is creased":v.kind==="gel"?"there are air gaps":"there is a bubble");
+ if(!cell.capped)problems.push("it is not closed");
+ if(holder!=="foil"&&!cell.wiped)problems.push("the windows have not been wiped");
+ if(problems.length){say("fillMsg","Not ready: "+problems.join("; ")+".",true);return}
+ rack.push(c);cell=fresh();say("fillMsg","Added to your rack.");render()};
+$("topup").onclick=function(){
+ if(!held)return;
+ if(cell.id){say("loadMsg","Finish or discard the sample on the bench first.",true);return}
+ holder=held.holder;path=held.path;cell=fresh();cell.id=held.id;cell.vol=held.vol;
+ rack.splice(rack.indexOf(held),1);say("loadMsg","");say("fillMsg","Opened. Add more, then close and clean again.");done();$("fill").scrollIntoView({behavior:"smooth"})};
+
+/* ---- final check ---- */
+function setup(){
+ var keys=[];ROWS.forEach(function(r){for(var n=1;n<=perDeck(r);n++){var k=posName(r,n);if(slots[k])keys.push(k)}});
+ var loaded=keys.map(function(k){return slots[k]}),issues=[];
+ function has(id,like){return loaded.some(function(c){return c.id===id&&c.holder===like.holder&&c.path===like.path})}
+ VIALS.forEach(function(v){if(v.sample&&!loaded.some(function(c){return c.id===v.id}))issues.push(v.name+" is not loaded.")});
+ loaded.forEach(function(c){var v=vial(c.id);
+  if(v.bg&&!has(v.bg,c))issues.push(v.name+" needs a "+vial(v.bg).name+" background in a "+desc(c)+" holder.");
+  if(v.sample&&!has("empty",c))issues.push("Load an empty "+desc(c)+" holder.")});
+ issues=issues.filter(function(x,i){return issues.indexOf(x)===i});
+ return {keys:keys,issues:issues}}
+function list(box,title,items){
+ box.innerHTML="";box.appendChild(el("p",title,"bad"));
+ var ul=el("ul");items.forEach(function(x){ul.appendChild(el("li",x))});box.appendChild(ul)}
+$("checkBtn").onclick=function(){
+ var r=setup(),out=$("result");
+ if(r.issues.length){list(out,"Not quite ready:",r.issues);return}
+ out.innerHTML="";out.appendChild(el("p","Setup complete. Now fill in the SANS script generator below."))};
+
+/* ---- SANS script generator ---- */
+var COLS=["POSITION","TRANS","TRANS_WAIT","SANS","SANS_WAIT","SAMPLE_ID","THICKNESS"];
+function addRow(){
+ var tr=el("tr");
+ COLS.forEach(function(c){var td=el("td"),i=el("input");i.setAttribute("data-col",c);i.setAttribute("aria-label",c+", row "+($("gridBody").children.length+1));
+  if(c.indexOf("_WAIT")>0)i.value="Microamp-hours";
+  i.oninput=function(){i.classList.remove("err");$("scriptOut").innerHTML="";$("time").textContent="–"};
+  td.appendChild(i);tr.appendChild(td)});
+ $("gridBody").appendChild(tr)}
+function newTable(){$("gridBody").innerHTML="";$("scriptOut").innerHTML="";$("time").textContent="–";for(var i=0;i<12;i++)addRow()}
+(function(){var tr=el("tr");COLS.forEach(function(c){tr.appendChild(el("th",c))});$("gridHead").appendChild(tr)})();
+function readRows(){
+ return [].map.call($("gridBody").children,function(tr){var r={inputs:{}};
+  [].forEach.call(tr.querySelectorAll("input"),function(i){var c=i.getAttribute("data-col");r[c]=i.value.trim();r.inputs[c]=i;i.classList.remove("err")});return r})
+ .filter(function(r){return r.POSITION||r.SAMPLE_ID||r.TRANS||r.SANS||r.THICKNESS})}
+function allPositions(){var a=[];ROWS.forEach(function(r){for(var n=1;n<=perDeck(r);n++)a.push(posName(r,n))});return a}
+function isBeam(id){return /(empty|direct)[ _\/]*(direct[ _]*)?beam/i.test(id)}
+function validate(rows){
+ var errs=[],seen={},known=allPositions();
+ function bad(r,i,col,msg){r.inputs[col].classList.add("err");errs.push("Row "+(i+1)+": "+msg)}
+ if(!rows.length)return ["The table is empty."];
+ rows.forEach(function(r,i){
+  var p=r.POSITION.toUpperCase(),c=slots[p],beam=isBeam(r.SAMPLE_ID);
+  if(known.indexOf(p)<0)bad(r,i,"POSITION","enter a position that exists on the changer.");
+  else if(seen[p])bad(r,i,"POSITION",p+" is listed twice.");
+  else if(beam&&c)bad(r,i,"POSITION","EmptyBeam needs a position with nothing in it.");
+  else if(!beam&&!c)bad(r,i,"POSITION","nothing is loaded in "+p+".");
+  seen[p]=true;
+  ["TRANS","SANS"].forEach(function(k){if(!(+r[k]>0))bad(r,i,k,k+" needs a number above zero.")});
+  ["TRANS_WAIT","SANS_WAIT"].forEach(function(k){if(r[k]!=="Microamp-hours")bad(r,i,k,k+" should be Microamp-hours.")});
+  if(!r.SAMPLE_ID)bad(r,i,"SAMPLE_ID","give the sample an ID.");
+  else if(/['\\{}]/.test(r.SAMPLE_ID))bad(r,i,"SAMPLE_ID","do not use quotes, backslashes or curly brackets in the ID.");
+  if(!(+r.THICKNESS>0))bad(r,i,"THICKNESS","enter the thickness in mm.");
+  else if(c&&c.path&&+r.THICKNESS!==c.path)bad(r,i,"THICKNESS",p+" has a "+c.path+" mm path length.")});
+ return errs}
+/* good practice that is pointed out but never stops the script being written */
+function reminders(rows){
+ var seen=rows.map(function(r){return r.POSITION.toUpperCase()}),notes=[];
+ setup().keys.forEach(function(k){if(seen.indexOf(k)<0)notes.push(k+" is loaded ("+vial(slots[k].id).name+") but not in the table.")});
+ if(!rows.some(function(r){return isBeam(r.SAMPLE_ID)}))notes.push("There is no EmptyBeam row.");
+ return notes.concat(setup().issues)}
+function estimate(rows){
+ var ds=+$("doSans").value,dt=+$("doTrans").value,rate=+$("rate").value;
+ if(!rows.length||!(rate>0))return null;
+ var counts=0;rows.forEach(function(r){counts+=(+r.SANS||0)*ds+(+r.TRANS||0)*dt});
+ var t=Math.round(counts/rate*3600+rows.length*(ds+dt)*(+$("move").value));
+ return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(function(n){return (n<10?"0":"")+n}).join(":")}
+$("calc").onclick=function(){$("time").textContent=estimate(readRows())||"–"};
+/* the order of the runs, as blocks that each become one "for" loop */
+function plan(rows){
+ var kinds=[["SANS",+$("doSans").value],["TRANS",+$("doTrans").value]];
+ if($("order").value.indexOf("TRANS first")>0)kinds.reverse();
+ var blocks=[];
+ kinds.forEach(function(k){
+  if(!(k[1]>0))return;
+  /* "Loop over each run" repeats each row in turn; otherwise the whole set is repeated */
+  ($("loop").checked?rows.map(function(r){return [r]}):[rows]).forEach(function(group){blocks.push({kind:k[0],times:Math.floor(k[1]),rows:group})})});
+ return blocks}
+function runOrder(rows){
+ var steps=[];
+ plan(rows).forEach(function(b){for(var n=0;n<b.times;n++)b.rows.forEach(function(r){
+  steps.push(b.kind+": "+r.POSITION.toUpperCase()+" "+r.SAMPLE_ID+", "+r[b.kind]+" "+r[b.kind+"_WAIT"]+", "+r.THICKNESS+" mm")})});
+ return steps}
+function two(n){return (n<10?"0":"")+n}
+function scriptName(){
+ var n=$("sname").value.trim().replace(/\W+/g,"_")||"Training_script";
+ return /^\d/.test(n)?"s_"+n:n}
+function pyScript(rows){
+ var d=new Date(),name=scriptName(),aperture={SANS:$("a6s").value,TRANS:$("a6t").value};
+ var out=["# Script created by SANSScript (training version) at "+two(d.getDate())+"/"+two(d.getMonth()+1)+"/"+d.getFullYear()+" "+two(d.getHours())+":"+two(d.getMinutes())+":"+two(d.getSeconds()),
+  "","import sys","from genie_python import genie as g, BLOCK_NAMES as b",
+  'sys.path.append(r"c:\\instrument\\scripts")',
+  "from instrument.sans2d import * # pylint: disable=wildcard-import, unused-wildcard-import",
+  "","def "+name+"():",
+  "    g.change_sample_par('Width', '"+(+$("width").value)+"')",
+  "    g.change_sample_par('height', '"+(+$("height").value)+"')",
+  "    g.change_sample_par('Geometry', '"+$("geom").value+"')",
+  "    ","    "];
+ plan(rows).forEach(function(b){
+  out.push("    for i in range("+b.times+"):");
+  b.rows.forEach(function(r){
+   var sans=b.kind==="SANS";
+   out.push("        do_"+b.kind.toLowerCase()+"(title='{"+r.SAMPLE_ID+"}',pos='"+r.POSITION.toUpperCase()+"', uamps="+(+r[b.kind])+", thickness="+(+r.THICKNESS)+(sans?", dae='event'":"")+", aperture='"+aperture[b.kind].split(" ")[0].toLowerCase()+"')");
+   out.push("        ")})});
+ return out.join("\n")+"\n"}
+var fileUrl=null;
+function show(write){
+ var rows=readRows(),out=$("scriptOut"),errs=validate(rows);
+ if(!errs.length&&!plan(rows).length)errs=["Set Do SANS or Do TRANS to at least 1."];
+ if(errs.length){list(out,write?"Script not written. Fix these first:":"Fix these first:",errs);return}
+ out.innerHTML="";$("time").textContent=estimate(rows)||"–";
+ if(write){
+  var code=pyScript(rows),a=el("a","Download "+scriptName()+".py");
+  out.appendChild(el("h3","Script written"));
+  if(fileUrl)URL.revokeObjectURL(fileUrl);
+  fileUrl=URL.createObjectURL(new Blob([code],{type:"text/x-python"}));
+  a.href=fileUrl;a.download=scriptName()+".py";a.style.color="var(--accent)";
+  out.appendChild(a);out.appendChild(el("pre",code));return}
+ out.appendChild(el("h3","Your table looks good. This is the run order:"));
+ var ol=el("ol");runOrder(rows).forEach(function(x){ol.appendChild(el("li",x))});out.appendChild(ol);
+ var notes=reminders(rows);
+ if(notes.length){var d=el("div",null,"warn");d.appendChild(el("p","Before running this on a real experiment, check:"));
+  var ul=el("ul");notes.forEach(function(x){ul.appendChild(el("li",x))});d.appendChild(ul);out.appendChild(d)}}
+$("preview").onclick=function(){show(false)};
+$("write").onclick=function(){show(true)};
+(function(){var d=new Date();$("sname").value="Training_4m_"+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())})();
+["order","doSans","doTrans","loop","a6s","a6t","geom","height","width","sname"].forEach(function(id){$(id).addEventListener("input",function(){$("scriptOut").innerHTML=""})});
+$("addRow").onclick=addRow;$("newTable").onclick=newTable;
+
+$("reset").onclick=function(){reset();newTable()};
+
+reset();newTable();
+})();
+</script>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+/* ===== tooltips for the script generator: edit the wording here ===== */
+(function(){
+var TIPS={
+ newTable:"Clears the table and starts a new, empty one.",
+ sname:"Name of the script. It is used for the Python function and the .py file.",
+ order:"Whether the SANS (scattering) runs or the TRANS (transmission) runs come first.",
+ doSans:"How many times the SANS measurements are repeated.",
+ doTrans:"How many times the transmission measurements are repeated.",
+ loop:"Unticked: the whole table is run through, then repeated. Ticked: each row is repeated before moving to the next.",
+ a6s:"A6 aperture used for the SANS runs. Medium is 12 mm.",
+ a6t:"A6 aperture used for the transmission runs. Medium is 12 mm.",
+ geom:"Shape of the illuminated sample, saved with the run and used in data reduction.",
+ height:"Sample height in mm, saved with the run. Here it matches the 8 mm beam.",
+ width:"Sample width in mm, saved with the run. Here it matches the 8 mm beam.",
+ mode:"Events mode records each detected neutron with its time, so data can be re-binned or sliced later.",
+ timeHead:"A rough guide to how long the script will take: counting time plus time spent moving.",
+ rate:"Expected proton current on the target in µA per hour. It converts µAh into time.",
+ move:"Time allowed for moving and setting up before each run, in seconds.",
+ time:"Total estimate in hours:minutes:seconds.",
+ calc:"Works out the estimated script time from the table and settings.",
+ addRow:"Adds an empty row to the table.",
+ preview:"Checks the table and shows the order of the runs, without writing a file.",
+ write:"Creates the Python script from the table and settings, ready to download.",
+ POSITION:"Sample changer position, for example AT or CB.",
+ TRANS:"How long to count the transmission measurement. Transmission is the fraction of the beam that passes through the sample.",
+ TRANS_WAIT:"Units for the TRANS value. Microamp-hours measure proton charge delivered to the target, not clock time.",
+ SANS:"How long to count the scattering measurement.",
+ SANS_WAIT:"Units for the SANS value (Microamp-hours).",
+ SAMPLE_ID:"A clear, unique name for the sample. It becomes the run title.",
+ THICKNESS:"Sample path length in mm. It is needed to put the data on an absolute scale."
+};
+var tip=document.getElementById("tip"),on=null;
+/* the tooltip belongs to the small i only */
+function icon(key,name){
+ var i=document.createElement("span");i.className="info";i.textContent="ⓘ";i.tabIndex=0;
+ i.setAttribute("data-tip",TIPS[key]);i.setAttribute("role","note");i.setAttribute("aria-label",name+": "+TIPS[key]);
+ i.addEventListener("click",function(e){e.preventDefault()});
+ return i}
+Object.keys(TIPS).forEach(function(k){
+ var e=document.getElementById(k);if(!e)return;
+ var label=e.closest(".settings label");
+ if(label)label.insertBefore(icon(k,label.firstChild.textContent.trim()),label.firstChild.nextSibling);
+ else e.after(icon(k,e.textContent))});
+[].forEach.call(document.querySelectorAll("#gridHead th"),function(th){var k=th.textContent;th.appendChild(icon(k,k))});
+[].forEach.call(document.querySelectorAll(".settings h3"),function(h){if(/Estimated/.test(h.textContent))h.appendChild(icon("timeHead",h.textContent))});
+function hide(){tip.hidden=true;on=null}
+function show(e){
+ var t=e.target.closest&&e.target.closest("[data-tip]");
+ if(!t){hide();return}
+ if(t===on)return;on=t;tip.textContent=t.getAttribute("data-tip");tip.hidden=false;
+ var r=t.getBoundingClientRect(),x=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8)),y=r.bottom+8;
+ if(y+tip.offsetHeight>innerHeight)y=r.top-tip.offsetHeight-8;
+ tip.style.left=x+"px";tip.style.top=y+"px"}
+addEventListener("pointerover",show);addEventListener("focusin",show);addEventListener("focusout",hide);
+addEventListener("scroll",hide,true);addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
+})();
+</script>
+<script>
+/* ---------- theme ---------- */
+(function(){var r=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)');
+function dark(){var t=r.dataset.theme;return t?t==='dark':m.matches}
+function label(){var d=dark();document.getElementById('themeIcon').textContent=d?'☀️':'🌙';document.getElementById('themeLabel').textContent=d?'Light mode':'Dark mode'}
+document.getElementById('theme').addEventListener('click',function(){r.dataset.theme=dark()?'light':'dark';label();window.dispatchEvent(new Event('themechange'))});
+m.addEventListener('change',label);label()})();
+
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
