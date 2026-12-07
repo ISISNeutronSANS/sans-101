@@ -51,12 +51,15 @@ section>p+.box{margin-top:0}
 /* the sample changer and script table need more room than the text column */
 @media(min-width:1041px){.wide{width:min(1360px,100vw - 40px);margin-inline:calc(50% - min(680px,50vw - 20px))}}
 .flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.msg{min-height:1.6em;margin:10px 0 0}.bad{color:var(--accent2);font-weight:500}
+.msg{min-height:1.6em;margin:10px 0 0;white-space:pre-line}.bad{color:var(--accent2);font-weight:500}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 [hidden]{display:none!important}footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
 canvas{display:block;width:100%;max-width:440px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
 input[type=range]{width:220px;vertical-align:middle;padding:0}
+/* breathing room around the characterisation plots and the question below them */
+#mBody canvas{margin:16px 0 8px}
+#verdict h3:first-child{margin-top:24px}
 </style>
 </head>
 <body>
@@ -66,27 +69,33 @@ input[type=range]{width:220px;vertical-align:middle;padding:0}
 <button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
 <header>
 <h1>Prepare a sample</h1>
-<p class="lede">Make a sample, then characterise it before it goes anywhere near a beamline. How carefully you prepare it changes what you measure.</p>
+<p class="lede">We start this course by preparing and performing pre-characterisation on our samples, this is an extremely important step as it can guide the entire experiment! There are a few different pre-characterisation techniques you can use to assess the quailty of your samples - a few are used in the practical, but you can find more <a href="../before_you_apply.html#existing" target="_blank" rel="noopener noreferrer"><strong>here</strong></a>.</p>
 </header>
 <main>
 <section id="choose" style="border-top:0;padding-top:0">
 <h2>1. Choose a sample</h2>
+<p><a style="color: var(--accent);">Choose a sample type to prepare and characterise - each vary slightly so feel free to have a go with all the different types.</a></p>
 <div class="box"><div class="flex" id="samples"></div></div>
 </section>
 <section id="make" hidden>
-<h2>2. Prepare it</h2><p id="brief"></p>
+<h2>2. Prepare it</h2>
+<p><a style="color: var(--accent);">Here, you can prepare your chosen sample type - with some care to ensure things like polydispersity is low and the particle size falls inside our expected Q-range for SANS.</a></p>
+<p id="brief"></p>
 <div class="box two"><div><canvas id="bench" width="440" height="300" role="img"></canvas></div>
 <div><div id="controls"></div><p class="msg" id="makeMsg" aria-live="polite"></p></div></div>
 </section>
 <section id="measure" hidden>
-<h2 id="mTitle"></h2><p id="mBrief"></p>
+<h2 id="mTitle"></h2>
+<p><a style="color: var(--accent);">This step involves a relevant pre-characterisation step to give us a starting point for SANS - have a look to see how successful your sample preparation was!</a></p>
+<p id="mBrief"></p>
 <div class="box"><div id="mBody"></div><div id="verdict" aria-live="polite"></div></div>
 </section>
 <section id="summary" hidden>
 <h2>4. What this tells you for SANS</h2>
+<p><a style="color: var(--accent);">You spent time meticulously preparing your samples, but how does that help you with your SANS measurements?</a></p>
 <p id="progress" aria-live="polite"></p>
 <div class="box" id="sumBox" hidden><div style="overflow-x:auto"><table id="sumTable" style="min-width:640px"></table></div>
-<p style="margin-bottom:0">Pre-characterisation helps you decide whether a sample is worth beamtime, how to prepare and load it, and where to start your analysis. It does not replace the SANS measurement.</p></div>
+<p style="margin-bottom:0">Pre-characterisation helps you decide whether a sample is worth beamtime, whether there are differences between samples, and where to start your analysis. It does not replace the SANS measurement, but assists it!</p></div>
 </section>
 </main>
 <footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">This is a training illustration: follow your instrument scientist's instructions on the beamline.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
@@ -106,7 +115,7 @@ var S={
  gel:{name:"Hydrogel",brief:"Spread the precursor solution evenly in the mould, then cure it with UV light.",method:"Microscopy"},
  powder:{name:"Powder",brief:"Grind the powder with a pestle and mortar until the grains are fine and even.",method:"Microscopy"},
  lipo:{name:"Liposomes",brief:"Push the lipid suspension back and forth through a 100 nm membrane. It starts in the left syringe.",method:"DLS"},
- surf:{name:"Surfactant solution",brief:"Make about 5 g of a 1 wt% solution: weigh the powder, weigh the water, then add the water to the powder.",method:"SAXS"}
+ surf:{name:"Surfactant solution",brief:"Make ~ 5 g of a 1 wt% solution: weigh the powder, weigh the water, then add the water to the powder.",method:"SAXS"}
 };
 var sds=false,key,st,redraw=function(){},plots=function(){};
 
@@ -132,14 +141,14 @@ function disc(c,x,y,r,f){c.beginPath();c.arc(x,y,r,0,6.283);c.fillStyle=f;c.fill
 
 var BUILD={
 gel:function(box){
- var spread=btn("Spread once",function(){st.spread++;say("makeMsg",st.spread<4?"The solution is still uneven.":"The layer looks level.");redraw()});
+ var spread=btn("Spread precursor once",function(){st.spread++;say("makeMsg",st.spread<4?"\nThe precursor is still uneven.":"\nThe precursor looks level.");redraw()});
  var t=el("input");t.type="range";t.min=0;t.max=120;t.value=30;var out=el("span","30 s");
  t.oninput=function(){out.textContent=t.value+" s"};
  var lab=el("label","UV exposure ");lab.appendChild(t);lab.appendChild(out);
  var cure=btn("Switch on UV",function(){
-  st.uv=+t.value;if(!st.uv){say("makeMsg","Set an exposure time first.",true);return}
-  spread.disabled=true;say("makeMsg","Exposed for "+st.uv+" s. You can expose it again with a new time, which replaces this one in the simulation.");redraw()});
- box.appendChild(row(spread));box.appendChild(row(lab));box.appendChild(row(cure,finishButton("Take to the microscope",function(){return st.uv?"":"It is still a liquid. Cure it first."})));
+  st.uv=+t.value;if(!st.uv){say("makeMsg","\nExposure time must be greater than 0 s.",true);return}
+  spread.disabled=true;say("makeMsg","\nExposed for "+st.uv+" s.\n\nYou can expose it again with a new time, which replaces this one in the simulation.");redraw()});
+ box.appendChild(row(spread));box.appendChild(row(lab));box.appendChild(row(cure,finishButton("Take to the microscope",function(){return st.uv?"":"\nIt is still in the liquid precursor state - you need to cure it first!"})));
  redraw=function(){var c=ctx(),i,x;
   c.strokeRect(70,150,300,80);
   var bump=Math.max(0,4-st.spread)*11;
@@ -151,23 +160,26 @@ gel:function(box){
   c.fillText(st.uv?"Exposed "+st.uv+" s":"Liquid precursor in mould",220,262)}},
 
 powder:function(box){
- function grind(n){st.grinds+=n;say("makeMsg",st.grinds<15?"Large lumps remain.":st.grinds<40?"Finer, but you can still feel some grit.":"It looks fine and smooth. Looks can mislead, so check it.");redraw()}
- box.appendChild(row(btn("Grind (5 circles)",function(){grind(5)}),btn("Grind hard (20 circles)",function(){grind(20)})));
- box.appendChild(row(finishButton("Take to the microscope",function(){return st.grinds?"":"You have not ground it yet."})));
+ function grind(n){st.grinds+=n;say("makeMsg",st.grinds<15?"\nLarge lumps of powder remain.":st.grinds<40?"\nFiner, but you can still see some grit.":"\nThe powder seems fine and smooth, but looks can mislead, lets check it with the microscope.");redraw()}
+ box.appendChild(row(btn("Grind (5 times)",function(){grind(5)}),btn("Grind hard (20 times)",function(){grind(20)})));
+ box.appendChild(row(finishButton("Take to the microscope",function(){return st.grinds?"":"\nYou have not ground it yet."})));
  redraw=function(){var c=ctx(),r=rng(7),i;
-  c.beginPath();c.moveTo(80,140);c.quadraticCurveTo(220,330,360,140);c.stroke();
-  var size=Math.max(2.5,18*Math.exp(-st.grinds/22)),n=Math.min(500,Math.round(1800/(size*size))+40);
-  for(i=0;i<n;i++){var x=(r()-.5)*190,y=r()*(48-x*x/260);disc(c,220+x,226-y,size*(.4+r()*.8),r()<.5?"#c9b28a":"#a98f62")}
-  c.save();c.translate(250+Math.sin(st.grinds)*30,150);c.rotate(.5);c.fillStyle="#d8dde1";c.fillRect(-10,-100,20,110);disc(c,0,16,20,"#d8dde1");c.restore();
-  c.fillStyle=css("--ink");c.fillText(st.grinds+" grinding circles",220,275)}},
+  var MX=220,MY=140,RX=175,RY=110;
+  c.lineWidth=3;c.beginPath();c.ellipse(MX,MY,RX,RY,0,0,Math.PI);c.stroke();c.lineWidth=2;
+  var size=Math.max(2.5,18*Math.exp(-st.grinds/22)),n=Math.min(1400,Math.round(9000/(size*size))+20);
+  for(i=0;i<n;i++){var rad=size*(.4+r()*.8),col=r()<.5?"#c9b28a":"#a98f62",k,x,y,dx,dy;
+   for(k=0;k<30;k++){x=MX+(r()*2-1)*RX;y=MY+r()*RY;dx=(x-MX)/(RX-rad-2);dy=(y-MY)/(RY-rad-2);
+    if(dx*dx+dy*dy<=1&&y>=195+30*Math.pow((x-MX)/RX,2)){disc(c,x,y,rad,col);break}}}
+  c.save();c.translate(250+Math.sin(st.grinds)*30,170);c.rotate(.5);c.fillStyle="#d8dde1";c.fillRect(-10,-100,20,110);disc(c,0,16,20,"#d8dde1");c.restore();
+  c.fillStyle=css("--ink");c.fillText("ground "+st.grinds+" times",220,275)}},
 
 lipo:function(box){
  function push(from){
   var at=st.passes%2?"right":"left";
-  if(from!==at){say("makeMsg","That syringe is empty. Push from the "+at+".",true);return}
-  st.passes++;say("makeMsg","Pass "+st.passes+" complete.");redraw()}
+  if(from!==at){say("makeMsg","\nThe "+from+" syringe is empty, try pushing from the "+at+".",true);return}
+  st.passes++;say("makeMsg","\nPass "+st.passes+" complete.");redraw()}
  box.appendChild(row(btn("Push left → right",function(){push("left")}),btn("Push right → left",function(){push("right")})));
- box.appendChild(row(finishButton("Take to DLS",function(){return st.passes?"":"Nothing has been through the membrane yet."})));
+ box.appendChild(row(finishButton("Take to DLS",function(){return st.passes?"":"\nNothing has been through the membrane yet."})));
  redraw=function(){var c=ctx(),right=st.passes%2,r=rng(11);
   [[30,!right],[250,right]].forEach(function(p){
    c.strokeRect(p[0],125,160,50);
@@ -226,31 +238,30 @@ function micro(box,drawField,after){
   var c=cv.getContext("2d");c.fillStyle="#c9d1d6";c.fillRect(0,0,440,330);drawField(c,f);
   c.fillStyle="#111";c.fillRect(340,305,80,5);c.font="13px sans-serif";c.textAlign="center";c.fillText("50 µm",380,298);
   if(!seen[f]){seen[f]=1;n++}
-  if(n<3)note.textContent="Fields viewed: "+n+". Look at at least 3 before deciding.";else{note.textContent="Compare size and spacing within and between fields.";if(!$("verdict").firstChild){after();complete(key)}}});r.appendChild(b)});
+  if(n<3)note.textContent="Fields viewed: "+n+". \nYou should look at at least 3 before deciding.";else{note.textContent="Compare size and spacing within and between fields.";if(!$("verdict").firstChild){after();complete(key)}}});r.appendChild(b)});
  box.appendChild(r);box.appendChild(cv);box.appendChild(note);r.firstChild.click()}
 
 var MEASURE={
 gel:function(box){
- $("mBrief").textContent="Look at several places across the gel. Is its structure reasonably monodisperse, with similar pore sizes everywhere? (Simulated images.)";
+ $("mBrief").textContent="Look at several places across the gel. Is its structure reasonably monodisperse, with similar pore sizes everywhere? (These are simulated images)";
  var thin=st.spread<4,under=st.uv<45,over=st.uv>90,good=!thin&&!under&&!over;
  micro(box,function(c,f){var r=rng(100+f*13),x,y,uneven=thin&&f%2===0;
   for(y=10;y<340;y+=34)for(x=10;x<450;x+=34){
    var s=11*(1+gauss(r)*(under?.45:.08));if(uneven)s*=.55;if(over&&r()<.12)s=2;
    disc(c,x+(r()-.5)*8,y+(r()-.5)*8,Math.max(2,Math.min(24,s)),under?"#8fa6b2":"#6d8796")}},
  function(){conclude("Is the structure reasonably monodisperse?",["Yes","No"],good?0:1,
-  (good?"Pore size is similar within and between fields. ":(thin?"Some fields differ from others because the layer was spread unevenly. ":"")+(under?"Pore sizes vary widely: the gel was under-cured. ":"")+(over?"Some pores have nearly closed up: here, too long under UV. ":"")+"Make it again and change your method. ")+"Microscopy only checks length scales it can resolve. A gel can look even here and still vary at the nanoscale, which is where scattering helps.")})},
-
+  (good?"Pore size is similar within and across fields – suggesting good homogeneity. ":(thin?"Some fields differ from others because the layer was spread unevenly. ":"")+(under?"Pore sizes vary widely, due to the gel being under-cured. ":"")+(over?"Some pores have nearly closed up here, due to too long curing under UV. ":"")+" You should try making it again and change your method. ")+"Note: microscopy only checks length scales it can resolve, a gel can look even here and still vary at the nanoscale, which is where scattering helps.")})},
 powder:function(box){
- $("mBrief").textContent="Look at several areas of the slide. Are the grains reasonably similar in size? (Simulated images.)";
+ $("mBrief").textContent="Look at several areas of the slide. Are the grains reasonably similar in size? (These are simulated images)";
  var good=st.grinds>=40;
  micro(box,function(c,f){var r=rng(300+f*17),i,mean=Math.max(7,32*Math.exp(-st.grinds/28)),spread=good?.12:.55;
   for(i=0;i<Math.min(220,9000/(mean*mean));i++){var x=r()*440,y=r()*330,s=Math.max(2,mean*(1+gauss(r)*spread)),k;
    c.beginPath();for(k=0;k<7;k++){var a=k*.898,q=s*(.8+r()*.4);c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath();c.fillStyle="#9c8157";c.fill();c.strokeStyle="#5d4a2c";c.stroke()}},
  function(){conclude("Is the powder reasonably monodisperse?",["Yes","No"],good?0:1,
-  good?"The grains are similar in size in every field.":"There is a wide mix of grain sizes. Grind for longer and check again.")})},
+  good?"The grains are similar in size across the fields - the powder has been ground enough.":"There is a wide mix of grain sizes, try grinding for longer and check again.")})},
 
 lipo:function(box){
- $("mBrief").textContent="Dynamic light scattering (DLS) follows how fast the scattered light fluctuates. Smaller particles diffuse faster, so the correlation decays sooner. (Illustrative data.)";
+ $("mBrief").textContent="Dynamic light scattering (DLS) follows how fast the scattered light fluctuates. Smaller particles diffuse faster, so the correlation decays sooner. (These are simulated data)";
  var p=st.passes,size=Math.round(105+260*Math.exp(-p/3.5)),pdi=+(0.07+0.5*Math.exp(-p/4)).toFixed(2);
  var run=btn("Run measurement",function(){
   run.disabled=true;complete(key);
@@ -263,14 +274,14 @@ lipo:function(box){
    var w=Math.sqrt(Math.log(1+pdi))/2.303;
    plot(b,[1,3.5],[0,1.1],"log₁₀ diameter (nm)","Relative intensity",function(x){return Math.exp(-Math.pow((x-Math.log10(size))/w,2)/2)})};
   plots();
-  conclude("What does this tell you?",["Narrow size distribution, near the membrane size","Broad or oversized: extrude more"],(pdi<=.15&&size<=140)?0:1,
-   (pdi<=.15&&size<=140)?"A low PDI and a size close to the 100 nm pores show a fairly uniform sample. Remember that intensity weighting emphasises larger particles.":"The sample is still larger or more varied than you want. Make it again with more passes.")},"go");
+  conclude("What does this tell you?",["Narrow size distribution, near the membrane size","Broad or oversized - try extruding more"],(pdi<=.15&&size<=140)?0:1,
+   (pdi<=.15&&size<=140)?"A low PDI and a size close to the 100 nm pores show a fairly uniform sample. Remember that intensity weighting emphasises larger particles and that DLS assumes spherical objects!":"The sample is still larger or more polydisperse than you want, try making it again with more passes through the membrane.")},"go");
  box.appendChild(run)},
 
 surf:function(box){
  var wt=100*st.powder/(st.powder+st.water);
  if(sds){sdsSaxs(box,wt);return}
- $("mBrief").textContent="Measure your "+wt.toFixed(2)+" wt% solution and a water background with SAXS, then subtract one from the other. (Illustrative data for a surfactant with very low X-ray contrast against water.)";
+ $("mBrief").textContent="Measure your "+wt.toFixed(2)+" wt% solution and a water background with SAXS, then subtract one from the other. (Illustrative SAXS data for a surfactant)";
  var run=btn("Run sample and background",function(){
   run.disabled=true;complete(key);
   var a=canvas(640,360,"Sample and water curves lie on top of each other"),b=canvas(640,360,"Background-subtracted data scatter around zero");
@@ -284,13 +295,13 @@ surf:function(box){
    plot(b,[.01,.4],[-1,1],"q (Å⁻¹)","Sample − water",function(){return gauss(r3)*.057},true)};
   plots();
   conclude("Why can you not see any structure?",["There are no micelles","Not enough contrast between sample and water","The balance was wrong"],1,
-   "Scattering depends on the difference in scattering length density. For X-rays that means electron density, and this surfactant is too close to water. Flat subtracted data therefore does not show that there are no micelles.");
+   "Scattering depends on the difference in scattering length density (SLD). For X-rays that means electron density, and this surfactant SLD happens to be too close to the water SLD. After subtraction, the data are flat and around I(Q) = 0, and therefore it is impossible to determine what is there due to low contrast.");
   var next=el("div");$("verdict").appendChild(next);
   next.appendChild(el("h3","What would you try next?"));
   var m=el("p",null,"msg");
   next.appendChild(row(
-   btn("Count for longer",function(){say2("This reduces the noise, but does nothing to the contrast.",true)}),
-   btn("Wipe the capillary and repeat",function(){say2("Good practice, but the contrast is unchanged.",true)}),
+   btn("Count for longer",function(){say2("This reduces the noise, but does nothing to improve the contrast.",true)}),
+   btn("Wipe the capillary and repeat",function(){say2("Good practice, but the contrast is not improved.",true)}),
    btn("Remake in D₂O and use SANS",function(){say2("Yes. Neutrons see hydrogen and deuterium very differently, so a hydrogenated surfactant stands out strongly in D₂O. D₂O is about 10% denser than H₂O, so recalculate the mass you weigh.")})));
   next.appendChild(m);function say2(x,bad){m.textContent=x;m.className="msg"+(bad?" bad":"")}},"go");
  box.appendChild(run)}
@@ -300,7 +311,7 @@ surf:function(box){
    Illustrative only. CMC of SDS in water at 25 °C is about 0.24 wt% */
 function sdsSaxs(box,wt){
  var above=Math.max(0,wt-.24);
- $("mBrief").textContent="Measure your "+wt.toFixed(2)+" wt% SDS solution and a water background with SAXS, then subtract one from the other. (Illustrative data.)";
+ $("mBrief").textContent="Measure your "+wt.toFixed(2)+" wt% SDS solution and a water background with SAXS, then subtract one from the other. (Illustrative SAXS data for SDS)";
  function amp(q,R){var x=q*R;return 4.19*R*R*R*3*(Math.sin(x)-x*Math.cos(x))/(x*x*x)}
  function I(q){var F=(.40-.334)*amp(q,22)+(.27-.40)*amp(q,17);return above/.76*F*F*(1-.6*Math.exp(-q*q/.0025))/1.6e6}
  var run=btn("Run sample and background",function(){
@@ -316,14 +327,14 @@ function sdsSaxs(box,wt){
   plots();
   if(above<.1)conclude("What do you see?",["Clear micelle scattering","Little or no signal"],1,"Your concentration is below or close to the critical micelle concentration (about 0.24 wt%), so there are few or no micelles. Check your weighing.");
   else conclude("Why does SDS show up when the generic surfactant did not?",["It was counted for longer","Its electron density differs enough from water","Water scatters less with SDS"],1,
-   "The electron-rich sulfate headgroups are above water and the hydrocarbon tails are below it, giving micelles a visible core-shell signal. The suppression at low q comes from repulsion between the charged micelles.")},"go");
+   "The electron-rich sulfate headgroups are above water and the hydrocarbon tails are below it, giving micelles a visible core-shell signal. The suppression at low q comes from repulsion between the charged micelles - known as a structure factor!")},"go");
  box.appendChild(run)}
 
 var SUM={
- gel:["Microscopy","Whether the gel is even enough to cut a representative piece that covers the beam, and whether there are large defects that could add scattering at low q.","Mesh size or other nanoscale structure."],
- powder:["Microscopy","Whether the grains are fine and even enough to pack uniformly. Voids and grain surfaces can add strong low-q scattering.","Structure inside the grains."],
- lipo:["DLS","An approximate size and spread to start a vesicle model from, and whether to extrude again before beamtime.","Bilayer thickness. DLS gives an intensity-weighted hydrodynamic size, so do not expect it to equal the SANS radius."],
- surf:["SAXS","Whether X-rays have enough contrast. A flat result does not rule out micelles: plan the SANS contrast, for example by using D₂O.","How the sample will look with neutrons, because their contrast is different."]
+ gel:["Microscopy","Whether the gel is even enough to cut a representative piece larger than the beam size, and whether there are large defects that could add scattering at low q. An idea of mesh size (if using electron microscopy) and polydispersity.","Mesh size/structure or other nanoscale structure."],
+ powder:["Microscopy","Whether the grains are fine and even enough to pack uniformly. Large voids and grain surfaces can cause additional strong low-q scattering and beam broadening effect.","Structure inside the grains."],
+ lipo:["DLS","An approximate size and polydispersity to start data analysis, and whether the sample needs extruding again before beamtime.","Bilayer thickness and morphology, and overall liposome morphology. Also DLS gives an intensity-weighted hydrodynamic size, so do not expect it to equal the SANS radius."],
+ surf:["SAXS","Whether X-rays have enough contrast, and are sufficient for measuring the samples. A flat result does not rule out micelles: plan the SANS contrast, for example by using D₂O.","The nanostructure of the sample with SANS, this can differ as neutron and X-rays interact with matter differently, especially considering contrast."]
 };
 var finished={};
 function complete(k){
@@ -341,7 +352,9 @@ function plot(cv,xr,yr,xl,yl,f,points,colour){
  if(xr){cv.ax=[xr,yr];c.clearRect(0,0,W,H);c.strokeStyle=css("--mute");c.fillStyle=css("--ink");c.lineWidth=1;c.font="12px IBM Plex Sans, sans-serif";
   c.beginPath();c.moveTo(L,10);c.lineTo(L,H-B);c.lineTo(W-10,H-B);c.stroke();c.textAlign="center";
   for(i=0;i<=4;i++){var vx=xr[0]+(xr[1]-xr[0])*i/4,vy=yr[0]+(yr[1]-yr[0])*i/4;
-   c.fillText(+vx.toFixed(2),L+(W-L-20)*i/4,H-B+15);c.fillText(+vy.toFixed(2),L-18,H-B-(H-B-10)*i/4+4)}
+   c.textAlign="center";c.fillText(+vx.toFixed(2),L+(W-L-20)*i/4,H-B+18);
+   c.textAlign="right";c.fillText(+vy.toFixed(2),L-8,H-B-(H-B-10)*i/4+4)}
+  c.textAlign="center";
   c.fillText(xl,(W+L)/2,H-6);c.save();c.translate(12,(H-B)/2);c.rotate(-Math.PI/2);c.fillText(yl,0,0);c.restore()}
  xr=cv.ax[0];yr=cv.ax[1];c.strokeStyle=c.fillStyle=css(colour||"--accent");c.lineWidth=2;c.beginPath();
  for(i=0;i<=120;i++){var x=xr[0]+(xr[1]-xr[0])*i/120,y=f(x),px=L+(W-L-20)*i/120,py=H-B-(H-B-10)*(y-yr[0])/(yr[1]-yr[0]);
