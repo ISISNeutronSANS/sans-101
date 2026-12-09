@@ -216,7 +216,7 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 .tryrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
 
 /* the IBEX window is wider than the text column so it fits without scrolling */
-@media(min-width:1041px){.wide{width:min(1200px,100vw - 40px);margin-inline:calc(50% - min(600px,50vw - 20px))}}
+@media(min-width:1041px){.box.wide{width:min(1200px,100vw - 40px);margin-inline:calc(50% - min(600px,50vw - 20px))}}
 
 /* script editor window */
 .scr1{display:flex;flex-direction:column;height:100%;min-height:0}
@@ -288,17 +288,17 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 
 <section id="script">
 <h2>Running a script</h2>
-<p>A script is a Python file. It usually holds a function called <code>script()</code> with all the steps in it. Running it takes two commands: load the file, then call the function.</p>
+<p>A script is a Python file. It usually holds a function called <code>script()</code> with all the steps in it. Running it takes two commands: load the file, then call the function. The function can have any name: if the file defines <code>test()</code>, run it with <code>test()</code>. Loading another script replaces the functions from the one before, so you can only call the functions in the script you loaded last.</p>
 <div class="box">
 <ol style="margin:0 0 10px;padding-left:22px">
-<li>Load the file with <code>g.load_script("my_first_run.py")</code>. A message shows which script was loaded, where from and when the file was last modified. The code is just loaded and does not run yet.</li>
+<li>Load the file with <code>g.load_script("my_first_run.py")</code>. A message lists the functions it found in the file (here just <code>script</code>), where the file came from and when it was last modified. The code is just loaded and does not run yet.</li>
 <li>Run it with <code>script()</code>. Watch the instrument status at the top of the window and the highlighted line in the script.</li>
 </ol>
 <div class="tryrow"><button type="button" class="pri" data-try='g.load_script("my_first_run.py")'>1. Type the load command for me</button><button type="button" class="pri" data-try='script()'>2. Type script() for me</button><button type="button" data-stop>Stop</button><span class="n">The window above switches to Scripting.</span></div>
 <pre class="src" id="srcShow" aria-label="Contents of my_first_run.py"></pre>
 <p><strong>The two commands you'll use most:</strong> <code>do_trans("name", "AT", uamps=1)</code> and <code>do_sans("name", "AT", uamps=3)</code>. Each moves to the position, sets the title, begins, counts and ends. Try them straight away, or load <code>sans_and_trans.py</code>.</p>
 <div class="tryrow"><button type="button" class="pri" data-try='do_trans("Water", "AT", uamps=1)'>do_trans(...)</button><button type="button" class="pri" data-try='do_sans("Water", "AT", uamps=3)'>do_sans(...)</button><button type="button" class="pri" data-try='g.load_script("sans_and_trans.py")'>Load sans_and_trans.py</button><button type="button" data-stop>Stop</button></div>
-<p class="note">Try <code>script()</code> before you load anything and Python will tell you it does not know the name. Then try <code>measure_samples.py</code>, which moves the sample changer between runs, and look in the Journal Viewer afterwards. Press <b>Script editor</b> above the console to open a Notepad++-style window where you can edit these scripts or write your own. Its Run button saves, loads and runs the script in one go.</p>
+<p class="note">Try <code>script()</code> before you load anything and Python will tell you it does not know the name. Then try <code>measure_samples.py</code>, which moves the sample changer between runs, and look in the Journal Viewer afterwards. Press <b>Script editor</b> above the console to open a Notepad++-style window where you can edit these scripts or write your own. Its Run button saves and loads the script, then calls its function (<code>script()</code>, or whatever the file names it) in one go.</p>
 </div>
 </section>
 
@@ -1291,7 +1291,7 @@ function pad8(n){var s=String(n);while(s.length<8)s='0'+s;return s}
 
 var CMDS=[
  ['g.load_script("my_first_run.py")','Load a script file. The functions inside it (usually script) then become available.','g.load_script("my_first_run.py")'],
- ['script()','Run the script() function from the file you just loaded.','script()'],
+ ['script()','Run the function from the script you just loaded. It is script() here, but it can have any name, e.g. test().','script()'],
  ['g.begin()','Begin a run. The instrument must be in SETUP.','g.begin()'],
  ['g.end()','End the run (it is saved to the Journal Viewer).','g.end()'],
  ['g.abort()','Abort the run without saving it.','g.abort()'],
@@ -1677,12 +1677,21 @@ function create(opts){
       var base=name.split(/[\\/]/).pop();
       if(!(base in sim.fs)&&(base+'.py') in sim.fs)base+='.py';
       if(!(base in sim.fs))throw Exc("Script file '"+name+"' was not found. Files here: "+Object.keys(sim.fs).join(', '));
-      await it.runSource(sim.fs[base],base,{});
+      /* forget whatever the previously loaded script defined, so only the new script's functions can be called */
+      var env=it.root.v;
+      (sim.loadedNames||[]).forEach(function(k){delete env[k]});
+      sim.loadedNames=[];sim.loadedFns=[];sim.loaded=null;
+      var before=Object.assign(Object.create(null),env);
+      function track(){
+        sim.loadedNames=Object.keys(env).filter(function(k){return!(k in before)||env[k]!==before[k]});
+        sim.loadedFns=sim.loadedNames.filter(function(k){var v=env[k];return v&&v.kind==='fn'&&v.file===base});
+      }
+      try{await it.runSource(sim.fs[base],base,{})}finally{track()}
       sim.loaded=base;emit('loaded',base);
       var d=new Date(sim.mtime[base]||sim.clock),p2=function(n){return(n<10?'0':'')+n};
-      it.out('Loaded the following script(s): '+base.replace(/\.py$/,''),'out');
+      it.out('Loaded the following script(s): '+sim.loadedFns.join(', '),'out');
       it.out('From: '+sim.scriptDir+base,'from');
-      it.out('File last modified: '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds()),'out');
+      it.out('File last modified: '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds()),'out');
       return null;
     };
 
@@ -2205,6 +2214,10 @@ function makeConsole(){
     it.runSource(src,'<console>',{echo:true}).catch(function(e){
       var msg=Core.formatError(e);
       c.print(msg,'err');
+      /* friendly hint: e.g. script() typed but the loaded file defines test() */
+      var nm=e&&e.type==='NameError'&&/name '([^']+)'/.exec(e.msg||'');
+      if(nm&&sim.loaded&&sim.loadedFns&&sim.loadedFns.length&&src.indexOf(nm[1]+'(')>=0)
+        c.print('[simulator] '+sim.loaded+' does not define '+nm[1]+'(). It defines: '+sim.loadedFns.map(function(f){return f+'()'}).join(', ')+'.','note');
     }).then(function(){c.setBusy(false);if(c.dom&&document.activeElement!==c.dom.ta&&cur==='Scripting'){}});
   };
   c.stop=function(){if(!c.busy)return;it.interrupt();sim.interrupt()};
@@ -2832,9 +2845,22 @@ function runSeq(list){
   var i=0;
   (function next(){
     if(i>=list.length)return;
-    con.submit(list[i++]);
+    var cmd=list[i++];if(typeof cmd==='function')cmd=cmd();
+    if(cmd==null)return;
+    con.submit(cmd);
     (function wait(){if(con.busy)setTimeout(wait,40);else next()})();
   })();
+}
+
+/* the function the editor's Run button calls after loading: script() if the file has one,
+   otherwise the first function that can be called with no arguments */
+function entryCall(file){
+  if(sim.loaded!==file)return null;            /* the load failed: stop here */
+  var fns=sim.loadedFns||[],env=it.root.v;
+  var ok=fns.filter(function(n){return env[n].params.every(function(p){return p.hasDef})});
+  var pick=ok.indexOf('script')>=0?'script':ok[0];
+  if(!pick){con.print('[simulator] '+file+' does not define a function that can be run without arguments. Call one yourself in the console.','note');return null}
+  return pick+'()';
 }
 
 /* ---- floating script editor (Notepad++ style) ---- */
@@ -2842,6 +2868,16 @@ var ED={open:['my_first_run.py'],active:'my_first_run.py',buf:{},dirty:{},x:150,
 function edText(n){if(!(n in ED.buf))ED.buf[n]=sim.fs[n]||'';return ED.buf[n]}
 function edShow(v){ED.shown=v;if(EDW){EDW.style.display=v?'flex':'none';if(v){var t=EDW.querySelector('textarea');if(t)t.focus({preventScroll:true})}}}
 function edOpen(n){if(ED.open.indexOf(n)<0)ED.open.push(n);ED.active=n;edRender()}
+/* delete a script you made yourself (the example scripts cannot be deleted, only restored) */
+function edDelete(n){
+  if(!n||n in DEFAULT_SCRIPTS)return;
+  delete sim.fs[n];delete sim.mtime[n];delete ED.buf[n];delete ED.dirty[n];
+  ED.open=ED.open.filter(function(x){return x!==n});
+  if(ED.active===n)ED.active=ED.open[0]||null;
+  saveFiles();edRender();
+  if(cur==='Scripting')show('Scripting');   /* rebuild the quick-load buttons */
+  toast('Deleted '+n);
+}
 function edSave(n){sim.fs[n]=edText(n);sim.mtime[n]=sim.clock;ED.dirty[n]=false;saveFiles()}
 function edGutter(){
   if(!EDW)return;
@@ -2873,7 +2909,16 @@ function edRender(){
     op,
     btn('Save',function(){if(ED.active){edSave(ED.active);edRender();toast('Saved '+ED.active)}}),
     btn('Save & load',function(){if(!ED.active)return;edSave(ED.active);edRender();runSeq(['g.load_script("'+ED.active+'")'])}),
-    btn('▶ Run',function(){if(!ED.active)return;edSave(ED.active);edRender();if(cur!=='Scripting')show('Scripting');runSeq(['g.load_script("'+ED.active+'")','script()'])},'ib-run'),
+    btn('▶ Run',function(){if(!ED.active)return;edSave(ED.active);edRender();if(cur!=='Scripting')show('Scripting');var file=ED.active;runSeq(['g.load_script("'+file+'")',function(){return entryCall(file)}])},'ib-run'),
+    ED.active&&!(ED.active in DEFAULT_SCRIPTS)?(function(){
+      /* two clicks instead of window.confirm, which is blocked when the page is embedded or previewed */
+      var armed=null,b=btn('Delete',function(){
+        if(armed){clearTimeout(armed);edDelete(ED.active);return}
+        b.textContent='Confirm delete';b.classList.add('ib-red');
+        armed=setTimeout(function(){armed=null;b.textContent='Delete';b.classList.remove('ib-red')},4000);
+      });
+      b.title='Delete this script (press twice)';return b;
+    })():null,
     ED.active&&ED.active in DEFAULT_SCRIPTS&&sim.fs[ED.active]!==DEFAULT_SCRIPTS[ED.active]?btn('Restore original',function(){sim.fs[ED.active]=DEFAULT_SCRIPTS[ED.active];ED.buf[ED.active]=DEFAULT_SCRIPTS[ED.active];ED.dirty[ED.active]=false;saveFiles();edRender()}):null
   ]);
   var tabs=h('div',{class:'ed-tabs'});
