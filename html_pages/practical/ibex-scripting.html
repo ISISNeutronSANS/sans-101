@@ -71,6 +71,8 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 .ib-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
 .ib-bar .steps{margin:0;align-items:center}
 .ib-bar .lab{font-size:14px;color:var(--mute)}
+.ib-bar button.paused{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:600}
+.ib-bar .pz{font-size:14px;color:var(--accent2);font-weight:500}
 .ibx{--i-bg:#f0f0f0;--i-pn:#fff;--i-ink:#111;--i-mute:#5c5c5c;--i-ln:#b4b4b4;--i-bt:#e9e9e9;--i-bth:#d9e6f7;--i-act:#8db8ef;--i-pur:#7a5fe0;--i-grn:#90ee90;--i-amb:#ffd27f;--i-red:#f19a9a;--i-ic:#a8a8a8;--i-in:#fff;--i-pink:#e040d0;
   position:relative;min-width:1040px;font:12.5px/1.35 "Segoe UI","IBM Plex Sans",system-ui,sans-serif;color:var(--i-ink);background:var(--i-bg);line-height:1.35}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ibx{--i-bg:#262b30;--i-pn:#1b2025;--i-ink:#e4e8eb;--i-mute:#9aa6af;--i-ln:#46505a;--i-bt:#343b42;--i-bth:#3a4c63;--i-act:#35618f;--i-pur:#6a52c9;--i-grn:#5ec27d;--i-amb:#b98a2c;--i-red:#a24848;--i-ic:#7d8791;--i-in:#12161a}}
@@ -160,18 +162,27 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 .sc-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}
 .ibx .sc-grid .pos{padding:5px 0;text-align:center}
 .ibx .sc-grid .pos.cur{background:var(--i-act);border-color:#1a56b0;font-weight:700}
-/* synoptic */
-.sy{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;height:100%}
-.sy-l{overflow:auto;padding-right:4px}.sy-r{overflow:auto;min-width:0}
+/* synoptic: one horizontal strip, scrolled sideways, with the beam line running through the components */
+.sy{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;height:100%}
+.sy-l{display:flex;flex-direction:column;min-width:0;min-height:0}.sy-r{overflow:auto;min-width:0}
 .sy-sel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.sy-gh{background:var(--i-pur);color:#fff;text-align:center;font-weight:600;padding:2px 0;margin:4px 0 4px}
-.sy-row{display:flex;flex-wrap:wrap;gap:3px}
-.ibx .sy-c{display:flex;flex-direction:column;align-items:center;width:92px;padding:2px 0 4px;background:transparent;border:1px solid transparent}
+.sy-ov{display:inline-block;padding:1px 8px;border:1px solid var(--i-ln);border-bottom:0;background:var(--i-pn);width:max-content}
+.sy-strip{flex:1;min-height:0;overflow-x:auto;overflow-y:auto;border:1px solid var(--i-ln);background:var(--i-pn);padding:6px 0 8px}
+.sy-line{display:flex;gap:16px;width:max-content;position:relative;padding:0 6px;align-items:flex-start}
+.sy-beam{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--i-mute);pointer-events:none;z-index:0}
+.sy-grp{display:flex;flex-direction:column;position:relative;z-index:1}
+.sy-gh{background:var(--i-pur);color:#fff;text-align:center;font-weight:600;padding:2px 0;margin:0 0 6px}
+.sy-row{display:flex;flex-wrap:nowrap;gap:4px}
+.ibx .sy-c{display:flex;flex-direction:column;align-items:center;width:108px;padding:0 0 4px;background:transparent;border:1px solid transparent}
 .ibx .sy-c:hover{background:var(--i-bth);border-color:var(--i-act)}
-.sy-c .nm{font-size:12.5px;margin:1px 0 3px}
-.sy-ro{border-collapse:collapse;width:88px;background:var(--i-pn);font-size:11px}
-.sy-ro th{font-weight:700;border:1px solid var(--i-ln);border-bottom:0;padding:0 2px}
-.sy-ro td{border:1px solid var(--i-ln);padding:0 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+.sy-ic{line-height:0;height:76px;display:flex;align-items:center}
+.sy-c .nm{font-size:13.5px;margin:2px 0 4px}
+.sy-ro{border-collapse:collapse;width:100px;background:var(--i-pn);font-size:11.5px}
+.sy-ro th{font-weight:700;border:1px solid var(--i-ln);border-bottom:0;padding:1px 3px}
+.sy-ro td{border:1px solid var(--i-ln);border-top:0;padding:1px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}
+.sy-ro td.box{padding:2px 3px}.sy-ro td.box span{display:block;border:1px solid var(--i-ln);background:var(--i-in);padding:0 3px}
+.sy-ro td.box.r span{text-align:right}
+.sy-ro td.bad span{border:2px solid var(--i-pink)}
 .ib-panel{padding:2px 2px 6px}
 /* DAE */
 .dae-b{padding:2px}
@@ -237,17 +248,10 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 .ed-s{padding:2px 8px;background:var(--i-bt);border-top:1px solid var(--i-ln);color:var(--i-mute);font-size:11.5px}
 .ib-btn.shb{margin-left:6px;padding:2px 8px;font-size:12px}
 .ib-btn.shb.closed{background:#c0392b;color:#fff;border-color:#7b241c}
-.det-wrap{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
-.det-cvbox{position:relative;line-height:0}
-.det-cv{width:384px;height:384px;max-width:100%;border:1px solid var(--i-ln);image-rendering:pixelated;display:block}
-.det-msg{position:absolute;left:0;right:0;top:44%;text-align:center;line-height:1.3;color:#fff;font-weight:600;padding:0 14px;text-shadow:0 0 4px #000}
-.det-sc{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:384px;font-size:11px}
-.det-bar{width:16px;height:384px;border:1px solid var(--i-ln)}
 .dt-warn{color:#c0392b;font-weight:600;margin:6px 0;min-height:1em}
 .perm{padding:1px 8px;font-weight:700;border:1px solid #777}.perm.no{background:#ff3b30;color:#fff}.perm.ok{background:#3ddc4a;color:#111}
 .vac.w{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.vac.w .vr{flex-wrap:wrap}.perm{white-space:nowrap}
 .mon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mon-grid .plot{max-width:none}
-.det-sc{flex-direction:row!important;justify-content:flex-start!important;gap:3px;align-items:stretch!important}.det-tk{position:relative;width:34px;height:384px;font-size:11px}.det-tk .tk{position:absolute;left:0;transform:translateY(50%);line-height:1}
 .cs-out .lnk{color:#6db3ff;text-decoration:underline}
 
 .bs{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}
@@ -262,6 +266,36 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 .bs-row{display:flex;justify-content:space-between;align-items:center;padding:1px 8px;gap:8px;font-size:11.5px}
 .bs-v{min-width:64px;text-align:right;border:1px solid var(--i-ln);background:var(--i-bg);padding:0 4px;font-variant-numeric:tabular-nums}.bs-v.w{min-width:130px}
 .rack{width:100%}.rack td,.rack th{font-size:11px}.rack tr.cur td{background:var(--i-bth);font-weight:600}
+
+/* Device Screens view and the live detector screens */
+.dv{display:grid;grid-template-columns:262px minmax(0,1fr);gap:6px;align-items:start}
+.dv-l{display:flex;flex-direction:column;border:1px solid var(--i-ln);background:var(--i-bg);min-width:0}
+.dv-lh{display:inline-block;padding:1px 8px;border:1px solid var(--i-ln);border-bottom:0;background:var(--i-pn);margin:4px 0 0 4px;width:max-content}
+.dv-lb{border-top:1px solid var(--i-ln);padding:5px;display:flex;flex-direction:column;gap:5px}
+.dv-tbl{border-collapse:collapse;width:100%;background:var(--i-pn);border:1px solid var(--i-ln)}
+.dv-tbl th{text-align:left;font-weight:400;padding:3px 6px;border-bottom:1px solid var(--i-ln);background:var(--i-pn)}
+.dv-tbl td{padding:1px 6px;vertical-align:middle}
+.dv-tbl tr.r{cursor:pointer}.dv-tbl tr.r:hover td{background:var(--i-bth)}.dv-tbl tr.r.on td{background:var(--i-bt);font-weight:600}
+.dv-ic{width:30px;line-height:0}.dv-ic svg{width:24px;height:24px}
+.dv-ok{display:inline-flex;width:19px;height:19px;border-radius:50%;background:#22a861;color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.dv-help{width:26px;height:26px;border-radius:50%!important;padding:0!important;font-weight:700}
+.dv-r{min-width:0;border:1px solid var(--i-ln);background:var(--i-pn);padding:4px 6px 6px}
+.lv-top{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.lv-top .ib-tabs{margin-bottom:0;border-bottom:0}
+.lv-zoom{margin-left:auto;display:flex;align-items:center;gap:4px;padding-bottom:3px}
+.lv-cvw{overflow:auto;border:1px solid var(--i-ln);background:var(--i-pn);max-height:400px}
+.lv-cv{display:block;width:100%;height:auto;image-rendering:pixelated}
+.lv-st{border:1px solid var(--i-ln);margin:6px 0 0;padding:2px 10px 5px}
+.lv-st legend{color:#2b6cb0;padding:0 3px;font-size:12px}
+:root[data-theme=dark] .lv-st legend{color:#7fb2ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lv-st legend{color:#7fb2ee}}
+.lv-sr{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-around}
+.lv-sr b{font-weight:600;margin-right:8px}
+.lv-info{color:var(--i-mute);font-size:11.5px;margin-top:4px}
+.lv-set{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center;margin:8px 4px}
+.lv-set .k{color:var(--i-mute)}
+.lv-set label{gap:4px;margin-right:14px;cursor:pointer}
+.lv-hv td,.lv-hv th{font-size:11.5px}
 
 </style>
 </head>
@@ -278,11 +312,11 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 
 <section id="ibex" style="border-top:0;padding-top:0">
 <h2>A simulated IBEX</h2>
-<p>Use the buttons down the left to change screens, and click a component in the Synoptic to open its screen. Then open <b>Scripting</b> and type commands, just as you would on the instrument.</p>
+<p>Use the buttons down the left to change screens, and click a component in the Synoptic to open its screen. <b>Device Screens</b> lists the same screens by name, including live views of the front and rear detectors that show where the neutrons land while a run is counting. Then open <b>Scripting</b> and type commands, just as you would on the instrument.</p>
 <div class="box wide">
-<div class="ib-bar"><span class="lab">Simulation speed</span><div class="steps" id="spd" role="tablist" aria-label="Simulation speed"></div><button type="button" id="simReset">Reset simulation</button></div>
+<div class="ib-bar"><span class="lab">Simulation speed</span><div class="steps" id="spd" role="tablist" aria-label="Simulation speed"></div><button type="button" id="simPause" aria-pressed="false">Pause simulation</button><button type="button" id="simReset">Reset simulation</button><span class="pz" id="pauseNote" hidden>Time is stopped: motors, temperatures, counting and script waits are frozen.</span></div>
 <div class="ibw"><div class="ibx" id="ibx" role="group" aria-label="Simulated IBEX window"></div></div>
-<p class="note">The layout follows the real IBEX, but the values, positions and devices are illustrative and nothing is connected to an instrument. Time runs faster than real time (60× to start with), so a count that takes minutes finishes in seconds. Change the speed above the window if you want to watch more slowly.</p>
+<p class="note">The layout follows the real IBEX, but the values, positions and devices are illustrative and nothing is connected to an instrument. Time runs faster than real time (60× to start with), so a count that takes minutes finishes in seconds. Change the speed above the window if you want to watch more slowly, or pause the simulation to stop time altogether while you look around.</p>
 </div>
 </section>
 
@@ -1297,10 +1331,11 @@ var CMDS=[
  ['g.abort()','Abort the run without saving it.','g.abort()'],
  ['g.pause()  /  g.resume()','Pause or resume data collection.'],
  ['g.change(title="Water")','Change the run title (users="..." works too).','g.change(title="Water")'],
- ['do_sans("Sample 1", "AT", uamps=5)','Measure a sample: move to the position, set the title (adds _SANS), begin, count, end. Count with uamps=, frames= or seconds= (minutes=, hours=). Also thickness=, aperture="Small"/"Medium"/"Large", and block settings such as TEMP_1_SP=35.','do_sans("Sample 1", "AT", uamps=1)'],
+ ['do_sans("Sample 1", "AT", uamps=5)','Measure a sample: move to the position, set the title (adds _SANS), begin, count, end. Count with uamps=, frames= or seconds= (minutes=, hours=). Also thickness=, aperture="Small"/"Medium"/"Large", and block settings such as JULABO1_SP=35 (it waits until Julabo_1_Ext has settled).','do_sans("Sample 1", "AT", uamps=1)'],
  ['do_trans("Sample 1", "AT", uamps=1)','The same, but a transmission measurement: the M3 monitor goes IN and the title gets _TRANS.','do_trans("Sample 1", "AT", uamps=1)'],
  ['g.cset(SamplePos="BT")','Set a block. Motors start moving and the command returns straight away.','g.cset(SamplePos="BT")'],
- ['g.cset(TEMP_1_SP=35)','Set a temperature set point (TEMP_1 follows it slowly).','g.cset(TEMP_1_SP=35)'],
+ ['g.cset("JULABO1_SP", 35.0)','Set the water bath set point. The Julabo heats or cools its bath until the external probe in the sample rack (Julabo_1_Ext) reads 35 C. TEMP_1 is a thermocouple on the rack and cannot be set.','g.cset("JULABO1_SP", 35.0)'],
+ ['g.waitfor_block("Julabo_1_Ext", lowlimit=34.8, highlimit=35.2)','Wait until a block is inside the limits (or equal to value=). maxwait= gives up after that many seconds.','g.waitfor_block("Julabo_1_Ext", lowlimit=34.8, highlimit=35.2)'],
  ['g.cget("Sample_Changer_X")','Read a block. It returns a dictionary, so use ["value"] for the number.','g.cget("Sample_Changer_X")'],
  ['g.cshow()','Print every block and its current value.','g.cshow()'],
  ['g.waitfor_move()','Wait until all motors have stopped moving.','g.waitfor_move()'],
@@ -1317,7 +1352,7 @@ var CMDS=[
 
 function create(opts){
   opts=opts||{};
-  var sim={speed:60,t:0,clock:opts.clock||Date.now(),listeners:{},activity:null,loaded:null,curLine:null};
+  var sim={speed:60,t:0,clock:opts.clock||Date.now(),listeners:{},activity:null,loaded:null,curLine:null,daeMode:'event'};
   var waiters=[];
   sim.on=function(ev,fn){(sim.listeners[ev]=sim.listeners[ev]||[]).push(fn)};
   function emit(ev,a){(sim.listeners[ev]||[]).forEach(function(f){try{f(a)}catch(e){if(typeof console!=='undefined')console.error(e)}})}
@@ -1327,8 +1362,34 @@ function create(opts){
   var R=sim.run={state:'SETUP',number:90958,title:'Demo run - water',users:'Demo User',rb:'',sample:'',good:0,raw:0,uah:0,time:0,mon:0,period:1,start:null,duah:0,tuah:0};
   sim.beam={on:true,current:40};
 
+  /* ---- temperature calibration ----
+     Readings once everything has settled, for a set point (= the sample temperature read by Julabo_N_Ext).
+     Columns: [set point, TEMP_N rack thermocouple, Julabo_N_Temp bath]. Add more rows to refine the model:
+     values in between are interpolated in straight lines, and beyond the ends the end slopes are continued. */
+  sim.CAL=[
+    [10, 5.67,  0.78],
+    [20, 19.1, 17.4 ],
+    [25, 24.0, 22.8 ],
+    [37, 36.6, 37.2 ],
+    [45, 43.2, 46.4 ],
+    [50, 50.4, 52.2 ],
+    [65, 65.8, 69.6 ],   /* TEMP_1 actually read 55.8 here, probably a probe fault, so 65.8 is used */
+    [75, 76.6, 80.0 ]
+  ];
+  sim.SPMIN=-10;sim.SPMAX=90;                  /* set points the Julabo will accept in this simulation */
+  sim.TAU={bath:60,ext:180,tc:150};            /* response times (s): the bath moves first, the rack follows */
+  sim.SETTLE=0.2;                              /* Julabo_N_Ext within this many C of the set point = settled */
+  sim.calib=function(sp){
+    var C=sim.CAL.slice().sort(function(a,b){return a[0]-b[0]}),i=1;
+    if(C.length===1)return{tc:C[0][1]+sp-C[0][0],bath:C[0][2]+sp-C[0][0]};
+    while(i<C.length-1&&sp>C[i][0])i++;
+    var a=C[i-1],b=C[i],f=(sp-a[0])/(b[0]-a[0]);
+    return{tc:a[1]+f*(b[1]-a[1]),bath:a[2]+f*(b[2]-a[2])};
+  };
+  sim.settled=function(i){var e=byName['Julabo_'+i+'_Ext'],s=byName['JULABO'+i+'_SP'];return Math.abs(e.v-s.v)<=sim.SETTLE};
+
   /* ---- blocks ---- */
-  var blocks=sim.blocks=[],byName=sim.byName={};
+  var blocks=sim.blocks=[],byName=sim.byName=new Proxy({},{get:function(t,k){if(typeof k!=='string')return t[k];if(k in t)return t[k];var l=k.toLowerCase();for(var n in t)if(n.toLowerCase()===l)return t[n];return undefined}});   /* block names are not case-sensitive */
   function add(o){o.show=o.show!==false;blocks.push(o);byName[o.n]=o;return o}
   add({n:'SamplePos',grp:'Sample_Area',kind:'pos',v:''});
   add({n:'Sample_Changer_X',grp:'Sample_Area',kind:'motor',u:'mm',v:354.8,sp:354.8,rate:20});
@@ -1336,8 +1397,16 @@ function create(opts){
   add({n:'Drift_Sample_Chan',grp:'Sample_Area',kind:'ro',u:'mm',v:7});
   add({n:'S6',grp:'Sample_Area',kind:'enum',v:'MEDIUM',opts:['SMALL','MEDIUM','LARGE'],delay:4});
   add({n:'M3',grp:'Sample_Area',kind:'enum',v:'OUT',opts:['IN','OUT'],delay:4});
-  add({n:'Julabo_1_Ext',grp:'Sample_Area',kind:'jext',u:'C',v:25,of:'TEMP_1'});
-  add({n:'Julabo_2_Ext',grp:'Sample_Area',kind:'jext',u:'C',v:25,of:'TEMP_2'});
+  /* Temperature control. Each Julabo water bath runs in external control: it heats or cools its bath until
+     its external probe in the sample rack (Julabo_N_Ext) reads the set point (JULABO1_SP or JULABO2_SP). The bath itself
+     (Julabo_N_Temp) has to run colder or hotter than that to make up for heat lost to or gained from the room.
+     TEMP_1 and TEMP_2 are Eurotherm thermocouples on the racks: read-only, and not quite the sample temperature. */
+  var c0=sim.calib(20);
+  [1,2].forEach(function(i){
+    add({n:'Julabo_'+i+'_Ext',grp:'Sample_Area',kind:'jext',u:'C',v:20,bath:i});
+    add({n:'JULABO'+i+'_SP',grp:'Julabo',kind:'jsp',u:'C',v:20,bath:i});
+    add({n:'Julabo_'+i+'_Temp',grp:'Julabo',kind:'jbath',u:'C',v:c0.bath,bath:i});
+  });
   add({n:'Tank_Pressure',grp:'Tank',kind:'ro',u:'mbar',v:0.021});
   add({n:'Main_shutter',grp:'Tank',kind:'enum',v:'OPEN',opts:['OPEN','CLOSED'],delay:2});
   [['S1',677.091],['G1',135.005],['G2',-134.981],['S2',683.863],['G3',134.945],['S3',544.018],['G4',-134.966],['S4',541.021],['G5',135.001]]
@@ -1347,10 +1416,8 @@ function create(opts){
   add({n:'Guide_Pressure',grp:'Front_End',kind:'ro',u:'mbar',v:0.023});
   add({n:'VAT_Valve',grp:'Front_End',kind:'ro',v:'OPEN'});
   add({n:'Aperture_Guide',grp:'Collimation',kind:'enum',v:'12m_20_8mm',opts:['12m_20_8mm','8m_20_8mm','4m_20_8mm','4m_20_12mm'],delay:5,show:false,keep:true});
-  add({n:'TEMP_1',grp:'EuroThrm',kind:'temp',u:'C',v:24.603,sp:25,tau:45,spName:'TEMP_1_SP'});
-  add({n:'TEMP_2',grp:'EuroThrm',kind:'temp',u:'C',v:24.86,sp:25,tau:45,spName:'TEMP_2_SP'});
-  add({n:'TEMP_1_SP',grp:'EuroThrm',kind:'sp',u:'C',v:25,of:'TEMP_1'});
-  add({n:'TEMP_2_SP',grp:'EuroThrm',kind:'sp',u:'C',v:25,of:'TEMP_2'});
+  add({n:'TEMP_1',grp:'EuroThrm',kind:'tc',u:'C',v:c0.tc,bath:1});
+  add({n:'TEMP_2',grp:'EuroThrm',kind:'tc',u:'C',v:c0.tc,bath:2});
   add({n:'Front_Det_Z',grp:'Detector',kind:'motor',u:'mm',v:4988.888,sp:4988.888,rate:100,show:false});
   add({n:'Rear_Det_Z',grp:'Detector',kind:'motor',u:'mm',v:12004.872,sp:12004.872,rate:100,show:false});
   add({n:'Front_Baffle_Z',grp:'Detector',kind:'motor',u:'mm',v:7332.482,sp:7332.482,rate:100,show:false});
@@ -1440,7 +1507,8 @@ function create(opts){
   /* ---- setting blocks ---- */
   function fmtV(v){return typeof v==='number'?String(+v.toFixed(5)):String(v)}
   sim.setBlock=function(name,val){
-    var b=byName[name];
+    var b=byName[name],tm=/^TEMP_([12])_SP$/i.exec(name);
+    if(tm)throw Exc(name+" no longer exists: TEMP_"+tm[1]+" is a thermocouple on the sample rack and is not controlled. Set the Julabo water bath instead, e.g. g.cset(\"JULABO"+tm[1]+"_SP\", 35.0), and wait for Julabo_"+tm[1]+"_Ext to settle.");
     if(!b)throw Exc("Block '"+name+"' does not exist. Use g.get_blocks() to see the block names.");
     var n=Core.num(val);
     switch(b.kind){
@@ -1450,11 +1518,13 @@ function create(opts){
         byName.Sample_Changer_X.sp=p.x;byName.Sample_Changer_Y.sp=p.y;break;
       }
       case'motor':if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));sim.checkRail(name,n);b.sp=n;break;
-      case'temp':case'sp':{
+      case'jsp':{
         if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));
-        if(n<-50||n>400)throw Exc("Block '"+name+"': "+n+" is outside the allowed range");
-        var t=b.kind==='temp'?b:byName[b.of];t.sp=n;byName[t.spName].v=n;break;
+        if(n<sim.SPMIN||n>sim.SPMAX)throw Exc("Block '"+name+"': "+n+" C is outside the range this Julabo can reach ("+sim.SPMIN+" to "+sim.SPMAX+" C).");
+        b.v=n;break;
       }
+      case'tc':throw Exc(name+" is a Eurotherm thermocouple that reads the temperature of the sample rack, so it cannot be set. Control the temperature with the Julabo water bath instead, e.g. g.cset(\"JULABO"+b.bath+"_SP\", 35.0).");
+      case'jext':case'jbath':throw Exc(name+" is a reading, so it cannot be set. Change the water bath set point instead, e.g. g.cset(\"JULABO"+b.bath+"_SP\", 35.0).");
       case'enum':{
         if(name==='Aperture_Guide'&&sim.vacOn())throw Exc("Cannot move Aperture_Guide: Galil permission to move is CANNOT MOVE because the guide system is running. Press Stop under Guide System in the Vacuum screen first.");
         var u=String(val).toUpperCase(),m=b.opts.filter(function(o){return o.toUpperCase()===u})[0];
@@ -1483,17 +1553,15 @@ function create(opts){
       if(b.kind==='motor'){
         var d=b.sp-b.v;
         if(Math.abs(d)>1e-9){var st=b.rate*dt;b.v=Math.abs(d)<=st?b.sp:b.v+(d>0?1:-1)*st}
-      }else if(b.kind==='temp'){
-        b.v+=(b.sp-b.v)*(1-Math.exp(-dt/b.tau));
-        if(Math.abs(b.sp-b.v)<0.003)b.v=b.sp;
       }else if(b.kind==='enum'&&b.pending!=null&&sim.t>=b.tEnd){b.v=b.pending;b.pending=null}
     });
-    /* Julabo external probes: room temperature (25 C) at rest, a little above the bath
-       above room temperature and a little below it when colder */
-    ['Julabo_1_Ext','Julabo_2_Ext'].forEach(function(n,i){
-      var j=byName[n],t=byName[j.of].v,room=25;
-      j.v=t+0.03*(t-room)+0.02*Math.sin(sim.t/7+i*2);
-      if(Math.abs(t-room)<0.002)j.v=room+0.02*Math.sin(sim.t/7+i*2);
+    /* Julabo baths: each reading relaxes towards its calibrated value for the set point */
+    [1,2].forEach(function(i){
+      var sp=byName['JULABO'+i+'_SP'].v,c=sim.calib(sp);
+      function relax(b,target,tau){b.v+=(target-b.v)*(1-Math.exp(-dt/tau));if(Math.abs(target-b.v)<0.004)b.v=target}
+      relax(byName['Julabo_'+i+'_Temp'],c.bath,sim.TAU.bath);
+      relax(byName['Julabo_'+i+'_Ext'],sp,sim.TAU.ext);
+      relax(byName['TEMP_'+i],c.tc,sim.TAU.tc);
     });
     /* pressures: pumped down when the pumps run, creeping back up to atmosphere when they are off */
     (function(){
@@ -1600,7 +1668,7 @@ function create(opts){
     A.cset=async function(a,kw){
       var special={wait:1,runcontrol:1,lowlimit:1,highlimit:1,maxwait:1},sets=[];
       if(a.length>=2)sets.push([a[0],a[1]]);
-      else if(a.length===1)throw new PyErr('TypeError','cset() needs a value as well as a block name, e.g. g.cset("TEMP_1_SP", 30)');
+      else if(a.length===1)throw new PyErr('TypeError','cset() needs a value as well as a block name, e.g. g.cset("JULABO1_SP", 30)');
       Object.keys(kw).forEach(function(k){if(!special[k])sets.push([k,kw[k]])});
       if(!sets.length)throw new PyErr('TypeError','cset() needs at least one block to set, e.g. g.cset(SamplePos="BT")');
       sets.forEach(function(s){sim.setBlock(s[0],s[1])});
@@ -1610,7 +1678,7 @@ function create(opts){
           return names.every(function(n){
             var b=byName[n];
             if(b.kind==='pos')return!sim.anyMoving();
-            if(b.kind==='temp'||b.kind==='sp'){var t=b.kind==='temp'?b:byName[b.of];return Math.abs(t.v-t.sp)<0.5}
+            if(b.kind==='jsp')return sim.settled(b.bath);
             return!sim.isMoving(b);
           });
         },'cset(..., wait=True)',function(){return'waiting for '+names.join(', ')});
@@ -1625,6 +1693,22 @@ function create(opts){
     };
     A.cshow=function(){
       blocks.forEach(function(b){if(b.show)it.out(b.n+' = '+(b.kind==='pos'?(sim.samplePos()||'(none)'):(typeof b.v==='number'?String(+b.v.toFixed(4)):b.v))+(b.u&&typeof b.v==='number'?' '+b.u:''),'out')});
+      return null;
+    };
+    A.waitfor_block=async function(a,kw){
+      var name=arg(a,kw,0,'block'),val=arg(a,kw,1,'value'),lo=kw.lowlimit,hi=kw.highlimit,mw=kw.maxwait;
+      if(typeof name!=='string')throw new PyErr('TypeError','waitfor_block() needs a block name, e.g. g.waitfor_block("Julabo_1_Ext", lowlimit=34.8, highlimit=35.2)');
+      sim.getValue(name);
+      if(val===undefined&&lo==null&&hi==null)throw new PyErr('TypeError','waitfor_block() needs value= or lowlimit= / highlimit=');
+      function ok(){
+        var v=sim.getValue(name),n=Core.num(v);
+        if(val!==undefined&&val!==null)return n!==null&&Core.num(val)!==null?Math.abs(n-Core.num(val))<1e-6:String(v)===String(val);
+        return n!==null&&(lo==null||n>=lo)&&(hi==null||n<=hi);
+      }
+      var end=mw!=null?sim.t+Core.num(mw):Infinity,what=val!==undefined&&val!==null?' = '+Core.str(val):' between '+(lo==null?'-inf':lo)+' and '+(hi==null?'inf':hi);
+      it.out('Waiting for '+name+what,'out');
+      await sim.waitUntil(function(){return ok()||sim.t>=end},'waitfor_block('+name+')',function(){return name+' = '+sim.getValue(name)+(lo!=null||hi!=null?'  (want'+what+')':'')});
+      if(!ok())it.out('Stopped waiting: maxwait reached','out');
       return null;
     };
     A.waitfor_move=async function(){
@@ -1718,12 +1802,13 @@ function create(opts){
       if(ap!==null&&byName.S6.opts.indexOf(ap)<0)throw new PyErr('ValueError',"Unknown aperture "+Core.repr(kw.aperture)+". Choose from: "+byName.S6.opts.map(function(o){return o.charAt(0)+o.slice(1).toLowerCase()}).join(', '));
       /* other keywords are blocks (checked before anything moves) */
       var extra=Object.keys(kw).filter(function(k){return!used[k]});
-      extra.forEach(function(k){if(!byName[k])throw new PyErr('NameError',"'"+k+"' is not a known option or block. Use g.get_blocks() to see the block names.")});
+      extra.forEach(function(k){if(/^TEMP_[12]_SP$/i.test(k))sim.setBlock(k,0);if(!byName[k])throw new PyErr('NameError',"'"+k+"' is not a known option or block. Use g.get_blocks() to see the block names.")});
       needState(['SETUP'],'begin');
       var isT=kind==='trans'||kw.trans===true;
       var mode=kw.dae!==undefined?Core.str(kw.dae):(isT?'transmission':'event');
       var suffix=isT?'_TRANS':'_SANS';
       it.out('Setup SANS2D for '+mode,'out');
+      sim.daeMode=mode;
       /* set up the beam path, start the motors */
       sim.setBlock('M3',isT?'IN':'OUT');
       if(ap!==null)sim.setBlock('S6',ap);
@@ -1732,10 +1817,11 @@ function create(opts){
       extra.forEach(function(k){sim.setBlock(k,kw[k]);setNames.push(k)});
       await A.waitfor_move();
       /* temperature (or other) set points: wait until settled */
-      var tnames=setNames.filter(function(n){return byName[n].kind==='temp'||byName[n].kind==='sp'});
+      var tnames=setNames.filter(function(n){return byName[n].kind==='jsp'});
       if(tnames.length){
-        await sim.waitUntil(function(){return tnames.every(function(n){var b=byName[n],t=b.kind==='temp'?b:byName[b.of];return Math.abs(t.v-t.sp)<0.5})},
-          do_name(fn)+' (temperature)',function(){return'waiting for '+tnames.join(', ')+' to reach the set point'});
+        it.out('Waiting for the sample temperature to settle','out');
+        await sim.waitUntil(function(){return tnames.every(function(n){return sim.settled(byName[n].bath)})},
+          do_name(fn)+' (temperature)',function(){return tnames.map(function(n){var i=byName[n].bath;return'Julabo_'+i+'_Ext '+byName['Julabo_'+i+'_Ext'].v.toFixed(2)+' / '+byName[n].v+' C'}).join(', ')});
       }
       [[5.5,50.0,44.5,'LINEAR'],[50.0,2500.0,50.0,'LINEAR'],[2500.0,14000.0,0.02,'LOG'],[14000.0,99750.0,250.0,'LINEAR'],[99750.0,100005.0,255.0,'LINEAR'],[5.5,100005.0,5.0,'LINEAR'],[0,0,0,'LINEAR'],[0,0,0,'LINEAR'],[0,0,0,'LINEAR'],[0,0,0,'LINEAR']].forEach(function(r){
         var f=function(x){return Number(x).toFixed(x===0.02?2:1)};
@@ -1815,14 +1901,17 @@ def script():
 `# temperature_series.py - one run at each temperature
 from genie_python import genie as g
 
-temperatures = [25, 35, 45]
+# The Julabo water bath controls the temperature: JULABO1_SP is its set point and
+# Julabo_1_Ext is its probe in the sample rack. TEMP_1 is a thermocouple on the rack (read only).
+temperatures = [20, 50, 75]
 
 def script():
     g.cset(SamplePos="AT")
     g.waitfor_move()
     for temp in temperatures:
-        g.cset(TEMP_1_SP=temp)
-        g.waitfor_time(minutes=3)   # let the temperature settle
+        g.cset("JULABO1_SP", temp)
+        g.waitfor_block("Julabo_1_Ext", lowlimit=temp - 0.2, highlimit=temp + 0.2)
+        g.waitfor_time(minutes=5)   # let the sample equilibrate
         g.change(title=f"Sample 1 at {temp} C")
         g.begin()
         g.waitfor_uamps(3)
@@ -2017,7 +2106,7 @@ var SAMPLES=(function(){
   add('PT','Surfactant crystalline cubic phase','Bragg rings in the ratio sqrt(2) : sqrt(3) : 2 : sqrt(6)',{comps:[cubic(600)],inc:0.15,trans:0.8});
   /* gel phases: crystalline (lamellar-like rings) below the transition, micelles above it */
   [['QT',20],['RT',50],['ST',80],['TT',120]].forEach(function(g){
-    add(g[0],'Gel-like phase, melts at about '+g[1]+' C','Crystalline below '+g[1]+' C, micelles above (follows TEMP_1)',
+    add(g[0],'Gel-like phase, melts at about '+g[1]+' C','Crystalline below '+g[1]+' C, micelles above (follows the sample temperature, Julabo_1_Ext)',
       {gel:{Tm:g[1],cr:[lamellar(350,1.2)],mic:[micelle(160,8.2,70)]},inc:0.12,trans:0.82});
   });
   /* bottom row: random mixed samples */
@@ -2083,7 +2172,7 @@ var store=null;try{store=window.localStorage}catch(e){}
 var SK='ibexsim.scripts.v1';
 
 var sim,it,con,vc,sideBtns=[],glive=[],vlive=[],plive=[],cur='Synoptic';
-var speed=60,openTabs=['Detector'],activeTab='Detector',daeTab='Run Summary',plotBlock='TEMP_1';
+var speed=60,openTabs=['Detector'],activeTab='Detector',daeTab='Run Summary',plotBlock='Julabo_1_Ext';
 var caen=[];
 
 /* ---------- small helpers ---------- */
@@ -2149,30 +2238,33 @@ var ICO={
  caen:'<rect x="6" y="6" width="42" height="42" fill="#c9c9c9" stroke="#777"/><path d="M31 9l-13 20h9l-3 16 15-22h-10z" fill="#f2f2f2" stroke="#555"/>',
  fdet:'<rect x="24" y="2" width="6" height="50" fill="#9a9a9a" stroke="#666"/>'
 };
-function ico(n){return'<svg viewBox="0 0 54 54" width="48" height="48" fill="none" stroke="none">'+ICO[n]+'</svg>'}
+function ico(n,sz){sz=sz||48;return'<svg viewBox="0 0 54 54" width="'+sz+'" height="'+sz+'" fill="none" stroke="none">'+ICO[n]+'</svg>'}
 
 /* ---------- components in the synoptic ---------- */
 function B(n){return sim.byName[n]}
 function counting(){return sim.run.state==='RUNNING'&&sim.counting()}
+/* Each readout row is [heading, value] (a heading with the value under it) or [null, value, style]
+   (a boxed value with no heading, like the set-point boxes on the real synoptic). Style 'r' right-aligns
+   the box, 'bad' outlines it in pink as IBEX does for an invalid reading. */
 var COMPS=[
- {g:'FRONT END',id:'Chopper',ico:'chopper',ro:[['Frequency',function(){return'0 Hz'}],['Disc 1',function(){return'3000 us'}],['Disc 2',function(){return'94000 us'}]]},
- {g:'FRONT END',id:'FastShutter',ico:'shutter',ro:[['Status',function(){return B('Fast_Shutter').v}]]},
+ {g:'FRONT END',id:'Chopper',ico:'chopper',ro:[['Frequency',function(){return'0 Hz'}],['Disc 1',function(){return'3000 us'}],[null,function(){return'3000'},'r'],['Disc 2',function(){return'94000 us'}],[null,function(){return'94000'},'r']]},
+ {g:'FRONT END',id:'FastShutter',ico:'shutter',ro:[['Status',function(){return B('Fast_Shutter').pending?'MOVING':B('Fast_Shutter').v}]]},
  {g:'FRONT END',id:'Vacuum',ico:'gauge',ro:[['Status',function(){return sim.guideState()}]]},
- {g:'FRONT END',id:'Collimation',ico:'guide',ro:[['Aperture Guide',function(){return B('Aperture_Guide').v}]]},
+ {g:'FRONT END',id:'Collimation',ico:'guide',ro:[['Aperture Guide',function(){return B('Aperture_Guide').v}],[null,function(){return B('Aperture_Guide').pending||B('Aperture_Guide').v}]]},
  {g:'SAMPLE AREA',id:'M2',ico:'mirror',ro:[]},
- {g:'SAMPLE AREA',id:'S6',ico:'slit',ro:[['Size',function(){return B('S6').v}]]},
- {g:'SAMPLE AREA',id:'Sample_Changer',ico:'changer',ro:[['SamplePos',function(){return sim.samplePos()||'—'}]]},
- {g:'SAMPLE AREA',id:'Julabo_1',ico:'julabo',ro:[['Julabo_1_Ext',function(){return fv(B('Julabo_1_Ext'))}],['status',function(){return'ON'}]]},
- {g:'TANK',id:'Julabo_2',ico:'julabo',ro:[['Julabo_2_Ext',function(){return fv(B('Julabo_2_Ext'))}],['status',function(){return'ON'}]]},
- {g:'TANK',id:'Eurotherm',ico:'euro',ro:[['TEMP_1',function(){return fv(B('TEMP_1'))}],['TEMP_2',function(){return fv(B('TEMP_2'))}]]},
- {g:'TANK',id:'M3',ico:'mirror',ro:[['Pos',function(){return B('M3').v}]]},
+ {g:'SAMPLE AREA',id:'S6',ico:'slit',ro:[['Size',function(){return B('S6').v}],[null,function(){return B('S6').pending||B('S6').v}]]},
+ {g:'SAMPLE AREA',id:'Sample_Changer',ico:'changer',ro:[['SamplePos',function(){return sim.samplePos()||''},'box']]},
+ {g:'SAMPLE AREA',id:'Julabo_1',ico:'julabo',ro:[['Julabo_1_Ext',function(){return fv(B('Julabo_1_Ext'))},'box'],['status',function(){return'ON'}]]},
+ {g:'SAMPLE AREA',id:'Julabo_2',ico:'julabo',ro:[['Julabo_2_Ext',function(){return fv(B('Julabo_2_Ext'))},'box'],['status',function(){return'ON'}]]},
+ {g:'SAMPLE AREA',id:'Eurotherm',ico:'euro',ro:[['TEMP_1',function(){return fv(B('TEMP_1'))},'box'],['TEMP_2',function(){return fv(B('TEMP_2'))},'box'],['TEMP_3',function(){return'1529.0 C'},'box bad']]},
+ {g:'TANK',id:'M3',ico:'mirror',ro:[['Pos',function(){return B('M3').pending?'MOVING':B('M3').v}]]},
  {g:'TANK',id:'Jaws',ico:'slit',ro:[]},
  {g:'TANK',id:'Detector',ico:'det',ro:[['Rear_Det_Z',function(){return fv(B('Rear_Det_Z'))}]]},
- {g:'TANK',id:'CAEN',ico:'caen',ro:[['ON/OFF',function(){return caen.every(function(c){return c.on})?'All On':'Some Off'}]]},
- {g:'LIVE VIEW',id:'Front Det',ico:'fdet',ro:[['Tot Count',function(){return(counting()&&B('M3').v==='OUT'?85:0)+' Hz'}]]},
- {g:'LIVE VIEW',id:'Rear Det',ico:'fdet',ro:[['Tot Count',function(){return(counting()&&B('M3').v==='OUT'?140:0)+' Hz'}]]}
+ {g:'TANK',id:'CAEN',ico:'caen',ro:[['ON/OFF',function(){return caen.every(function(c){return c.on})?'All On':caen.some(function(c){return c.on})?'Some Off':'All Off'}]]},
+ {g:'Live View',id:'Front Det',ico:'fdet',ro:[['Tot Count',function(){return Math.round(lvRate('front'))+' Hz'}]]},
+ {g:'Live View',id:'Rear Det',ico:'fdet',ro:[['Tot Count',function(){return Math.round(lvRate('rear'))+' Hz'}]]}
 ];
-var GROUPS=['FRONT END','SAMPLE AREA','TANK','LIVE VIEW'];
+var GROUPS=['FRONT END','SAMPLE AREA','TANK','Live View'];
 
 /* ---------- console ---------- */
 function clEl(t,k){
@@ -2227,7 +2319,6 @@ function makeConsole(){
 /* ---------- views ---------- */
 var VIEW={};
 var PH={
- 'Device Screens':'Lists a screen for every device on the instrument (Julabo, Eurotherm, CAEN and so on). In this simulation, open them from the Synoptic instead.',
  'Moxa Ports':'Shows the serial-to-ethernet ports that the instrument devices are plugged into. Not simulated here.',
  'Script Server':'A separate way of launching prepared scripts. Not simulated here: use the Scripting console, which is what this page is about.',
  'Web Links':'Shortcuts to web pages used on the instrument. Not simulated here.'
@@ -2241,19 +2332,26 @@ VIEW.Synoptic=function(c){
   var wrap=h('div',{class:'sy'}),L=h('div',{class:'sy-l'}),Rr=h('div',{class:'sy-r'});
   c.appendChild(wrap);wrap.appendChild(L);wrap.appendChild(Rr);
   L.appendChild(h('div',{class:'sy-sel'},[h('span',{text:'Select synoptic'}),h('select',{class:'ib-in'},[h('option',{text:'Sample_Changer'})]),btn('Load Default',function(){toast('Only one synoptic is simulated.')}),btn('Refresh synoptic',function(){toast('Synoptic refreshed.')})]));
+  var strip=h('div',{class:'sy-strip'}),line=h('div',{class:'sy-line'}),beam=h('div',{class:'sy-beam'});
+  L.appendChild(h('span',{class:'sy-ov',text:'Overview'}));L.appendChild(strip);strip.appendChild(line);line.appendChild(beam);
   GROUPS.forEach(function(gn){
-    var grp=h('div',{class:'sy-g'},[h('div',{class:'sy-gh',text:gn})]),row=h('div',{class:'sy-row'});
+    var grp=h('div',{class:'sy-grp'},[h('div',{class:'sy-gh',text:gn})]),row=h('div',{class:'sy-row'});
     COMPS.filter(function(x){return x.g===gn}).forEach(function(cp){
       var ro=h('table',{class:'sy-ro'});
       cp.ro.forEach(function(r){
-        var td=live(h('td'),r[1]);
-        ro.appendChild(h('tr',{},[h('th',{text:r[0]})]));ro.appendChild(h('tr',{},[td]));
+        var cls=r[2]||'',boxed=r[0]===null||/box/.test(cls);
+        var td=h('td',{class:(boxed?'box ':'')+cls});
+        if(boxed){var sp=h('span');live(sp,r[1]);td.appendChild(sp)}else live(td,r[1]);
+        if(r[0]!==null)ro.appendChild(h('tr',{},[h('th',{text:r[0]})]));
+        ro.appendChild(h('tr',{},[td]));
       });
-      row.appendChild(h('button',{class:'sy-c',type:'button',title:'Open '+cp.id,onclick:function(){openTab(cp.id)}},[h('span',{html:ico(cp.ico)}),h('span',{class:'nm',text:cp.id}),ro]));
+      row.appendChild(h('button',{class:'sy-c',type:'button',title:'Open '+cp.id,onclick:function(){openTab(cp.id)}},[h('span',{class:'sy-ic',html:ico(cp.ico,70)}),h('span',{class:'nm',text:cp.id}),ro.rows.length?ro:null]));
     });
-    grp.appendChild(row);L.appendChild(grp);
+    grp.appendChild(row);line.appendChild(grp);
   });
-  var tabsHost=h('div'),panelHost=h('div',{class:'ib-panel'});
+  /* the dashed beam line runs through the middle of the component icons */
+  setTimeout(function(){var ic=line.querySelector('.sy-ic');if(ic){var a=ic.getBoundingClientRect(),b=line.getBoundingClientRect();beam.style.top=(a.top-b.top+a.height/2)+'px'}},0);
+  var tabsHost=h('div'),panelHost=h('div',{class:'ib-panel'}),vbase=vlive.length;
   Rr.appendChild(tabsHost);Rr.appendChild(panelHost);
   function renderTabs(){
     tabsHost.innerHTML='';
@@ -2262,7 +2360,7 @@ VIEW.Synoptic=function(c){
     }));
   }
   function renderPanel(){
-    plive=[];panelHost.innerHTML='';
+    vlive.length=vbase;plive=[];panelHost.innerHTML='';   /* drop the previous panel's live updates */
     if(!activeTab){panelHost.appendChild(h('p',{class:'ph-n',text:'Click a component on the left to open its screen.'}));return}
     (PANEL[activeTab]||pGeneric)(panelHost,activeTab);
     refresh();
@@ -2283,7 +2381,7 @@ function numField(block,withMove){
 PANEL['Detector']=function(c){
   title(c,'SANS2D Vacuum Tank');
   var X=function(z){return 60+z/12500*470};
-  var svg='<svg viewBox="0 0 590 140" class="pn-svg"><text x="4" y="82" class="big">Front</text><text x="548" y="82" class="big" text-anchor="end">Rear</text>';
+  var svg='<svg viewBox="0 0 590 140" class="pn-svg"><text x="4" y="82" class="big">Front</text><text x="588" y="82" class="big" text-anchor="end">Rear</text>';
   svg+='<rect x="'+X(0)+'" y="62" width="'+(X(12500)-X(0))+'" height="26" style="fill:var(--i-ic)" stroke="#666"/>';
   [0,2500,5000,7500,10000,12500].forEach(function(z){svg+='<path d="M'+X(z)+' 96v6" stroke="currentColor"/><text x="'+X(z)+'" y="116" text-anchor="middle">'+z.toFixed(1)+'</text>'});
   function tri(id,label,z,col){return'<g id="tri-'+id+'" data-z="'+z+'"><text x="'+X(0)+'" y="28" text-anchor="middle" font-weight="700">'+label+'</text><polygon points="'+(X(0)-14)+',34 '+(X(0)+14)+',34 '+X(0)+',64" fill="'+col+'" stroke="#333"/></g>'}
@@ -2376,22 +2474,34 @@ PANEL['Sample_Changer']=function(c){
   c.appendChild(h('p',{class:'ph-n',text:'What is in the rack. Top row AT to TT: teaching samples. Bottom row AB to TB: random mixed samples.'}));
   c.appendChild(rk);
 };
-function tempPanel(c,t,names){
-  title(c,t);
-  names.forEach(function(n){
-    var inp=numField(n+'_SP');
-    c.appendChild(h('div',{class:'dt-b'},[h('b',{text:n}),h('div',{class:'dt-r'},[h('span',{text:'Temperature:'}),plv(h('span',{class:'v'}),function(){return fv(B(n))}),h('span',{text:'Set point:'}),inp,btn('Set',function(){trySet(n+'_SP',parseFloat(inp.value))})])]));
+PANEL['Eurotherm']=function(c){
+  title(c,'Eurotherm','Rack thermocouples (read only)');
+  [1,2].forEach(function(i){
+    c.appendChild(h('div',{class:'dt-b'},[h('b',{text:'TEMP_'+i}),h('div',{class:'dt-r'},[h('span',{text:'Rack temperature:'}),plv(h('span',{class:'v'}),function(){return fv(B('TEMP_'+i))}),h('span',{class:'n',text:'  (rack '+i+', heated or cooled by Julabo_'+i+')'})])]));
   });
-  c.appendChild(h('p',{class:'ph-n',text:'The temperature follows the set point slowly. From a script: g.cset(TEMP_1_SP=40).'}));
+  c.appendChild(h('div',{class:'dt-b'},[h('b',{text:'TEMP_3'}),h('div',{class:'dt-r'},[h('span',{text:'Reading:'}),h('span',{class:'v',text:'1529.0 C'}),h('span',{class:'n',text:'  No thermocouple is plugged into this channel, so the reading is meaningless. IBEX outlines it in pink on the synoptic.'})])]));
+  c.appendChild(h('p',{class:'ph-n',text:'TEMP_1 and TEMP_2 are thermocouples on the sample racks. They are not used to control anything, and they do not read exactly the sample temperature: the rack sits a little closer to the bath temperature. To change the temperature, set the Julabo: g.cset("JULABO1_SP", 40.0).'}));
+};
+function julabo(c,i){
+  var id='Julabo_'+i,spn='JULABO'+i+'_SP';
+  title(c,id,'Water bath, external control');
+  var inp=numField(spn);inp.onkeydown=function(e){if(e.key==='Enter')trySet(spn,parseFloat(inp.value))};
+  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Set point (C):'}),inp,btn('Set',function(){trySet(spn,parseFloat(inp.value))})]));
+  c.appendChild(kvGrid([
+    [spn+' (set point)',function(){return fv(B(spn))}],
+    [id+'_Ext (probe in the rack)',function(){return fv(B(id+'_Ext'))}],
+    [id+'_Temp (bath)',function(){return fv(B(id+'_Temp'))}],
+    ['TEMP_'+i+' (rack thermocouple)',function(){return fv(B('TEMP_'+i))}],
+    ['Control mode',function(){return'External: the bath is adjusted until '+id+'_Ext reaches the set point'}],
+    ['Status',function(){return sim.settled(i)?'ON, settled':'ON, '+(B(id+'_Ext').v<B(spn).v?'heating':'cooling')}]
+  ]));
+  var t=h('table',{class:'ib-tbl',style:'max-width:460px'},[h('tr',{},['Set point','TEMP_'+i,id+'_Temp',id+'_Ext'].map(function(x){return h('th',{text:x})}))]);
+  sim.CAL.slice().sort(function(a,b){return a[0]-b[0]}).forEach(function(r){t.appendChild(h('tr',{},[r[0]+' C',r[1]+' C',r[2]+' C',r[0]+' C'].map(function(x){return h('td',{text:x})})))});
+  c.appendChild(h('p',{class:'ph-n',text:'Typical readings once everything has settled. The bath has to run colder than the set point at low temperatures and hotter at high ones, because the rack loses or gains heat to the room. The probe settles in a few simulated minutes. From a script: g.cset("'+spn+'", 50.0), then g.waitfor_block("'+id+'_Ext", lowlimit=49.8, highlimit=50.2).'}));
+  c.appendChild(t);
 }
-PANEL['Eurotherm']=function(c){tempPanel(c,'Eurotherm',['TEMP_1','TEMP_2'])};
-function julabo(c,id,ext){
-  title(c,id);
-  c.appendChild(kvGrid([[ext,function(){return fv(B(ext))}],['Status',function(){return'ON'}]]));
-  c.appendChild(h('p',{class:'ph-n',text:'The external probe reads room temperature (25 C) when idle. It rises with the temperature, sitting a little above it when hot and a little below it when cold. It follows the '+(ext==='Julabo_1_Ext'?'TEMP_1':'TEMP_2')+' block.'}));
-}
-PANEL['Julabo_1']=function(c){julabo(c,'Julabo_1','Julabo_1_Ext')};
-PANEL['Julabo_2']=function(c){julabo(c,'Julabo_2','Julabo_2_Ext')};
+PANEL['Julabo_1']=function(c){julabo(c,1)};
+PANEL['Julabo_2']=function(c){julabo(c,2)};
 PANEL['Chopper']=function(c){title(c,'Chopper');c.appendChild(kvGrid([['Frequency',function(){return'0 Hz'}],['Disc 1 phase',function(){return'3000 us'}],['Disc 2 phase',function(){return'94000 us'}]]));c.appendChild(h('p',{class:'ph-n',text:'Read-only in this simulation.'}))};
 PANEL['M2']=function(c){title(c,'M2');c.appendChild(h('p',{class:'ph-n',text:'Read-only in this simulation.'}))};
 PANEL['Jaws']=function(c){
@@ -2419,7 +2529,7 @@ function noiseFor(which){
 }
 var LAMW=[[0.8,0.25],[1,0.5],[1.25,0.25]];       /* the image sums over wavelengths: this smears rings a little */
 function detMap(which){
-  var smp=curSample(),mk=SAMPLES.make(smp,B('TEMP_1').v);
+  var smp=curSample(),mk=SAMPLES.make(smp,B('Julabo_1_Ext').v);
   var z=B(which==='front'?'Front_Det_Z':'Rear_Det_Z').v,arm=String(B('Aperture_Guide').v).indexOf('4m')===0,key=which+Math.round(z/10)+(arm?'a':'c')+'|'+mk.key;
   if(DET.cache[key])return DET.cache[key];
   if(Object.keys(DET.cache).length>24)DET.cache={};
@@ -2458,81 +2568,9 @@ function jet(t){ /* t in 0..1 -> rgb (viridis-like, easy on the eye) */
   }
   return CMAP[CMAP.length-1][1];
 }
-function detCounts(which){
-  var m=detMap(which),u=sim.run.duah,N=DET.N,out=new Float32Array(N*N),tot=0;
-  for(var k=0;k<N*N;k++){
-    if(m.mask[k]){out[k]=-1;continue}
-    var c=poisq(m.E[k]*u,m.U[k],m.Z[k]);out[k]=c;tot+=c;
-  }
-  /* colour scale follows the data: from a low percentile to the brightest pixel */
-  var pos=[];for(var q=0;q<out.length;q++)if(out[q]>0)pos.push(out[q]);
-  pos.sort(function(x,y){return x-y});
-  var mx=pos.length?pos[pos.length-1]:1,lo=pos.length?pos[Math.floor(pos.length*0.01)]:1;
-  lo=Math.max(1,lo);if(mx<=lo)mx=lo+1;
-  return{img:out,tot:tot,m:m,max:mx,lo:lo};
-}
-function drawDetector(cv,which){
-  var g=cv.getContext('2d'),N=DET.N,S=cv.width/N,res=detCounts(which),img=res.img;
-  g.clearRect(0,0,cv.width,cv.height);
-  var inM3=B('M3').v==='IN';
-  var dark=css('--i-pn');
-  g.fillStyle='#440154';g.fillRect(0,0,cv.width,cv.height);
-  var id=g.createImageData(N,N);
-  for(var k=0;k<N*N;k++){
-    var c=img[k],o=4*k,rgb;
-    if(c<0)rgb=[20,20,20];
-    else if(c<=0)rgb=jet(0);
-    else rgb=jet(DET.log?(Math.log(c)-Math.log(res.lo))/(Math.log(res.max)-Math.log(res.lo)):c/res.max);
-    id.data[o]=rgb[0];id.data[o+1]=rgb[1];id.data[o+2]=rgb[2];id.data[o+3]=255;
-  }
-  var tmp=document.createElement('canvas');tmp.width=N;tmp.height=N;tmp.getContext('2d').putImageData(id,0,0);
-  g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,cv.width,cv.height);
-  res.cv=cv;return res;
-}
-function detPanel(c,which){
-  var nm=which==='front'?'Front detector':'Rear detector',zb=which==='front'?'Front_Det_Z':'Rear_Det_Z';
-  title(c,nm,'2D scattering image (illustrative micelle with a hard-sphere structure factor)');
-  var wrap=h('div',{class:'det-wrap'});
-  var cv=h('canvas',{width:384,height:384,class:'det-cv','aria-label':nm+' image'});
-  var msg=h('div',{class:'det-msg'});
-  var bar=h('canvas',{width:16,height:384,class:'det-bar','aria-label':'Colour scale (log counts)'});
-  var bg=bar.getContext('2d');for(var i=0;i<384;i++){var t=1-i/383,rgb=jet(t);bg.fillStyle='rgb('+rgb[0]+','+rgb[1]+','+rgb[2]+')';bg.fillRect(0,i,16,1)}
-  var ticks=h('div',{class:'det-tk'});
-  wrap.appendChild(h('div',{class:'det-cvbox'},[cv,msg]));wrap.appendChild(h('div',{class:'det-sc'},[bar,ticks]));
-  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Intensity scale:'}),btn('Log',function(){DET.log=true}),btn('Linear',function(){DET.log=false}),plv(h('span',{class:'v'}),function(){return DET.log?'log (the colour range follows the data)':'linear (the colour range follows the data)'})]));
-  c.appendChild(wrap);
-  var tot=0;
-  c.appendChild(kvGridLive([
-    ['Sample in beam',function(){var p=sim.run.sample||sim.samplePos();return p?p+': '+curSample().name:'(none)'}],
-    ['Z position',function(){return fv(B(zb))}],
-    ['M3',function(){return B('M3').pending?'moving…':B('M3').v}],
-    ['Counts in image',function(){return String(Math.round(tot)).replace(/\B(?=(\d{3})+$)/g,',')}],
-    ['q range (Å⁻¹)',function(){var m=detMap(which);return m.qmin.toFixed(4)+' to '+m.qmax.toFixed(3)}],
-    ['Scattering collected',function(){return sim.run.duah.toFixed(2)+' µAh'}]
-  ]));
-  var geo=which==='front'?'The front detector is close to the sample and shifted sideways, so the direct beam passes just off its left edge. It sees the high-q ring (the structure-factor peak).'
-    :'The rear detector is far from the sample with the beam in the centre, behind the beamstop (a dark circle, with a diagonal support arm for the 4m collimations). It sees the low-q region.';
-  c.appendChild(h('p',{class:'ph-n',text:geo+' The colour scale updates with the data. It only builds up for scattering runs (M3 OUT, as in do_sans) while the beam is on and both shutters are open; it resets at g.begin().'}));
-  vlive.push(function(){
-    var inM3=B('M3').v==='IN'||B('M3').pending==='IN';
-    if(inM3){cv.style.opacity='0.25';msg.textContent=B('M3').v==='IN'?'M3 is IN the beam (transmission measurement). The detector is not used.':'M3 moving in…'}
-    else{cv.style.opacity='1';msg.textContent=''}
-    var r=drawDetector(cv,which);tot=r.tot;
-    var key=(DET.log?'L':'N')+r.lo+'-'+r.max;
-    if(ticks.getAttribute('data-k')!==key){
-      ticks.setAttribute('data-k',key);ticks.innerHTML='';
-      var T=[];
-      if(DET.log){
-        var L0=Math.log(r.lo),L1=Math.log(r.max),fr=function(v){return(Math.log(v)-L0)/(L1-L0)};
-        T.push([r.max,1],[r.lo,0]);
-        for(var d=1;d<=1e6;d*=10){var f=fr(d);if(d>r.lo&&d<r.max&&f>0.08&&f<0.92)T.push([d,f])}
-      }else T=[[r.max,1],[Math.round(r.max/2),0.5],[0,0]];
-      T.forEach(function(t){ticks.appendChild(h('span',{class:'tk',text:String(t[0]),style:'bottom:'+(t[1]*100)+'%'}))});
-    }
-  });
-}
-PANEL['Front Det']=function(c){detPanel(c,'front')};
-PANEL['Rear Det']=function(c){detPanel(c,'rear')};
+/* the Synoptic's live-view components open the same live detector screens as Device Screens */
+PANEL['Front Det']=function(c){lvPanel(c,'front')};
+PANEL['Rear Det']=function(c){lvPanel(c,'rear')};
 PANEL['CAEN']=function(c){
   title(c,'CAEN Summary Display','High voltage channels');
   var t=h('table',{class:'ib-tbl'},[h('tr',{},['Channel','Status','Voltage','Power'].map(function(x){return h('th',{text:x})}))]);
@@ -2542,6 +2580,337 @@ PANEL['CAEN']=function(c){
   c.appendChild(t);
   c.appendChild(h('div',{class:'pn-row'},[btn('All detector channels Off',function(){caen.forEach(function(ch){if(/^(Rear|Front)_P/.test(ch.n))ch.on=false})}),btn('All detector channels On',function(){caen.forEach(function(ch){if(/^(Rear|Front)_P/.test(ch.n))ch.on=true})})]));
   c.appendChild(h('p',{class:'ph-n',text:'The detectors and baffles cannot be moved while any Front or Rear channel is On.'}));
+};
+
+/* ---------- live detector screens (Device Screens: Rear_Detector, Front_Detector) ----------
+   Each SANS2D detector is read out as 120 tubes x 512 pixels. The screen shows what the DAE
+   has seen: the count rate in each pixel over the last update (as on the instrument), or the
+   counts integrated over the current run. Each CAEN channel P1..P5 powers a block of 24 tubes. */
+var LV={NT:120,NP:512,upd:1,mode:'int',log:false,cmap:'jet',auto:true,cmax:2,zoom:100,sub:{rear:'Main',front:'Main'},st:{},tmp:null};
+var LVAREA=128*128/(512*120),LVDARK=0.003;   /* pixel area relative to the 128 x 128 model grid; background Hz per pixel */
+function lvTubes(which){
+  var pre=which==='front'?'Front_P':'Rear_P',on=[];
+  for(var k=1;k<=5;k++){var ch=caen.filter(function(c){return c.n===pre+k})[0];on.push(!!(ch&&ch.on))}
+  return on;   /* on[k] powers tubes 24k .. 24k+23 */
+}
+function lvMap(which){            /* expected counts per uAh in each of the 120 x 512 pixels */
+  var m=detMap(which);
+  if(m.live)return m.live;
+  var NT=LV.NT,NP=LV.NP,N=DET.N,E=m.E,out=new Float32Array(NT*NP),arm=String(B('Aperture_Guide').v).indexOf('4m')===0;
+  function cl(v){return Math.max(0,Math.min(N-1,v))}
+  for(var t=0;t<NT;t++){
+    var py=0.5-(t+.5)/NT,gy=(py+0.5)*N-0.5,y0=cl(Math.floor(gy)),y1=cl(y0+1),fy=Math.max(0,Math.min(1,gy-y0));
+    for(var p=0;p<NP;p++){
+      var px=(p+.5)/NP-0.5,dx=px-m.cx,dy=py,k=t*NP+p;
+      if(which==='rear'){
+        var r=Math.sqrt(dx*dx+dy*dy),along=(dx-dy)/Math.SQRT2,across=Math.abs(dx+dy)/Math.SQRT2;
+        if(r<0.022||(arm&&along>0&&across<0.006)){out[k]=0;continue}   /* beamstop (and its arm) */
+      }
+      var gx=(px+0.5)*N-0.5,x0=cl(Math.floor(gx)),x1=cl(x0+1),fx=Math.max(0,Math.min(1,gx-x0));
+      var e=(E[y0*N+x0]*(1-fx)+E[y0*N+x1]*fx)*(1-fy)+(E[y1*N+x0]*(1-fx)+E[y1*N+x1]*fx)*fy;
+      out[k]=e*LVAREA;
+    }
+  }
+  return m.live=out;
+}
+/* In transmission mode (do_trans) the DAE reads only the monitors. The detector screens are not updated:
+   they flick between the final front and rear images of the last SANS run, as on SANS2D. */
+var LVLAST=null;
+function lvTransMode(){return/^trans/i.test(String(sim.daeMode))}
+function lvSnapshot(){             /* called when a run ends: keep the final images of a SANS run */
+  if(lvTransMode())return;
+  var R=sim.run;
+  LVLAST={run:Sim.pad8(R.number),duah:R.duah,time:R.time,rear:lvMap('rear'),front:lvMap('front'),tubes:{rear:lvTubes('rear'),front:lvTubes('front')}};
+}
+function lvTransFrame(which,st){
+  var NT=LV.NT,NP=LV.NP,img=st.img,L=LVLAST,tot=0,mx=0,mn=Infinity;
+  st.trans=true;st.note='';
+  if(!L){img.fill(0);st.tot=st.max=st.min=0;st.msgTop=false;st.msg='No data: transmission mode. The detectors are not collecting.';return}
+  st.flip=!st.flip;
+  var show=st.flip?which:(which==='rear'?'front':'rear'),map=L[show],rn=lvRand(show),on=L.tubes[show];
+  for(var t=0;t<NT;t++){
+    var pw=on[Math.floor(t/24)];
+    for(var p=0;p<NP;p++){
+      var k=t*NP+p,v=pw?poisq(map[k]*L.duah+LVDARK*L.time,rn.U[k],rn.Z[k]):0;
+      img[k]=v;tot+=v;if(v>mx)mx=v;if(v>0&&v<mn)mn=v;
+    }
+  }
+  st.tot=tot;st.max=mx;st.min=mn===Infinity?0:mn;st.msgTop=true;
+  st.msg='Transmission mode: not collecting data';
+  st.note='Showing the final '+show+' detector image from SANS run '+L.run+'. ';
+}
+function lvRate(which){           /* expected total count rate (Hz) right now, as the live screens would show it */
+  if(sim.run.state!=='RUNNING'||lvTransMode())return 0;
+  var on=lvTubes(which),NP=LV.NP,scat=counting()&&B('M3').v==='OUT'&&!B('M3').pending,tot=0,ts=null;
+  if(scat){
+    var m=detMap(which);
+    if(!m.liveTube){var map=lvMap(which),a=new Float64Array(LV.NT);for(var t=0;t<LV.NT;t++)for(var p=0;p<NP;p++)a[t]+=map[t*NP+p];m.liveTube=a}
+    ts=m.liveTube;
+  }
+  var cur=sim.beamNow().b/3600;
+  for(var k=0;k<LV.NT;k++)if(on[Math.floor(k/24)])tot+=LVDARK*NP+(ts?ts[k]*cur:0);
+  return tot;
+}
+var LVR={};
+function lvRand(which){            /* fixed random numbers, so the integrated image grows steadily */
+  if(LVR[which])return LVR[which];
+  var n=LV.NT*LV.NP,seed=which==='front'?271:828,U=new Float32Array(n),Z=new Float32Array(n);
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  for(var i=0;i<n;i++){var u=rnd()||1e-9,v=rnd();Z[i]=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);U[i]=Math.min(0.999999,Math.max(1e-6,rnd()))}
+  return LVR[which]={U:U,Z:Z};
+}
+function poisR(l){
+  if(l<=0)return 0;
+  if(l>30){var u=Math.random()||1e-9,v=Math.random();return Math.max(0,Math.round(l+Math.sqrt(l)*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)))}
+  var L=Math.exp(-l),k=0,p=Math.random();
+  while(p>L){k++;p*=Math.random()}
+  return k;
+}
+function lvCompute(which,st){
+  var R=sim.run,NT=LV.NT,NP=LV.NP,n=NT*NP,img=st.img||(st.img=new Float32Array(n));
+  /* count rate = counts in one update period of instrument time, so it looks the same at any simulation speed */
+  var dt=LV.upd;
+  st.simT=sim.t;st.ts=performance.now();st.dt=dt;
+  if(lvTransMode()){lvTransFrame(which,st);return}
+  st.trans=false;st.msgTop=false;
+  var on=lvTubes(which),anyOn=on.some(Boolean),run=R.state==='RUNNING';
+  var m3out=B('M3').v==='OUT'&&!B('M3').pending,scat=counting()&&m3out;
+  var tot=0,mx=0,mn=Infinity,k,t,p,v;
+  st.msg='';st.note='';
+  if(LV.mode==='rate'){
+    var rates=scat?lvMap(which):null,cur=sim.beamNow().b/3600;   /* uAh per second */
+    for(t=0;t<NT;t++){
+      var live=run&&on[Math.floor(t/24)];
+      for(p=0;p<NP;p++){
+        k=t*NP+p;
+        if(!live){img[k]=0;continue}
+        var c=poisR((LVDARK+(rates?rates[k]*cur:0))*dt);
+        v=c/dt;img[k]=v;tot+=c;if(v>mx)mx=v;if(v>0&&v<mn)mn=v;
+      }
+    }
+    st.tot=tot/dt;
+    if(!run)st.msg=R.state==='PAUSED'?'Run PAUSED: the DAE is not collecting data.':'No data: the DAE is not collecting (run state '+R.state+'). Begin a run to see counts.';
+  }else{
+    var map=lvMap(which),rn=lvRand(which),du=R.duah,tm=R.time;
+    for(t=0;t<NT;t++){
+      var pw=on[Math.floor(t/24)];
+      for(p=0;p<NP;p++){
+        k=t*NP+p;
+        if(!pw){img[k]=0;continue}
+        v=poisq(map[k]*du+LVDARK*tm,rn.U[k],rn.Z[k]);
+        img[k]=v;tot+=v;if(v>mx)mx=v;if(v>0&&v<mn)mn=v;
+      }
+    }
+    st.tot=tot;
+    if(tm<=0)st.msg='No counts yet in this run. Begin a run to start counting.';
+  }
+  st.max=mx;st.min=mn===Infinity?0:mn;
+  if(!anyOn)st.msg='Detector high voltage is off: turn the '+(which==='front'?'Front':'Rear')+'_P channels on in CAENHV.';
+  else if(!on.every(Boolean))st.note='Some tubes have no high voltage, so they show no counts. ';
+  if(run&&!sim.counting())st.note+='The beam is off or a shutter is closed: only background counts. ';
+  else if(run&&!m3out)st.note+='M3 is IN (transmission): no scattering reaches the detector. ';
+}
+function jetC(t){                  /* the classic jet colour map, as on the instrument */
+  t=Math.max(0,Math.min(1,t));
+  function c(x){return Math.round(255*Math.min(1,Math.max(0,1.5-Math.abs(4*t-x))))}
+  return[c(3),c(2),c(1)];
+}
+function lvFmt(v){return v>=100?String(Math.round(v)):v>=10?String(+v.toFixed(1)):String(+v.toFixed(2))}
+function niceStep(x){var e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<1.5?1:f<3?2:f<7?5:10)*e}
+function lvScale(st){
+  var hi=LV.auto?st.max:LV.cmax;if(!(hi>0))hi=1;
+  if(LV.log){
+    var lo=st.min>0?Math.min(st.min,hi/2):hi/100,L0=Math.log(lo),L1=Math.log(hi),T=[[lo,0],[hi,1]];
+    for(var d=1e-3;d<=1e7;d*=10){var f=(Math.log(d)-L0)/(L1-L0);if(f>0.07&&f<0.93)T.push([d,f])}
+    return{f:function(v){return v<=0?0:(Math.log(v)-L0)/(L1-L0)},ticks:T};
+  }
+  var s=niceStep(hi/6),T2=[];
+  for(var v=0;v<=hi*1.0001;v+=s)if(hi-v>0.35*s||v===0)T2.push([v,v/hi]);
+  T2.push([hi,1]);
+  return{f:function(v){return v/hi},ticks:T2};
+}
+function lvColors(cv){
+  var cs=getComputedStyle(cv);
+  return{ink:cs.getPropertyValue('--i-ink').trim()||'#111',mute:cs.getPropertyValue('--i-mute').trim()||'#666',pn:cs.getPropertyValue('--i-pn').trim()||'#fff',ln:cs.getPropertyValue('--i-ln').trim()||'#bbb'};
+}
+function lvMsg(g,text,x,y,w){
+  if(!text)return;
+  g.font='600 13px Segoe UI,IBM Plex Sans,sans-serif';
+  var tw=Math.min(w-20,g.measureText(text).width+24);
+  g.fillStyle='rgba(0,0,0,0.65)';g.fillRect(x+(w-tw)/2,y-15,tw,30);
+  g.fillStyle='#fff';g.textAlign='center';g.fillText(text,x+w/2,y+5,w-30);
+}
+function lvDraw(cv,st){
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,C=lvColors(cv),NT=LV.NT,NP=LV.NP,img=st.img;
+  var M={l:46,r:86,t:14,b:36},pw=W-M.l-M.r,ph=H-M.t-M.b,cmap=LV.cmap==='jet'?jetC:jet,sc=lvScale(st);
+  g.fillStyle=C.pn;g.fillRect(0,0,W,H);
+  var tmp=LV.tmp||(LV.tmp=document.createElement('canvas'));tmp.width=NP;tmp.height=NT;
+  var tg=tmp.getContext('2d'),id=tg.createImageData(NP,NT);
+  for(var t=0;t<NT;t++){
+    var row=NT-1-t;                               /* tube 0 at the bottom */
+    for(var p=0;p<NP;p++){var rgb=cmap(sc.f(img?img[t*NP+p]:0)),o=4*(row*NP+p);id.data[o]=rgb[0];id.data[o+1]=rgb[1];id.data[o+2]=rgb[2];id.data[o+3]=255}
+  }
+  tg.putImageData(id,0,0);
+  g.imageSmoothingEnabled=false;g.drawImage(tmp,M.l,M.t,pw,ph);
+  g.strokeStyle=C.ln;g.lineWidth=1;g.strokeRect(M.l-.5,M.t-.5,pw+1,ph+1);
+  /* axes */
+  g.font='11px Segoe UI,IBM Plex Sans,sans-serif';g.fillStyle=C.ink;g.strokeStyle=C.ink;
+  g.textAlign='center';
+  [0,50,100,150,200,250,300,350,400,450,512].forEach(function(v){var x=M.l+v/NP*pw;g.beginPath();g.moveTo(x,M.t+ph);g.lineTo(x,M.t+ph+4);g.stroke();g.fillText(String(v),x,M.t+ph+16)});
+  g.fillStyle=C.mute;g.fillText('Pixel along tube',M.l+pw/2,H-4);
+  g.fillStyle=C.ink;g.textAlign='right';
+  for(var v=0;v<=NT;v+=10){var y=M.t+ph-v/NT*ph;g.beginPath();g.moveTo(M.l-4,y);g.lineTo(M.l,y);g.stroke();g.fillText(String(v),M.l-6,y+4)}
+  g.save();g.translate(11,M.t+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=C.mute;g.fillText('Tube',0,0);g.restore();
+  /* colour bar */
+  var bx=M.l+pw+12,bw=16;
+  for(var i=0;i<ph;i++){var c=cmap(1-i/(ph-1));g.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';g.fillRect(bx,M.t+i,bw,1)}
+  g.strokeStyle=C.ln;g.strokeRect(bx-.5,M.t-.5,bw+1,ph+1);
+  g.fillStyle=C.ink;g.strokeStyle=C.ink;g.textAlign='left';
+  sc.ticks.forEach(function(tk){var y=M.t+ph-tk[1]*ph;g.beginPath();g.moveTo(bx+bw,y);g.lineTo(bx+bw+4,y);g.stroke();g.fillText(lvFmt(tk[0]),bx+bw+6,y+4)});
+  g.save();g.translate(W-6,M.t+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=C.mute;g.fillText(LV.mode==='rate'?'Count rate (Hz)':'Counts',0,0);g.restore();
+  lvMsg(g,st.msg,M.l,st.msgTop?M.t+24:M.t+ph/2,pw);
+}
+function lvProfile(cv,st){
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,C=lvColors(cv),NT=LV.NT,NP=LV.NP,img=st.img;
+  g.fillStyle=C.pn;g.fillRect(0,0,W,H);
+  var xs=new Float64Array(NP),ys=new Float64Array(NT);
+  if(img)for(var t=0;t<NT;t++)for(var p=0;p<NP;p++){var v=img[t*NP+p];xs[p]+=v;ys[t]+=v}
+  var unit=LV.mode==='rate'?'count rate (Hz)':'counts';
+  function plot(arr,y0,hh,ttl,xl,ticks){
+    var M={l:58,r:14,t:20,b:30},x0=M.l,pw=W-M.l-M.r,ph=hh-M.t-M.b,top=y0+M.t,n=arr.length,mx=0,i;
+    for(i=0;i<n;i++)if(arr[i]>mx)mx=arr[i];
+    var hi=mx>0?mx*1.1:1,s=niceStep(hi/4);
+    g.font='11px Segoe UI,IBM Plex Sans,sans-serif';g.strokeStyle=C.ln;g.fillStyle=C.ink;g.textAlign='right';g.lineWidth=1;
+    for(var v=0;v<=hi;v+=s){var y=top+ph-v/hi*ph;g.globalAlpha=v===0?1:0.4;g.beginPath();g.moveTo(x0,y);g.lineTo(x0+pw,y);g.stroke();g.globalAlpha=1;g.fillText(lvFmt(v),x0-5,y+4)}
+    g.textAlign='center';
+    ticks.forEach(function(tk){var x=x0+tk/n*pw;g.fillText(String(tk),x,top+ph+14)});
+    g.fillStyle=C.mute;g.fillText(xl,x0+pw/2,top+ph+27);
+    g.fillStyle=C.ink;g.textAlign='left';g.font='bold 12px Segoe UI,IBM Plex Sans,sans-serif';g.fillText(ttl,x0,y0+13);
+    g.strokeStyle=css('--accent')||'#0b6e79';g.lineWidth=1.5;g.beginPath();
+    for(i=0;i<n;i++){var px=x0+(i+.5)/n*pw,py=top+ph-arr[i]/hi*ph;if(i===0)g.moveTo(px,py);else g.lineTo(px,py)}
+    g.stroke();
+  }
+  plot(xs,0,H/2,'X profile: '+unit+' summed over all tubes','Pixel along tube',[0,64,128,192,256,320,384,448,512]);
+  plot(ys,H/2,H/2,'Y profile: '+unit+' summed along each tube','Tube',[0,20,40,60,80,100,120]);
+  lvMsg(g,st.msg,0,st.msgTop?24:H/2,W);
+}
+function lvPanel(c,which){
+  var nm=which==='front'?'Front_Detector':'Rear_Detector',pre=which==='front'?'Front':'Rear';
+  var st=LV.st[which]=LV.st[which]||{ts:0,simT:0,img:null,tot:0,max:0,min:0,msg:'',note:''};
+  var ZS=[50,75,100,125,150,200];
+  var zsel=h('select',{class:'ib-in',title:'Zoom',onchange:function(){setZoom(+this.value)}},ZS.map(function(z){return h('option',{text:z+'%',value:String(z)})}));
+  zsel.value=String(LV.zoom);
+  function setZoom(z){LV.zoom=z;zsel.value=String(z);var cv=body.querySelector('.lv-cv');if(cv)cv.style.width=z+'%'}
+  function step(d){var i=ZS.indexOf(LV.zoom);i=Math.max(0,Math.min(ZS.length-1,(i<0?2:i)+d));setZoom(ZS[i])}
+  var zoom=h('div',{class:'lv-zoom'},[btn('＋',function(){step(1)}),btn('－',function(){step(-1)}),zsel]);
+  zoom.firstChild.title='Zoom in';zoom.children[1].title='Zoom out';
+  var tabsHost=h('div'),top=h('div',{class:'lv-top'},[tabsHost,zoom]),body=h('div');
+  c.appendChild(top);c.appendChild(body);
+  /* statistics box, shared by Main and Profile */
+  var sTot=h('span'),sMax=h('span'),sUpd=h('span'),lTot=h('b'),lMax=h('b'),info=h('div',{class:'lv-info'});
+  var stats=h('fieldset',{class:'lv-st'},[h('legend',{text:'Statistics'}),h('div',{class:'lv-sr'},[h('span',{},[lTot,sTot]),h('span',{},[lMax,sMax]),h('span',{},[h('b',{text:'Display update rate:'}),sUpd])]),info]);
+  var cv=null,pc=null;
+  /* draw at the size the canvas is shown, so the axis text stays readable in narrow panels */
+  function fitCanvas(el){var w=body.clientWidth-2;if(!(w>0))return;w=Math.max(420,Math.min(900,w));el.width=w;el.height=Math.round(w*0.53)}
+  function render(){
+    tabsHost.innerHTML='';
+    tabsHost.appendChild(tabStrip(['Main','Profile','Settings'],LV.sub[which],function(n){LV.sub[which]=n;render()}));
+    body.innerHTML='';cv=pc=null;zoom.style.visibility=LV.sub[which]==='Main'?'visible':'hidden';
+    if(LV.sub[which]==='Main'){
+      cv=h('canvas',{width:720,height:380,class:'lv-cv','aria-label':nm+' live view'});cv.style.width=LV.zoom+'%';
+      body.appendChild(h('div',{class:'lv-cvw'},[cv]));fitCanvas(cv);body.appendChild(stats);
+      body.appendChild(h('p',{class:'ph-n',text:'Each of the 120 tubes runs across the detector and is read out as 512 pixels. Counts only appear while a run is counting (state RUNNING, beam on, both shutters open, M3 OUT), plus a little background from every tube with its high voltage on. By default the image adds up the counts of the current run, so it builds up gradually during a SANS measurement. During a transmission measurement (do_trans) the DAE only reads the monitors, so this screen is not updated: it flicks between the last front and rear images until the next SANS run begins. '+(which==='front'?'The front detector is close to the sample and moved sideways, so the direct beam misses its left edge: it sees the high-q scattering.':'The rear detector is far from the sample with the direct beam in the middle, behind the beamstop: it sees the low-q scattering.')+' Try switching off one of the '+pre+'_P channels in CAENHV.'}));
+    }else if(LV.sub[which]==='Profile'){
+      pc=h('canvas',{width:720,height:380,class:'plot','aria-label':nm+' profiles'});pc.style.maxWidth='none';
+      body.appendChild(pc);fitCanvas(pc);body.appendChild(stats);
+    }else settings();
+  }
+  function settings(){
+    function radios(name,opts,get,set){
+      return h('span',{},opts.map(function(o){
+        var r=h('input',{type:'radio',name:name+which,onchange:function(){set(o[0]);st.ts=0}});if(get()===o[0])r.checked=true;
+        return h('label',{},[r,o[1]]);
+      }));
+    }
+    var upd=h('select',{class:'ib-in',onchange:function(){LV.upd=+this.value;st.ts=0}},[[0.5,'2 Hz (every 0.5 s)'],[1,'1 Hz (every second)'],[2,'0.5 Hz (every 2 s)'],[5,'0.2 Hz (every 5 s)']].map(function(o){return h('option',{text:o[1],value:String(o[0])})}));
+    upd.value=String(LV.upd);
+    var mx=h('input',{type:'number',step:'any',min:'0',class:'ib-in',value:String(LV.cmax),onchange:function(){var v=parseFloat(this.value);if(v>0)LV.cmax=v}});
+    mx.disabled=LV.auto;
+    var au=h('input',{type:'checkbox',onchange:function(){LV.auto=this.checked;mx.disabled=LV.auto;if(!LV.auto&&st.max>0){LV.cmax=+st.max.toPrecision(3);mx.value=String(LV.cmax)}}});au.checked=LV.auto;
+    var g=h('div',{class:'lv-set'},[
+      h('span',{class:'k',text:'Display update rate'}),upd,
+      h('span',{class:'k',text:'Show'}),radios('lvmode',[['rate','Count rate (counts in the last update, Hz)'],['int','Counts integrated over this run']],function(){return LV.mode},function(v){LV.mode=v}),
+      h('span',{class:'k',text:'Intensity scale'}),radios('lvlog',[[false,'Linear'],[true,'Log']],function(){return LV.log},function(v){LV.log=v}),
+      h('span',{class:'k',text:'Colour scale maximum'}),h('span',{},[h('label',{},[au,'Auto (brightest pixel)']),mx]),
+      h('span',{class:'k',text:'Colour map'}),radios('lvcmap',[['jet','Jet'],['viridis','Viridis']],function(){return LV.cmap},function(v){LV.cmap=v})
+    ]);
+    body.appendChild(g);
+    var t=h('table',{class:'ib-tbl lv-hv'},[h('tr',{},['CAEN channel','Tubes','High voltage'].map(function(x){return h('th',{text:x})}))]);
+    [1,2,3,4,5].forEach(function(k){
+      var ch=caen.filter(function(x){return x.n===pre+'_P'+k})[0];
+      t.appendChild(h('tr',{},[h('td',{text:pre+'_P'+k}),h('td',{text:(k-1)*24+' to '+(k*24-1)}),plv(h('td'),function(){return ch&&ch.on?'On':'Off'})]));
+    });
+    body.appendChild(h('p',{class:'ph-n',text:'These settings apply to both detector screens. Detector: 120 tubes × 512 pixels, about 1 m × 1 m. Each high-voltage channel powers a block of 24 tubes:'}));
+    body.appendChild(t);
+  }
+  render();
+  vlive.push(function(){
+    if(!st.img||(!simPaused&&performance.now()-st.ts>=LV.upd*1000))lvCompute(which,st);
+    if(cv)lvDraw(cv,st);
+    if(pc)lvProfile(pc,st);
+    var rate=LV.mode==='rate';
+    lTot.textContent=rate?'Total count rate:':'Total counts:';lMax.textContent=rate?'Highest pixel count rate:':'Highest pixel counts:';
+    sTot.textContent=st.trans?'0 Hz (not collecting)':rate?Math.round(st.tot)+' Hz':String(Math.round(st.tot)).replace(/\B(?=(\d{3})+$)/g,',');
+    sMax.textContent=st.trans?'—':rate?lvFmt(st.max)+' Hz':String(Math.round(st.max));
+    if(st.trans){lTot.textContent='Total count rate:';lMax.textContent='Highest pixel count rate:'}
+    sUpd.textContent=lvFmt(1/LV.upd)+' Hz';
+    var p=sim.run.sample||sim.samplePos();
+    var it2='Run state '+sim.dispState()+'  ·  Sample '+(p?p+': '+curSample().name:'(none)')+'  ·  '+(which==='front'?'Front_Det_Z ':'Rear_Det_Z ')+fv(B(which==='front'?'Front_Det_Z':'Rear_Det_Z'))+(st.note?'  ·  '+st.note.trim():'');
+    if(info.textContent!==it2)info.textContent=it2;
+  });
+}
+PANEL['Rear_Detector']=function(c){lvPanel(c,'rear')};
+PANEL['Front_Detector']=function(c){lvPanel(c,'front')};
+
+/* ---------- Device Screens view: a list of device screens, opened as tabs ---------- */
+var DEVS=[
+ ['CAENHV','caen','CAEN'],['Collimation','guide','Collimation'],['Eurotherm','euro','Eurotherm'],['Fast_Shutter','shutter','FastShutter'],
+ ['Front_Detector','fdet','Front_Detector'],['Julabo_1','julabo','Julabo_1'],['Julabo_2','julabo','Julabo_2'],['M3','mirror','M3'],
+ ['Rear_Detector','fdet','Rear_Detector'],['S6','slit','S6'],['Sample_Changer','changer','Sample_Changer'],['Vacuum_system','gauge','Vacuum'],['vacuum_tank','det','Detector']
+];
+var DEV_DEFAULT=['CAENHV','Vacuum_system','Rear_Detector'],devOpen=DEV_DEFAULT.slice(),devActive='Rear_Detector';
+VIEW['Device Screens']=function(c){
+  var wrap=h('div',{class:'dv'}),L=h('div',{class:'dv-l'}),Rr=h('div',{class:'dv-r'});
+  wrap.appendChild(L);wrap.appendChild(Rr);c.appendChild(wrap);
+  var tb=h('table',{class:'dv-tbl'},[h('tr',{},[h('th',{text:'Type'}),h('th',{text:'Name'}),h('th',{text:'Saved on server'})])]),rows={};
+  DEVS.forEach(function(d){
+    var tr=h('tr',{class:'r',title:'Open '+d[0],onclick:function(){open(d[0])}},[h('td',{class:'dv-ic',html:ico(d[1])}),h('td',{text:d[0]}),h('td',{},[h('span',{class:'dv-ok',text:'✓'})])]);
+    rows[d[0]]=tr;tb.appendChild(tr);
+  });
+  L.appendChild(h('span',{class:'dv-lh',text:'Device screens'}));
+  L.appendChild(h('div',{class:'dv-lb'},[
+    h('div',{},[btn('Edit Device Screens',function(){toast('Editing device screens is not simulated.')})]),
+    tb,
+    h('div',{},[btn('?',function(){toast('Click a device to open its screen as a tab on the right. Close a tab with its ×.')},'dv-help')])
+  ]));
+  var tabsHost=h('div'),panelHost=h('div',{class:'ib-panel'}),vbase=vlive.length;
+  Rr.appendChild(tabsHost);Rr.appendChild(panelHost);
+  function panelFor(n){var d=DEVS.filter(function(x){return x[0]===n})[0];return d&&PANEL[d[2]]||pGeneric}
+  function renderTabs(){
+    tabsHost.innerHTML='';
+    tabsHost.appendChild(tabStrip(devOpen,devActive,function(n){devActive=n;renderTabs();renderPanel()},function(n){
+      devOpen=devOpen.filter(function(x){return x!==n});if(devActive===n)devActive=devOpen[devOpen.length-1]||null;renderTabs();renderPanel();
+    }));
+  }
+  function renderPanel(){
+    vlive.length=vbase;plive=[];panelHost.innerHTML='';
+    Object.keys(rows).forEach(function(n){rows[n].classList.toggle('on',n===devActive)});
+    if(!devActive){panelHost.appendChild(h('p',{class:'ph-n',text:'Click a device in the list to open its screen.'}));return}
+    panelFor(devActive)(panelHost,devActive);
+    refresh();
+  }
+  function open(n){if(devOpen.indexOf(n)<0)devOpen.push(n);devActive=n;renderTabs();renderPanel()}
+  renderTabs();renderPanel();
 };
 
 /* DAE */
@@ -2776,13 +3145,13 @@ VIEW['IOC Log']=function(c){
 };
 VIEW['Log Plotter']=function(c){
   c.appendChild(h('h3',{class:'pn-t',text:'Log Plotter'}));
-  var names=sim.blocks.filter(function(b){return b.show&&typeof b.v==='number'&&b.kind!=='ro'||b.kind==='temp'}).map(function(b){return b.n});
+  var names=sim.blocks.filter(function(b){return b.show&&typeof b.v==='number'&&b.kind!=='ro'}).map(function(b){return b.n});
   var sel=h('select',{class:'ib-in'},names.map(function(n){return h('option',{text:n,value:n})}));
   if(names.indexOf(plotBlock)<0)plotBlock=names[0];
   sel.value=plotBlock;sel.onchange=function(){plotBlock=sel.value};
   c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Block:'}),sel]));
   var cv=h('canvas',{width:700,height:300,class:'plot','aria-label':'Block value history'});c.appendChild(cv);
-  c.appendChild(h('p',{class:'ph-n',text:'History of the chosen block while this page has been open. Try g.cset(TEMP_1_SP=40) then watch TEMP_1 climb.'}));
+  c.appendChild(h('p',{class:'ph-n',text:'History of the chosen block while this page has been open. Try g.cset("JULABO1_SP", 40.0), then compare Julabo_1_Temp, Julabo_1_Ext and TEMP_1.'}));
   vlive.push(function(){drawPlot(cv)});
 };
 function drawPlot(cv){
@@ -2970,7 +3339,7 @@ function build(){
   var menu=h('div',{class:'ib-menu'},['IBEX','Configuration','Synoptic','IOC','Run-Control','Preferences','Help'].map(function(m){return h('span',{text:m,onclick:function(){toast('Menus are not simulated.')}})}));
   menu.appendChild(h('span',{class:'sp'}));menu.appendChild(h('span',{class:'ttl',text:'ndxsans2d (simulated)'}));
   var side=h('div',{class:'ib-side'});
-  side.appendChild(h('button',{class:'ib-sb red',type:'button',onclick:function(){openTabs=['Detector'];activeTab='Detector';daeTab='Run Summary';show('Synoptic');toast('Layout reset.')}},[h('span',{class:'g',text:'↺'}),'Reset Layout']));
+  side.appendChild(h('button',{class:'ib-sb red',type:'button',onclick:function(){openTabs=['Detector'];activeTab='Detector';daeTab='Run Summary';devOpen=DEV_DEFAULT.slice();devActive='Rear_Detector';show('Synoptic');toast('Layout reset.')}},[h('span',{class:'g',text:'↺'}),'Reset Layout']));
   side.appendChild(h('button',{class:'ib-sb',type:'button',onclick:function(){toast('PVs refreshed.')}},[h('span',{class:'g',text:'↻'}),'Refresh PVs']));
   side.appendChild(h('hr'));
   SIDE.forEach(function(s){
@@ -3018,6 +3387,7 @@ function build(){
     two.appendChild(tb);
   });
   feWrap.appendChild(two);bl.appendChild(feWrap);
+  bl.appendChild(grpEl('Julabo',vis('Julabo')));
   bl.appendChild(grpEl('EuroThrm',vis('EuroThrm')));
   var top=h('div',{class:'ib-top'},[st,bl]);
   vc=h('div',{class:'ib-view'});
@@ -3041,11 +3411,12 @@ function init(){
   it=sim.makeInterp(con.print);
   con.print('Python console. g (genie_python) is already imported. Type help() to list the commands that work here.','note');
   it.onLine=function(file,line){hl(file,line)};
-    sim.on('journal',function(){});
+    LVLAST=null;sim.on('journal',lvSnapshot);
   build();show('Synoptic');
 }
 var last=performance.now();
-setInterval(function(){var n=performance.now();if(sim)sim.tick((n-last)/1000);last=n},100);
+var simPaused=false;
+setInterval(function(){var n=performance.now();if(sim&&!simPaused)sim.tick((n-last)/1000);last=n},100);
 setInterval(function(){if(sim&&vc)refresh()},250);
 window.addEventListener('themechange',function(){if(sim)refresh()});
 
@@ -3057,7 +3428,13 @@ var spd=$('spd');
   var b=h('button',{type:'button',text:s[0],role:'tab','aria-selected':String(s[1]===speed),onclick:function(){speed=s[1];sim.speed=speed;[].forEach.call(spd.querySelectorAll('button'),function(x){x.setAttribute('aria-selected',String(x===b))})}});
   spd.appendChild(b);
 });
-$('simReset').onclick=function(){if(con&&con.busy){con.stop()}setTimeout(function(){openTabs=['Detector'];activeTab='Detector';init()},50)};
+function setPaused(v){
+  simPaused=v;var b=$('simPause');
+  b.textContent=v?'Resume simulation':'Pause simulation';b.classList.toggle('paused',v);b.setAttribute('aria-pressed',String(v));
+  $('pauseNote').hidden=!v;
+}
+$('simPause').onclick=function(){setPaused(!simPaused)};
+$('simReset').onclick=function(){setPaused(false);if(con&&con.busy){con.stop()}setTimeout(function(){openTabs=['Detector'];activeTab='Detector';devOpen=DEV_DEFAULT.slice();devActive='Rear_Detector';LV.st={};init()},50)};
 
 function tryCmd(text){
   if(con.busy){toast('The console is busy. Press Stop first.');root.scrollIntoView({block:'nearest'});return}
