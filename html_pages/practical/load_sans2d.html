@@ -111,28 +111,45 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 [hidden]{display:none!important}
 footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+/* section 2: what do you need to measure */
+.pic{width:170px;flex:none;align-self:stretch;min-height:170px;border:2px solid #52616b;border-radius:10px;overflow:hidden}.pic svg{display:block}
+.phead{display:flex;gap:20px;align-items:flex-start}.phead>div:not(.pic){flex:1;min-width:0}.phead h3{margin:2px 0 10px}.phead p.mute{margin:0;font-size:13px}
+.pfollow{font-size:15px;margin:16px 0 8px}
+@media(max-width:560px){.phead{flex-direction:column}.pic{width:100%;min-height:130px}}
+#planStage button.right{border-color:var(--accent);background:var(--soft)}#planStage button.wrong{border-color:var(--accent2)}#planStage button.maybe{border-color:#d69e00}
+.pwhy{font-size:14px;margin:10px 0 0}
+.pnext{display:block;margin:14px 0 0 auto}
+.pnote{font-size:14px;margin:8px 0 4px}
+.good{color:var(--accent);font-weight:500}
 </style>
 </head>
 <body>
 <nav><div class="in">
 <a href="../practical_course.html">← Practical course</a>
-<a href="#beam">1. Beamline</a><a href="#fill">2. Prepare samples</a><a href="#load">3. Load changer</a><a href="#check">4. SANS script</a>
+<a href="#beam">1. Beamline</a><a href="#plan">2. What to measure</a><a href="#fill">3. Prepare samples</a><a href="#load">4. Load changer</a><a href="#check">5. SANS script</a>
 <button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
 <header>
-<h1>Load SANS2D</h1>
-<p class="lede">Your task: prepare the samples, their solvent backgrounds and empty holders, then load them into the sample changer ready for measurement.</p>
+<h1>Load your samples</h1>
+<p class="lede">Having prepared our samples, we now need to get them onto the instrument! Here, we explore different sample holders, those used mainly with our sample changer environments. Our virtual instrument here, is based on our ISIS SANS instrument SANS2D - which becomes more important for the next activity. This activity will guide you through working out which samples and backgrounds you need to measure, loading the samples into appropriate sample holders, placing them into our sample changer, and then creating a script to run the loaded samples.</p>
 </header>
 <main>
 <section id="beam" style="border-top:0;padding-top:0">
 <h2>1. Find where the samples go</h2>
-<p>Select the part of the instrument where you load samples.</p>
+<p><a style="color: var(--accent);">Select the part of the instrument where you need to go to place the samples!</a></p>
 <div class="box"><div class="beamline" id="beamline"></div><p class="msg" id="beamMsg" aria-live="polite"></p></div>
 </section>
 
 <div id="game" hidden>
+<section id="plan">
+<h2>2. What do you need to measure?</h2>
+<p><a style="color: var(--accent);">We all focus on our own samples, however, there are a few "boring" samples to be measured! Choose some samples below and see what needs to be measured.</a></p>
+<div class="box" id="planStage" aria-live="polite"></div>
+</section>
+
+<div id="rest" hidden>
 <section id="fill">
-<h2>2. Prepare your samples</h2>
-<p>Choose a holder and a path length, then a sample. Fill it, deal with bubbles or loose powder, close it and clean it. The dashed circle shows the 8 mm beam on every holder, which the sample must cover. For scale, a skinny cuvette is 12 mm wide.</p>
+<h2>3. Prepare your samples</h2>
+<p><a style="color: var(--accent);">Now, we need to select the correct type of sample holder for our sample! For our sample changer, we have a few options depending on the state of the sample and the hydrogen/deuterium content. Choose a holder, toggle the pathlength, and fill with the appropriate sample. When filling you should be careful to avoid bubbles, creases, and ensure that powders are well packed. The dashed circle shows the 8 mm beam on every holder, which the sample must cover. For scale, a skinny cuvette is 12 mm wide.</a></p>
 <div class="box"><h3>To prepare</h3><ul class="todo" id="todo"></ul></div>
 <div class="box bench" style="margin-top:12px">
 <div>
@@ -153,12 +170,14 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 <p class="msg" id="pathMsg" aria-live="polite"></p>
 <p class="msg" id="fillMsg" aria-live="polite"></p>
 </div>
+<div class="flex" style="grid-column:1/-1;justify-content:flex-end"><button type="button" id="toLoad" class="go">Load sample changer →</button></div>
 </div>
 </section>
 
+<div id="rest2" hidden>
 <section id="load">
-<h2>3. Load the sample changer</h2>
-<p>Choose which block goes in each of the four places, then drag each holder from your rack into a matching position. Without a mouse, select a holder and then a position.</p>
+<h2>4. Load the sample changer</h2>
+<p><a style="color: var(--accent);">We have our samples ready to load the sample changer. Select a sample to drop into the rack and drag it over to a free position. However, not all the sample holders fit in the sample racks, so ensure you have the correct rack first.</a></p>
 <div class="box wide">
 <img class="photo" src="../images/sans2d_album_07.jpg" alt="The SANS2D double decker sample changer" onerror="this.remove()">
 <h3>Your rack</h3><div class="flex" id="rackList"></div>
@@ -168,12 +187,14 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 <p class="msg" id="loadMsg" aria-live="polite"></p>
 <div class="flex"><button type="button" id="checkBtn" class="go">Check setup</button><button type="button" id="reset">Start again</button></div>
 <div id="result" aria-live="polite"></div>
+<div class="flex" style="justify-content:flex-end;margin-top:12px"><button type="button" id="toScript" class="go">Write SANS script →</button></div>
 </div>
 </section>
 
+<div id="rest3" hidden>
 <section id="check">
-<h2>4. Fill in the SANS script generator</h2>
-<p>Enter a row for each position you want to measure. For a full experiment, include every loaded position and an EmptyBeam row at an empty position. Then calculate the script time and write the script.</p>
+<h2>5. Fill in the SANS script generator</h2>
+<p><a style="color: var(--accent);">Finally before we start seeing our data, we need to create a script to run the measurements. Enter the position, transmission measurement time, scattering measurement time, sample name, and sample pathlength. Note: TRANS and SANS are measured in microamp-hours by default, not time, this is the proton charge in the synchrotron and therefore, it waits when there is a beam loss - ensuring that the sample receives "30 minutes" of data no matter how much beam loss!</a></p>
 <div class="box wide">
 <h3>What you loaded</h3><div id="loadedList" class="mute"></div>
 <div class="gen">
@@ -181,7 +202,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 <div class="flex"><button type="button" id="newTable">Create New Table</button></div>
 <h3>Settings</h3>
 <label>Script name <input type="text" id="sname"></label>
-<label>Order <select id="order"><option>Alternate - SANS first</option><option>Alternate - TRANS first</option></select></label>
+<label>Order <select id="order"><option>All TRANS first</option><option selected>Alternate - TRANS first</option><option>All SANS first</option><option>Alternate - SANS first</option></select></label>
 <label>Do SANS (times) <input type="number" id="doSans" value="1" min="1"></label>
 <label>Do TRANS (times) <input type="number" id="doTrans" value="1" min="1"></label>
 <label>Loop over each run? <input type="checkbox" id="loop"></label>
@@ -206,13 +227,14 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 </div>
 </section>
 </div>
+</div>
+</div>
+</div>
 </main>
-<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">This is a training illustration: follow your instrument scientist's instructions on the beamline.<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
+<footer><div style="max-width:1000px;margin:0 auto;padding:0 20px">This is a training illustration: your local contact will provide you further training during your beamtime!<p style="margin:10px 0 0">&copy; 2026 Lauren Matthews. Developed with the assistance of Claude (Anthropic). Text and figures licensed under <a style="color:inherit" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; source code under the <a style="color:inherit" href="../LICENSE.txt">MIT License</a>. Third-party material is excluded; see <a style="color:inherit" href="credits.html">Credits</a>. Disclaimer: This site is currently optimised for desktop screens — mobile layout improvements are on the way!</p></div></footer>
 
 <script>
 (function(){
-/* ===== EDIT THESE to match your course ===== */
-/* fill = minimum volume in µL for each path length (mm); per = positions in one changer block */
 var HOLDERS={
  skinny:{name:"Skinny cuvette",short:"skinny",per:10,fill:{1:250,2:400,5:1000}},
  banjo:{name:"Banjo cuvette",short:"banjo",per:9,fill:{1:280,2:560,5:1400}},
@@ -220,7 +242,7 @@ var HOLDERS={
  sandwich:{name:"Sandwich cell",short:"sandwich",per:6,fill:{1:100,2:100},note:"For gels and solid-like samples. The path length is set by the spacer."},
  foil:{name:"Foil sheet",short:"foil",per:9,anyBlock:true,fill:{0:100},note:"For films. A foil sheet can go in any sample holder block."}
 };
-var OVER=1.2; /* more than 1.2 x the minimum volume counts as over-filled */
+var OVER=1.5; /* more than 1.5 x the minimum volume counts as over-filled */
 /* kind: liquid, powder, film, gel. h = H2O-rich (1 mm only). d = D2O-rich (2 mm preferred). bg = solvent background */
 var VIALS=[
  {id:"polyD",name:"Polymer in D₂O",colour:"#7c9cf5",kind:"liquid",sample:1,bg:"d2o",d:1},
@@ -257,9 +279,117 @@ function reset(){holder="skinny";path=1;cell=fresh();rack=[];slots={};held=null;
 [["☢️","Target"],["❄️","Moderator"],["🔄","Bender"],["⏳","Choppers"],["🛡️","Collimation"],["⚡","Apertures"],["🛡️","Shutter"],["🧪","Sample area"],["📊","Detector tank"]].forEach(function(p){
  var b=btn("",function(){
   var ok=p[1]==="Sample area";
-  say("beamMsg",ok?"Correct. The sample area is open: scroll down to prepare your samples.":p[1]+" is not where samples are loaded. Try again.",!ok);
-  if(ok){$("game").hidden=false;b.setAttribute("aria-pressed","true");$("fill").scrollIntoView({behavior:"smooth"})}});
+  say("beamMsg",ok?"Correct. The sample area is open: scroll down to plan what to measure.":p[1]+" is not where samples are loaded. Try again.",!ok);
+  if(ok){$("game").hidden=false;b.setAttribute("aria-pressed","true");$("plan").scrollIntoView({behavior:"smooth"})}});
  var s=el("span",p[0]);s.setAttribute("aria-hidden","true");b.appendChild(s);b.appendChild(document.createTextNode(p[1]));$("beamline").appendChild(b)});
+
+/* ---- plan your measurements: pick a sample, choose what to measure, read why ---- */
+/* each schematic is a solvent colour plus a repeating tile of particles, so it fills any height without stretching */
+var SOLV={d2o:"#8fd3e8",h2o:"#9fdcc0"};
+function pchain(x,y){return '<path d="M'+x+' '+y+'q6-10 12 0t12 0t12 0" fill="none" stroke="#3f5bd1" stroke-width="2.4" stroke-linecap="round"/>'}
+function pmic(x,y){var s='';for(var a=0;a<12;a++){var t=a*Math.PI/6;s+='<line x1="'+(x+7*Math.cos(t)).toFixed(1)+'" y1="'+(y+7*Math.sin(t)).toFixed(1)+'" x2="'+(x+12*Math.cos(t)).toFixed(1)+'" y2="'+(y+12*Math.sin(t)).toFixed(1)+'" stroke="#7a4fc4" stroke-width="1.6"/>'}return s+'<circle cx="'+x+'" cy="'+y+'" r="7" fill="#7a4fc4"/>'}
+function pprot(x,y){return '<path d="M'+(x-8)+' '+y+'c0-9 10-11 14-5c6-2 9 6 3 10c1 7-9 9-12 4c-6 2-9-5-5-9z" fill="#c98a12"/>'}
+var TILES={
+ micelle:[60,56,pmic(16,16)+pmic(44,42)],
+ polymer:[80,48,pchain(6,14)+pchain(40,36)],
+ protein:[64,56,pprot(18,18)+pprot(46,42)],
+ powder:[21,24,[[5.25,6],[15.75,6],[0,18],[10.5,18],[21,18]].map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="5" fill="#c9b28a" stroke="#8a7350"/>'}).join("")],
+ film:[32,10,'<path d="M0 5q8-5 16 0t16 0" fill="none" stroke="#2f8f5f" stroke-width="1.8"/>'],
+ gel:[60,60,'<path d="M10 12L42 6L48 38L18 44Z M10 12L-12 38 M48 38L70 12 M18 44L42 66 M18 -16L42 6" fill="none" stroke="#1d8a92" stroke-width="2.2"/>'+[[10,12],[42,6],[48,38],[18,44]].map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="3.5" fill="#1d8a92"/>'}).join("")]
+};
+var planN=0;
+function scene(fill,tile,extra){
+ var t=TILES[tile],id="ptile"+(++planN);
+ return '<svg width="100%" height="100%" aria-hidden="true"><defs><pattern id="'+id+'" width="'+t[0]+'" height="'+t[1]+'" patternUnits="userSpaceOnUse">'+t[2]+'</pattern></defs>'+
+  (fill?'<rect width="100%" height="100%" fill="'+fill+'"/>':'')+(extra&&extra.under||'')+'<rect width="100%" height="100%" fill="url(#'+id+')"/>'+(extra&&extra.over||'')+'</svg>'}
+var CV={under:["#9fdcc0","#98d9ce","#93d6dc","#8fd3e8"].map(function(c,i){return '<rect x="'+i*25+'%" width="25%" height="100%" fill="'+c+'"/>'}).join(""),
+ over:[1,2,3].map(function(i){return '<line x1="'+i*25+'%" x2="'+i*25+'%" y1="0" y2="100%" stroke="#52616b" stroke-width="2"/>'}).join("")+
+  [0,40,70,100].map(function(v,i){return '<text x="'+(12.5+i*25)+'%" y="18" font-size="12" font-weight="600" text-anchor="middle" fill="#14212b">'+v+'%</text>'}).join("")};
+/* EDIT HERE: samples, background choices and wording */
+var PLAN=[
+ {id:"micD",name:"Micelles in D₂O",bg:"d2o",holder:"cuvette",opts:["d2o","h2o","dEG","surf","hEtOH"],pic:function(){return scene(SOLV.d2o,"micelle")}},
+ {id:"polyD",name:"Polymer in D₂O",bg:"d2o",holder:"cuvette",opts:["d2o","h2o","dEG","hEtOH","none"],pic:function(){return scene(SOLV.d2o,"polymer")}},
+ {id:"protH",name:"Protein in H₂O buffer",bg:"buf",holder:"cuvette",opts:["d2o","h2o","buf","dEG","hEtOH"],pic:function(){return scene(SOLV.h2o,"protein")}},
+ {id:"cv",name:"Contrast series (0–100% D₂O)",bg:"cv",holder:"cuvette",opts:["d2o","buf","cv","hEtOH","none"],pic:function(){return scene(null,"protein",CV)}},
+ {id:"powder",name:"Powder",bg:"none",holder:"cuvette",opts:["d2o","h2o","hEtOH","none"],pic:function(){return scene("#f2ead9","powder")}},
+ {id:"film",name:"Polymer film",bg:"none",holder:"foil sheet",opts:["d2o","h2o","hEtOH","none"],pic:function(){return scene("#bfe6d1","film")}},
+ {id:"gel",name:"Hydrogel",bg:"none",holder:"sandwich cell",opts:["d2o","h2o","dEG","none"],pic:function(){return scene("#cdeef0","gel")}}
+];
+/* background answers: the button text, then what to say when it is picked */
+var BG={d2o:"D₂O",h2o:"H₂O",buf:"H₂O buffer",dEG:"d-ethylene glycol",hEtOH:"h-ethanol",surf:"Surfactant background",cv:"A matching buffer for each contrast",none:"None: there is no solvent"};
+function bgFeedback(s,o){
+ if(o===s.bg)return [true,{
+  d2o:"Yes: the sample is in D₂O, so measure D₂O on its own, in the same type of cell and path length.",
+  buf:"Yes: use exactly the buffer the protein is in (same salts and pH), so the only difference between the runs is the protein.",
+  cv:"Yes: the solvent scattering changes with the D₂O fraction, so each contrast point needs a buffer at the same fraction.",
+  none:s.id==="gel"?"Yes, for this activity: the gel is measured as it is. If yours is swollen in D₂O or a buffer, measure that solvent too.":"Yes: there is no solvent, so the empty "+s.holder+" (next question) is the background."}[s.bg]];
+ if(o==="surf")return [false,"No: the surfactant makes up the micelles, so it is part of the sample. The background is the solvent the micelles are in."];
+ if(o==="none")return [false,"No: the sample is in a solvent, which scatters too and has to be subtracted."];
+ if(s.bg==="none")return [false,"No: there is no solvent in this sample, so there is no "+BG[o]+" to subtract."];
+ if(s.bg==="buf"&&o==="h2o")return [false,"Close, but use the exact buffer the protein is in (same salts and pH), not plain H₂O."];
+ if(s.bg==="cv"&&(o==="d2o"||o==="buf"))return [false,"No: that only matches one contrast point. Each contrast needs its own matching buffer."];
+ return [false,"No: the sample is not in "+BG[o]+"."]}
+var YESNO=[["yes","Yes"],["no","No"]];
+/* what has been measured so far, across all the samples looked at in this section */
+var HIST={beam:null,cells:[]};  /* beam = name of the sample it was measured with; cells = [{holder, name}] */
+function cellList(){return HIST.cells.map(function(c){return "an empty "+c.holder+" (with "+c.name+")"}).join(", ")}
+var CELLWHY=function(s){return "It is useful in case you need scaled background subtraction"+(s.bg==="none"?", and here it is also the background, as there is no solvent":"")+". It only needs measuring once for each type of holder: the path length doesn't matter."};
+/* each question: ask, opts, and optionally note (a warning), follow (a second question),
+   feedback(s, answer, followAnswer) -> [true = right, false = wrong, null = not quite, text], record (what to remember on Next) */
+var QUESTIONS=[
+ {ask:function(){return "What is the background to be measured?"},opts:function(s){return s.opts.map(function(o){return [o,BG[o]]})},feedback:bgFeedback},
+ {ask:function(s){return "Should we measure an empty "+s.holder+"?"},opts:function(){return YESNO},
+  note:function(){return HIST.cells.length?"Earlier you measured "+cellList()+".":null},
+  follow:function(){return HIST.cells.length?"Is this sample in the same type of holder? The path length doesn't matter.":null},
+  feedback:function(s,o,m){
+   if(!HIST.cells.length)return o==="yes"?[true,"Yes: measure it. "+CELLWHY(s)]:[false,"You should measure it. "+CELLWHY(s)];
+   var known=HIST.cells.some(function(c){return c.holder===s.holder});
+   if(m==="yes"&&!known)return [false,"Not quite: the empty holder you measured was "+HIST.cells.map(function(c){return "a "+c.holder}).join(" and ")+", but this sample goes in a "+s.holder+". So it is a different type of holder, and you need an empty one of this type too."];
+   if(m==="yes")return o==="no"?[true,"Right: an empty "+s.holder+" has already been measured, and the path length doesn't matter, so there is no need to measure it again."]:[null,"An empty "+s.holder+" has already been measured, and the path length doesn't matter, so you don't need to measure it again."];
+   return o==="yes"?[true,"Yes: this is a different type of holder, so measure an empty one of this type too. "+CELLWHY(s)]:[false,"You should measure it: this is a different type of holder from the one already measured. "+CELLWHY(s)]},
+  record:function(s,o,m){if(o==="yes"&&m!=="yes")HIST.cells.push({holder:s.holder,name:s.name})}},
+ {ask:function(){return "Should we measure the empty (direct) beam?"},opts:function(){return YESNO},
+  note:function(){return HIST.beam?"You have already measured the empty beam (with "+HIST.beam+").":null},
+  feedback:function(s,o){
+   if(HIST.beam)return o==="no"?[true,"Right: it has already been measured, and it only needs measuring once per experiment (for each instrument setup)."]:[null,"It has already been measured, so you don't need it again, unless the instrument setup has changed."];
+   return o==="yes"?[true,"Yes: you need the transmission of the empty beam to work out the transmission of your samples. It only needs measuring once per experiment (for each instrument setup)."]:[false,"You should measure it: without the empty beam transmission you cannot work out the transmission of your samples. It only needs measuring once per experiment (for each instrument setup)."]},
+  record:function(s,o){if(o==="yes"&&!HIST.beam)HIST.beam=s.name}}
+];
+var planSample=null,planQ=0,planPick=null,planFollow=null,planSeen={};
+function cls(f){return f===true?"right":f===false?"wrong":"maybe"}
+function choices(list,current,onPick,f){
+ var row=el("div",null,"flex");
+ list.forEach(function(o){var b=btn(o[1],function(){onPick(o[0]);planRender()});b.setAttribute("aria-pressed",String(current===o[0]));
+  if(current===o[0]&&f!==undefined)b.className=cls(f);row.appendChild(b)});
+ return row}
+function planRender(){
+ var box=$("planStage");box.innerHTML="";
+ if(!planSample){
+  box.appendChild(el("h3","Choose a sample"));
+  var g=el("div",null,"flex");
+  PLAN.forEach(function(s){g.appendChild(btn((planSeen[s.id]?"✓ ":"")+s.name,function(){planSample=s;planQ=0;planPick=planFollow=null;planRender()}))});
+  box.appendChild(g);
+  var so=[];if(HIST.beam)so.push("the empty beam");HIST.cells.forEach(function(c){so.push("an empty "+c.holder)});
+  if(so.length){var m=el("p","Measured so far: "+so.join(", ")+".","mute");m.style.cssText="font-size:14px;margin:12px 0 0";box.appendChild(m)}
+  if(Object.keys(planSeen).length){var n=btn("Continue: prepare your samples →",function(){$("rest").hidden=false;$("fill").scrollIntoView({behavior:"smooth"})});
+   n.className="go";n.style.marginTop="14px";box.appendChild(n)}
+  return}
+ var s=planSample,q=QUESTIONS[planQ],wrap=el("div",null,"phead"),pic=el("div",null,"pic"),right=el("div");
+ pic.innerHTML=s.pic();pic.setAttribute("role","img");pic.setAttribute("aria-label","Schematic of "+s.name);
+ right.appendChild(el("p",s.name+" · question "+(planQ+1)+" of "+QUESTIONS.length,"mute"));
+ var note=q.note&&q.note(s);if(note)right.appendChild(el("p","⚠ "+note,"warn pnote"));
+ right.appendChild(el("h3",q.ask(s)));
+ var fq=q.follow&&q.follow(s),ready=planPick&&(!fq||planFollow),fb=ready&&q.feedback(s,planPick,planFollow);
+ right.appendChild(choices(q.opts(s),planPick,function(v){planPick=v},fb?fb[0]:undefined));
+ if(fq&&planPick){right.appendChild(el("h4",fq,"pfollow"));right.appendChild(choices(YESNO,planFollow,function(v){planFollow=v},fb?fb[0]:undefined))}
+ if(fb)right.appendChild(el("p",fb[1],"pwhy "+(fb[0]===true?"good":fb[0]===false?"bad":"")));
+ var next=btn("Next",function(){
+  if(q.record)q.record(s,planPick,planFollow);
+  if(planQ<QUESTIONS.length-1)planQ++;else{planSeen[s.id]=true;planSample=null}
+  planPick=planFollow=null;planRender()});
+ next.disabled=!ready;next.className="go pnext";right.appendChild(next);
+ wrap.appendChild(pic);wrap.appendChild(right);box.appendChild(wrap)}
+planRender();
 
 /* ---- descriptions and rules ---- */
 function min(c){return HOLDERS[c.holder].fill[c.path]}
@@ -493,10 +623,12 @@ function setup(){
 function list(box,title,items){
  box.innerHTML="";box.appendChild(el("p",title,"bad"));
  var ul=el("ul");items.forEach(function(x){ul.appendChild(el("li",x))});box.appendChild(ul)}
-$("checkBtn").onclick=function(){
+function checkSetup(){
  var r=setup(),out=$("result");
- if(r.issues.length){list(out,"Not quite ready:",r.issues);return}
- out.innerHTML="";out.appendChild(el("p","Setup complete. Now fill in the SANS script generator below."))};
+ if(r.issues.length){list(out,"Not quite ready:",r.issues);return false}
+ out.innerHTML="";out.appendChild(el("p","Setup complete. Now write the SANS script."));return true}
+$("checkBtn").onclick=checkSetup;
+$("toScript").onclick=function(){$("rest3").hidden=false;$("check").scrollIntoView({behavior:"smooth"})};
 
 /* ---- SANS script generator ---- */
 var COLS=["POSITION","TRANS","TRANS_WAIT","SANS","SANS_WAIT","SAMPLE_ID","THICKNESS"];
@@ -546,20 +678,28 @@ function estimate(rows){
  var t=Math.round(counts/rate*3600+rows.length*(ds+dt)*(+$("move").value));
  return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(function(n){return (n<10?"0":"")+n}).join(":")}
 $("calc").onclick=function(){$("time").textContent=estimate(readRows())||"–"};
-/* the order of the runs, as blocks that each become one "for" loop */
+/* the order of the runs, matching the ISIS SANS script generator.
+   All ... first: a "for" loop of every row of the first kind, then one of every row of the second kind.
+   Alternate ... first: a "while" loop with a counter. Each pass does the first kind then the second
+   kind for each row, until each has been done as many times as asked (so Do SANS 3, Do TRANS 1 gives
+   TRANS, SANS, SANS, SANS).
+   "Loop over each run" is deliberately ignored: in the real software it does not change the script. */
 function plan(rows){
- var kinds=[["SANS",+$("doSans").value],["TRANS",+$("doTrans").value]];
- if($("order").value.indexOf("TRANS first")>0)kinds.reverse();
- var blocks=[];
- kinds.forEach(function(k){
-  if(!(k[1]>0))return;
-  /* "Loop over each run" repeats each row in turn; otherwise the whole set is repeated */
-  ($("loop").checked?rows.map(function(r){return [r]}):[rows]).forEach(function(group){blocks.push({kind:k[0],times:Math.floor(k[1]),rows:group})})});
+ var order=$("order").value,first=order.indexOf("TRANS first")>0?"TRANS":"SANS",second=first==="SANS"?"TRANS":"SANS";
+ var n={SANS:Math.floor(+$("doSans").value)||0,TRANS:Math.floor(+$("doTrans").value)||0};
+ var groups=[rows],blocks=[];
+ if(!(n.SANS>0||n.TRANS>0))return blocks;
+ if(order.indexOf("All")===0){
+  [first,second].forEach(function(k){if(n[k]>0)groups.forEach(function(g){blocks.push({type:"for",times:n[k],kind:k,rows:g})})});
+  return blocks}
+ groups.forEach(function(g){blocks.push({type:"while",n:n,kinds:[first,second],rows:g})});
  return blocks}
 function runOrder(rows){
  var steps=[];
- plan(rows).forEach(function(b){for(var n=0;n<b.times;n++)b.rows.forEach(function(r){
-  steps.push(b.kind+": "+r.POSITION.toUpperCase()+" "+r.SAMPLE_ID+", "+r[b.kind]+" "+r[b.kind+"_WAIT"]+", "+r.THICKNESS+" mm")})});
+ function step(k,r){steps.push(k+": "+r.POSITION.toUpperCase()+" "+r.SAMPLE_ID+", "+r[k]+" "+r[k+"_WAIT"]+", "+r.THICKNESS+" mm")}
+ plan(rows).forEach(function(b){
+  if(b.type==="for"){for(var i=0;i<b.times;i++)b.rows.forEach(function(r){step(b.kind,r)});return}
+  for(var c=0;c<Math.max(b.n.SANS,b.n.TRANS);c++)b.rows.forEach(function(r){b.kinds.forEach(function(k){if(c<b.n[k])step(k,r)})})});
  return steps}
 function two(n){return (n<10?"0":"")+n}
 function scriptName(){
@@ -576,12 +716,18 @@ function pyScript(rows){
   "    g.change_sample_par('height', '"+(+$("height").value)+"')",
   "    g.change_sample_par('Geometry', '"+$("geom").value+"')",
   "    ","    "];
+ function call(k,r,ind){
+  out.push(ind+"do_"+k.toLowerCase()+"(title='{"+r.SAMPLE_ID+"}',pos='"+r.POSITION.toUpperCase()+"', uamps="+(+r[k])+", thickness="+(+r.THICKNESS)+", dae='"+(k==="SANS"?"event":"transmission")+"', aperture='"+aperture[k].split(" ")[0].toLowerCase()+"')")}
+ var counters=false;
  plan(rows).forEach(function(b){
-  out.push("    for i in range("+b.times+"):");
-  b.rows.forEach(function(r){
-   var sans=b.kind==="SANS";
-   out.push("        do_"+b.kind.toLowerCase()+"(title='{"+r.SAMPLE_ID+"}',pos='"+r.POSITION.toUpperCase()+"', uamps="+(+r[b.kind])+", thickness="+(+r.THICKNESS)+(sans?", dae='event'":"")+", aperture='"+aperture[b.kind].split(" ")[0].toLowerCase()+"')");
-   out.push("        ")})});
+  if(b.type==="for"){
+   out.push("    for i in range("+b.times+"):");
+   b.rows.forEach(function(r){call(b.kind,r,"        ");out.push("        ")});return}
+  if(!counters){out.push("    num_sans = "+b.n.SANS,"    num_trans = "+b.n.TRANS);counters=true}
+  out.push("    count = 0","    while True:");
+  b.rows.forEach(function(r){b.kinds.forEach(function(k){
+   out.push("        if count < num_"+k.toLowerCase()+":");call(k,r,"            ");out.push("        ")})});
+  out.push("        count += 1","        if count >= num_"+b.kinds[0].toLowerCase()+" and count >= num_"+b.kinds[1].toLowerCase()+": break","    ")});
  return out.join("\n")+"\n"}
 var fileUrl=null;
 function show(write){
@@ -608,6 +754,7 @@ $("write").onclick=function(){show(true)};
 $("addRow").onclick=addRow;$("newTable").onclick=newTable;
 
 $("reset").onclick=function(){reset();newTable()};
+$("toLoad").onclick=function(){$("rest2").hidden=false;$("load").scrollIntoView({behavior:"smooth"})};
 
 reset();newTable();
 })();
@@ -617,33 +764,31 @@ reset();newTable();
 /* ===== tooltips for the script generator: edit the wording here ===== */
 (function(){
 var TIPS={
- newTable:"Clears the table and starts a new, empty one.",
- sname:"Name of the script. It is used for the Python function and the .py file.",
- order:"Whether the SANS (scattering) runs or the TRANS (transmission) runs come first.",
+ newTable:"Clears the table contents, leaving a clean, empty table.",
+ order:"All: every row's SANS (scattering) runs are done, then every row's TRANS (transmission) runs, or the other way round. Alternate: each sample's SANS and TRANS runs are done back to back before moving to the next sample.",
  doSans:"How many times the SANS measurements are repeated.",
  doTrans:"How many times the transmission measurements are repeated.",
- loop:"Unticked: the whole table is run through, then repeated. Ticked: each row is repeated before moving to the next.",
  a6s:"A6 aperture used for the SANS runs. Medium is 12 mm.",
  a6t:"A6 aperture used for the transmission runs. Medium is 12 mm.",
- geom:"Shape of the illuminated sample, saved with the run and used in data reduction.",
- height:"Sample height in mm, saved with the run. Here it matches the 8 mm beam.",
- width:"Sample width in mm, saved with the run. Here it matches the 8 mm beam.",
- mode:"Events mode records each detected neutron with its time, so data can be re-binned or sliced later.",
+ geom:"Shape of the final aperture of the front end, saved with the run and used in data reduction.",
+ height:"Sample height in mm of the final aperture, saved with the run.",
+ width:"Sample width in mm of the final aperture, saved with the run.",
+ mode:"Events mode records each detected neutron with its time, so data can be re-binned or time-sliced later.",
  timeHead:"A rough guide to how long the script will take: counting time plus time spent moving.",
  rate:"Expected proton current on the target in µA per hour. It converts µAh into time.",
- move:"Time allowed for moving and setting up before each run, in seconds.",
+ move:"Estimated time allowed for moving and setting up before each run, in seconds.",
  time:"Total estimate in hours:minutes:seconds.",
  calc:"Works out the estimated script time from the table and settings.",
- addRow:"Adds an empty row to the table.",
+ addRow:"Adds a new empty row to the table.",
  preview:"Checks the table and shows the order of the runs, without writing a file.",
- write:"Creates the Python script from the table and settings, ready to download.",
+ write:"Creates the Python script from the table and settings and opens a dialog box to save it. Here, it shows you the script, ready to download.",
  POSITION:"Sample changer position, for example AT or CB.",
- TRANS:"How long to count the transmission measurement. Transmission is the fraction of the beam that passes through the sample.",
+ TRANS:"How long to count the transmission measurement. Transmission determines the fraction of the beam that passes through the sample.",
  TRANS_WAIT:"Units for the TRANS value. Microamp-hours measure proton charge delivered to the target, not clock time.",
  SANS:"How long to count the scattering measurement.",
- SANS_WAIT:"Units for the SANS value (Microamp-hours).",
+ SANS_WAIT:"Units for the SANS value. Microamp-hours measure proton charge delivered to the target, not clock time.",
  SAMPLE_ID:"A clear, unique name for the sample. It becomes the run title.",
- THICKNESS:"Sample path length in mm. It is needed to put the data on an absolute scale."
+ THICKNESS:"Sample path length in mm. It is needed as part of the data reduction, to get the data on an absolute scale."
 };
 var tip=document.getElementById("tip"),on=null;
 /* the tooltip belongs to the small i only */
