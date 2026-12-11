@@ -94,10 +94,11 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 .ibx .ib-sb.on{background:var(--i-act);border-color:var(--i-act)}
 .ibx .ib-sb.alarm,.ibx .ib-sb.red{background:var(--i-red)}
 .ib-right{display:flex;flex-direction:column;min-width:0}
-.ib-top{display:grid;grid-template-columns:400px minmax(0,1fr);gap:6px;padding:6px;border-bottom:1px solid var(--i-ln);height:218px}
+.ib-top{display:grid;grid-template-columns:400px minmax(0,1fr);gap:6px;padding:6px;border-bottom:1px solid var(--i-ln);min-height:218px}   /* grows to fit the tallest block group */
 .ib-status{background:var(--i-bth);border:1px solid var(--i-ln);padding:6px 9px;overflow:hidden;color:#111}
 .ib-status[data-s=RUNNING],.ib-status[data-s=BEGINNING],.ib-status[data-s=ENDING]{background:var(--i-grn)}
-.ib-status[data-s=WAITING],.ib-status[data-s=PAUSED]{background:var(--i-amb)}
+.ib-status[data-s=WAITING]{background:var(--i-amb)}
+.ib-status[data-s=PAUSED]{background:#ef6b6b}
 .ib-status[data-s=SETUP]{background:#b9d3ee}
 :root[data-theme=dark] .ib-status[data-s=SETUP]{background:#5b7fa8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ib-status[data-s=SETUP]{background:#5b7fa8}}
@@ -108,18 +109,18 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
 .ib-status .t{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .ib-status .g{display:grid;grid-template-columns:auto 1fr auto auto;gap:1px 8px;margin-top:5px;font-size:11.5px;white-space:nowrap}
 .ib-status .g b{font-weight:500;white-space:nowrap}
-.ib-blocks{display:flex;gap:6px;overflow:auto;background:var(--i-pn);border:1px solid var(--i-ln);padding:6px;align-items:flex-start}
+.ib-blocks{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;background:var(--i-pn);border:1px solid var(--i-ln);padding:6px;align-items:flex-start}
 .ib-grp{flex:none;min-width:170px;padding-right:8px}
 .ib-gh{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:2px solid var(--i-ln);background:var(--i-bt);font-weight:500;margin-bottom:5px}
 .ib-gh .mn{display:inline-block;width:14px;height:14px;line-height:12px;text-align:center;background:#222;color:#fff;font-size:12px}
 .ib-gh.bad{border-color:var(--i-pink)}
-.ib-grp .rows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}
+.ib-grp .rows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;align-content:start}
 .ib-grp .n{color:var(--i-ink)}
 .ib-grp .two{display:flex;gap:18px}
 .ib-val{display:block;text-align:right;min-width:78px;padding:0 4px;border:1px solid transparent;font-variant-numeric:tabular-nums}
 .ib-val.bad{border-color:var(--i-pink);background:var(--i-in)}
 .ib-val.mv{color:#c2410c;font-weight:600}
-.ib-view{height:500px;overflow:auto;padding:6px 8px;background:var(--i-bg)}
+.ib-view{height:600px;overflow:auto;padding:6px 8px;background:var(--i-bg)}
 .ib-foot{display:flex;align-items:center;gap:14px;padding:4px 10px;border-top:1px solid var(--i-ln);background:var(--i-bg);font-size:12px}
 .ib-foot .up{background:#7be07b;color:#111;padding:1px 14px;font-weight:500}
 .ib-foot .mm{color:#d6261b;font-weight:600}
@@ -266,6 +267,73 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 .bs-row{display:flex;justify-content:space-between;align-items:center;padding:1px 8px;gap:8px;font-size:11.5px}
 .bs-v{min-width:64px;text-align:right;border:1px solid var(--i-ln);background:var(--i-bg);padding:0 4px;font-variant-numeric:tabular-nums}.bs-v.w{min-width:130px}
 .rack{width:100%}.rack td,.rack th{font-size:11px}.rack tr.cur td{background:var(--i-bth);font-weight:600}
+
+/* SANS2D Vacuum Tank screen */
+.vt-int{display:grid;grid-template-columns:130px repeat(3,80px);gap:1px 18px;font-size:12px;margin:4px 0 0 0}
+.vt-int .k{font-weight:600;text-align:right}
+.vt-wrap{overflow-x:auto}
+.vt-g{display:grid;grid-template-columns:repeat(6,minmax(112px,1fr));gap:8px 8px;align-items:start;min-width:740px;margin-top:4px}
+.vt-f{border:1px solid var(--i-ln);margin:0;padding:0 6px 6px;min-width:0}
+.vt-f legend{color:#2b6cb0;font-size:12px;padding:0 2px}
+:root[data-theme=dark] .vt-f legend{color:#7fb2ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vt-f legend{color:#7fb2ee}}
+.vt-lb{font-weight:600;margin-top:4px}
+.ibx .vt-in{width:100%;margin-top:2px}
+.ibx .vt-in.dirty{background:#fff3c4;color:#111}
+.vt-rb{padding:2px 3px 3px;border-bottom:1px solid var(--i-ln);font-variant-numeric:tabular-nums}
+.vt-ps{display:flex;align-items:center;gap:6px;font-weight:600;margin-top:6px;white-space:nowrap}
+.vt-msg{color:#d6261b;font-weight:700;font-size:12px;line-height:1.25;border:1px solid var(--i-ln);padding:3px 4px;background:var(--i-pn)}
+.vt-vac{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.vt-vac .row{display:flex;gap:24px;font-weight:600}.vt-vac .row span:last-child{font-weight:400}
+.ibx .vt-btn{width:126px;padding:7px 0}
+
+/* device screens drawn after the real IBEX ones (Julabo, Mk3 Chopper, Sample changer) */
+.pn-big{font-size:24px!important;font-weight:700!important;margin:2px 0 4px}
+.pn-sub{font-size:18px!important;font-weight:700!important;margin:0 0 6px}
+.tr-cv{display:block;width:100%;max-width:700px;height:auto;border:1px solid var(--i-ln);background:var(--i-pn)}
+.tr-lg{display:flex;justify-content:center;margin:4px 0 2px}
+.tr-lg span{border:1px solid var(--i-ln);padding:1px 7px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px;background:var(--i-pn)}
+.tr-lg i{display:inline-block;width:22px;border-top:2px solid}
+.jl-g{display:grid;grid-template-columns:max-content 70px max-content 80px 110px;gap:8px 14px;align-items:center;margin:8px 4px}
+.jl-g .k{font-weight:600;text-align:right}
+.ibx .jl-g .ib-in{width:100%}
+.pid{border-collapse:collapse;margin:4px}
+.pid th{font-weight:600;padding:2px 10px}.pid td{padding:2px 10px}.pid td.sep{border-left:1px solid var(--i-ln)}
+.ibx .pid .ib-in{width:90px}
+.ch-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:8px}
+.ch-g{display:grid;grid-template-columns:max-content 70px 92px;gap:8px 12px;align-items:center;margin:4px}
+.ch-g .k,.ch-s .k{font-weight:600;text-align:right}
+.ibx .ch-g .ib-in{width:100%}
+.ch-s{display:grid;grid-template-columns:max-content auto;gap:8px 12px;align-items:center;margin:4px}
+.ch-box{border:1px solid var(--i-ln);padding:8px;background:var(--i-pn)}
+.sc-g{display:grid;grid-template-columns:150px 100px 100px;gap:5px 14px;align-items:center;margin:4px}
+.sc-g .hd{font-weight:600;text-align:center}
+.ibx .sc-g .ib-in{width:100%}
+.sc-rb{border:2px solid #2e8b57;padding:0 4px;background:var(--i-in);min-height:1.5em;font-variant-numeric:tabular-nums}
+.ibx .sc-sel{background:var(--i-bt);font-weight:600;padding:4px 8px;white-space:nowrap}
+.sc-log{border:1px solid var(--i-ln);background:var(--i-in);height:90px;overflow:auto;font:11.5px Consolas,monospace;padding:3px 5px;margin:4px 0}
+.sc-pop{margin:4px 0 2px}
+
+/* Experiment Details */
+.xd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.xd-lab{display:inline-block;padding:1px 8px;border:1px solid var(--i-ln);border-bottom:0;background:var(--i-pn);font-size:12px}
+.xd-box{border:1px solid var(--i-ln);background:var(--i-bg);padding:6px}
+.xd-rb{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ibx .xd-rb input{width:260px;font-size:15px;padding:2px 6px}
+.xd-team{display:flex;gap:10px;align-items:flex-start}
+.xd-tw{flex:1;min-width:0;height:420px;overflow:auto;border:1px solid var(--i-ln);background:var(--i-pn)}
+.xd-t{border-collapse:collapse;width:100%;table-layout:fixed}
+.xd-t th{text-align:left;font-weight:400;padding:3px 5px;border-bottom:1px solid var(--i-ln);border-right:1px solid var(--i-ln);background:var(--i-pn);position:sticky;top:0}
+.xd-t td{padding:0;border-right:1px solid var(--i-ln);border-bottom:1px solid var(--i-bg);height:20px}
+.xd-t tr.sel td{background:var(--i-bth)}
+.ibx .xd-t input,.ibx .xd-t select{width:100%;border:0;background:transparent;color:var(--i-ink);font:inherit;padding:1px 5px}
+.xd-btns{flex:none;width:150px;display:flex;flex-direction:column;gap:6px;padding-top:180px}
+.ibx .xd-btns label{align-items:flex-start;line-height:1.3}
+.ibx .xd-btns button{width:max-content}
+.xd-pw{height:250px;overflow:auto;border:1px solid var(--i-ln);background:var(--i-pn)}
+.xd-p th{position:sticky;top:0;background:var(--i-pn)}
+.xd-p td{border-bottom:1px solid var(--i-bg)}
+.xd-p td:nth-child(1){padding:1px 5px}.xd-p td:nth-child(2){padding:1px 5px}
 
 /* Device Screens view and the live detector screens */
 .dv{display:grid;grid-template-columns:262px minmax(0,1fr);gap:6px;align-items:start}
@@ -1386,7 +1454,38 @@ function create(opts){
     var a=C[i-1],b=C[i],f=(sp-a[0])/(b[0]-a[0]);
     return{tc:a[1]+f*(b[1]-a[1]),bath:a[2]+f*(b[2]-a[2])};
   };
-  sim.settled=function(i){var e=byName['Julabo_'+i+'_Ext'],s=byName['JULABO'+i+'_SP'];return Math.abs(e.v-s.v)<=sim.SETTLE};
+  /* Julabo controllers. circ: circulating (On/Off). mode: External = control on the probe in the rack,
+     Internal = control on the bath itself. With circulation off everything drifts to room temperature. */
+  sim.ROOM=21;
+  sim.jul={};
+  [1,2].forEach(function(i){sim.jul[i]={circ:true,mode:'External',power:0,pid:{Internal:[0.7,83.0,19.0],External:[0.7,83.0,19.0]}}});
+  sim.calibInv=function(bath){         /* the sample temperature a given bath temperature produces */
+    var lo=-80,hi=200;for(var k=0;k<60;k++){var m=(lo+hi)/2;if(sim.calib(m).bath<bath)lo=m;else hi=m}return(lo+hi)/2;
+  };
+  sim.julTarget=function(i){
+    var j=sim.jul[i],sp=byName['JULABO'+i+'_SP'].v;
+    if(!j.circ)return{bath:sim.ROOM,ext:sim.ROOM,tc:sim.ROOM};
+    if(j.mode==='Internal'){var S=sim.calibInv(sp);return{bath:sp,ext:S,tc:sim.calib(S).tc}}
+    var c=sim.calib(sp);return{bath:c.bath,ext:sp,tc:c.tc};
+  };
+  sim.settled=function(i){return Math.abs(byName['Julabo_'+i+'_Ext'].v-sim.julTarget(i).ext)<=sim.SETTLE};
+  /* Mk3 chopper (disc 1). The DAE vetoes data unless the chopper is running and in phase. */
+  /* SANS2D has two choppers. Both must be running and in phase, otherwise the DAE vetoes the data. */
+  sim.chops=[
+    {n:1,title:'Chopper 1 - Target Disc',f:10,fsp:10,ph:3000,psp:3000,tol:100,dir:'CCW',err:-1},
+    {n:2,title:'Chopper 2',f:10,fsp:10,ph:94000,psp:94000,tol:100,dir:'CCW',err:-1}
+  ];
+  sim.chop=sim.chops[0];
+  sim.chopInSync=function(k){
+    function ok(c){return c.f>0&&Math.abs(c.f-c.fsp)<0.01&&Math.abs(c.ph-c.psp)<=c.tol}
+    return k==null?sim.chops.every(ok):ok(sim.chops[k]);
+  };
+  /* history for the trend plots on the device screens: one point every 5 simulated seconds */
+  sim.thist=[];sim.thAcc=0;
+  sim.thPush=function(){
+    sim.thist.push({t:sim.clock,j:[1,2].map(function(i){return{b:byName['Julabo_'+i+'_Temp'].v,sp:byName['JULABO'+i+'_SP'].v,e:byName['Julabo_'+i+'_Ext'].v}}),c:sim.chops.map(function(c){return{f:c.f,ph:c.ph}})});
+    if(sim.thist.length>2000)sim.thist.splice(0,200);
+  };
 
   /* ---- blocks ---- */
   var blocks=sim.blocks=[],byName=sim.byName=new Proxy({},{get:function(t,k){if(typeof k!=='string')return t[k];if(k in t)return t[k];var l=k.toLowerCase();for(var n in t)if(n.toLowerCase()===l)return t[n];return undefined}});   /* block names are not case-sensitive */
@@ -1410,19 +1509,43 @@ function create(opts){
   add({n:'Tank_Pressure',grp:'Tank',kind:'ro',u:'mbar',v:0.021});
   add({n:'Main_shutter',grp:'Tank',kind:'enum',v:'OPEN',opts:['OPEN','CLOSED'],delay:2});
   [['S1',677.091],['G1',135.005],['G2',-134.981],['S2',683.863],['G3',134.945],['S3',544.018],['G4',-134.966],['S4',541.021],['G5',135.001]]
-    .forEach(function(r){add({n:r[0],grp:'Front_End',kind:'ro',u:'mm',v:r[1]})});
-  add({n:'S5',grp:'Front_End',kind:'ro',u:'mm',v:405.010});
+    .forEach(function(r){add({n:r[0],grp:'Front_End',kind:'fe',u:'mm',v:r[1],sp:r[1],rate:3})});
+  add({n:'S5',grp:'Front_End',kind:'fe',u:'mm',v:405.010,sp:405.010,rate:3});
+  /* Collimation configurations: the front-end slit (S) and guide (G) positions in mm, and the S6 size,
+     from the SANS2D set-up tables. Selecting a configuration (Aperture_Guide) drives everything here.
+     M2 is in the beam for the 4 m configurations and removed for 8 m and 12 m. */
+  sim.FE=['S1','G1','G2','S2','G3','S3','G4','S4','G5','S5'];
+  sim.COLL={
+    '4m_20_8mm':   {pos:[812.9,-133.9,134.9,817.2,-137.0,813.2,131.9,674.0,135.0,539.8],s6:'MEDIUM',desc:'L1 = 4 m, A1 = 20, S5 = 16, A2 = 8 mm'},
+    '4m_20_12mm':  {pos:[812.9,-133.9,134.9,817.2,-137.0,813.2,131.9,674.0,135.0,674.6],s6:'LARGE', desc:'L1 = 4 m, A1 = 20, S5 = 20, A2 = 12 mm'},
+    '4m_30x20_8mm':{pos:[812.9,-133.9,134.9,817.2,-137.0,813.2,131.9,809.0,135.0,674.6],s6:'LARGE', desc:'L1 = 4 m, A1 = 30x20, S5 = 20, A2 = 12 mm'},
+    '8m_20_8mm':   {pos:[811.6,-133.9,134.9,681.6,135.0,678.0,-135.0,540.0,135.0,404.8],s6:'MEDIUM',desc:'L1 = 8 m, A1 = 20, S3 = 20, S4 = 16, S5 = 12, A2 = 8 mm'},
+    '8m_20x4_8mm': {pos:[811.6,-133.9,134.9,6.1,135.0,678.0,-135.0,674.5,135.0,539.0],s6:'LARGE',   desc:'L1 = 8 m, A1 = 20x4, S3 = 20, S4 = 20, S5 = 16, A2 = slit (GISANS)'},
+    '12m_20_8mm':  {pos:[677.1,135.0,-135.0,683.9,135.0,544.0,-135.0,541.0,135.0,405.0],s6:'MEDIUM',desc:'L1 = 12 m, A1 = 20, S2 = 20, S3 = 16, S4 = 16, S5 = 12, A2 = 8 mm'},
+    '12m_20x4_8mm':{pos:[1.8,135.0,-135.0,683.9,135.0,679.0,-135.0,675.5,135.0,539.3],s6:'LARGE',  desc:'L1 = 12 m, A1 = 20x4, S3 = 20, S4 = 20, S5 = 16, A2 = slit (GISANS)'}
+  };
+  sim.feMoving=function(){return sim.FE.some(function(n){return sim.isMoving(byName[n])})};
+  sim.m2In=function(){return/^4m/.test(String(byName.Aperture_Guide.pending||byName.Aperture_Guide.v))};
   add({n:'Fast_Shutter',grp:'Front_End',kind:'enum',v:'OPEN',opts:['OPEN','CLOSED'],delay:1});
   add({n:'Guide_Pressure',grp:'Front_End',kind:'ro',u:'mbar',v:0.023});
   add({n:'VAT_Valve',grp:'Front_End',kind:'ro',v:'OPEN'});
-  add({n:'Aperture_Guide',grp:'Collimation',kind:'enum',v:'12m_20_8mm',opts:['12m_20_8mm','8m_20_8mm','4m_20_8mm','4m_20_12mm'],delay:5,show:false,keep:true});
+  add({n:'Aperture_Guide',grp:'Collimation',kind:'enum',v:'12m_20_8mm',opts:['4m_20_8mm','4m_20_12mm','4m_30x20_8mm','8m_20_8mm','8m_20x4_8mm','12m_20_8mm','12m_20x4_8mm'],delay:5,show:false,keep:true});
   add({n:'TEMP_1',grp:'EuroThrm',kind:'tc',u:'C',v:c0.tc,bath:1});
   add({n:'TEMP_2',grp:'EuroThrm',kind:'tc',u:'C',v:c0.tc,bath:2});
   add({n:'Front_Det_Z',grp:'Detector',kind:'motor',u:'mm',v:4988.888,sp:4988.888,rate:100,show:false});
   add({n:'Rear_Det_Z',grp:'Detector',kind:'motor',u:'mm',v:12004.872,sp:12004.872,rate:100,show:false});
   add({n:'Front_Baffle_Z',grp:'Detector',kind:'motor',u:'mm',v:7332.482,sp:7332.482,rate:100,show:false});
   add({n:'Rear_Baffle_Z',grp:'Detector',kind:'motor',u:'mm',v:9665.818,sp:9665.818,rate:100,show:false});
-  sim.motors=['Sample_Changer_X','Sample_Changer_Y','Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'];
+  [['Beam_Stop_Rot','deg',-0.001,1],['Front_Det_X','mm',-860.272,20],['Front_Det_Rot','deg',-9.407,1],['Rear_Det_X','mm',100.096,20],
+   ['Beamstop_1_Y','mm',1133.991,50],['Beamstop_2_Y','mm',394.005,50],['Beamstop_3_Y','mm',1133.998,50],['Beamstop_Pillar_X','mm',-1197.999,50]]
+    .forEach(function(r){add({n:r[0],grp:'Detector',kind:'motor',u:r[1],v:r[2],sp:r[2],rate:r[3],show:false})});
+  sim.motors=['Sample_Changer_X','Sample_Changer_Y','Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z','Front_Det_X','Front_Det_Rot','Rear_Det_X','Beam_Stop_Rot','Beamstop_1_Y','Beamstop_2_Y','Beamstop_3_Y','Beamstop_Pillar_X'];
+  /* a detector cannot move while its own high-voltage power supplies are on; the baffles are not interlocked */
+  var HVAX={Front_Det_Z:'front',Front_Det_X:'front',Front_Det_Rot:'front',Rear_Det_Z:'rear',Rear_Det_X:'rear'};
+  sim.checkHV=function(name){
+    var w=HVAX[name];
+    if(w&&sim.hvOn(w))throw Exc("Cannot move "+name+": "+w+" detector motion is inhibited because the "+w+" detector power supplies are on. Turn off the "+(w==='front'?'Front':'Rear')+"_P channels in the CAEN first.");
+  };
   /* Detector and baffles share one rail inside the tank, in this order, and must not touch */
   var RAIL=['Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'],GAP=250,ZMIN=1200,ZMAX=12500;
   /* vacuum pumps 1 to 4; the collimation can only move with every pump stopped */
@@ -1431,27 +1554,64 @@ function create(opts){
   sim.guideState=function(){var p=byName.Guide_Pressure.v;return sim.vacOn()?(p>0.1?'PUMPING':'AT VACUUM'):(p>=900?'VENTED':'VENTING')};
   sim.guideStop=function(){sim.pumps=[false,false,false,false];sim.log('Guide system stopped (pumps off)')};
   sim.guideStart=function(){sim.pumps=[true,true,true,true];sim.log('Guide system started (pumps on)')};
-  sim.hvOn=function(){return false};   /* replaced by the page: true while a detector CAEN channel is on */
+  sim.hvOn=function(which){return false};   /* replaced by the page: true while that detector's (or any) CAEN channel is on */
   sim.checkRail=function(name,z){
     var i=RAIL.indexOf(name);if(i<0)return;
-    if(sim.hvOn())throw Exc("Cannot move "+name+": the detector high voltage is still on. Turn off the Front and Rear power supplies in the CAEN first.");
     if(z<ZMIN||z>ZMAX)throw Exc(name+" = "+z+" mm is outside the allowed range ("+ZMIN+" to "+ZMAX+" mm).");
     if(i>0){var L=byName[RAIL[i-1]],lz=Math.max(L.v,L.sp);if(z<lz+GAP)throw Exc("COLLISION WARNING: "+name+" = "+z+" mm would hit "+L.n+" (at "+(+lz.toFixed(1))+" mm). They must stay at least "+GAP+" mm apart, so the minimum is "+(+(lz+GAP).toFixed(1))+" mm.")}
     if(i<RAIL.length-1){var U=byName[RAIL[i+1]],uz=Math.min(U.v,U.sp);if(z>uz-GAP)throw Exc("COLLISION WARNING: "+name+" = "+z+" mm would hit "+U.n+" (at "+(+uz.toFixed(1))+" mm). They must stay at least "+GAP+" mm apart, so the maximum is "+(+(uz-GAP).toFixed(1))+" mm.")}
   };
+  /* MOVE ALL: move several rail axes at once. The final arrangement must be in range and keep every gap,
+     and because all four move at the same speed they cannot pass through each other on the way. */
+  sim.moveRail=function(t){
+    var z=RAIL.map(function(n){return n in t?t[n]:byName[n].sp});
+    RAIL.forEach(function(n,i){if(n in t&&Math.abs(t[n]-byName[n].sp)>1e-9)sim.checkHV(n);if(z[i]<ZMIN||z[i]>ZMAX)throw Exc(n+" = "+z[i]+" mm is outside the allowed range ("+ZMIN+" to "+ZMAX+" mm).")});
+    for(var i=1;i<RAIL.length;i++)if(z[i]-z[i-1]<GAP)throw Exc("COLLISION WARNING: "+RAIL[i-1]+" ("+z[i-1]+" mm) and "+RAIL[i]+" ("+z[i]+" mm) would be closer than "+GAP+" mm.");
+    RAIL.forEach(function(n,i){byName[n].sp=z[i]});
+    sim.log('Move all: '+RAIL.map(function(n,i){return n+' = '+z[i]}).join(', '));
+  };
 
   /* sample changer positions: AT..TT (top row) and AB..TB (bottom row) = 40 positions */
-  var positions=sim.positions={};
+  /* Sample changer racks. One rack is loaded at a time (Load Rack in the Sample_Changer screen),
+     and only the positions on that rack can be used. */
   sim.posLetters='ABCDEFGHIJKLMNOPQRST'.split('');
-  ['T','B'].forEach(function(row,ri){sim.posLetters.forEach(function(l,ci){positions[l+row]={x:40+ci*30,y:75+ri*60}})});
-  var POSHELP='AT to TT (top row) and AB to TB (bottom row)';
+  function nums(n,suf){var a=[];for(var i=1;i<=n;i++)a.push(i+suf);return a}
+  sim.RACKS={
+    T: {name:'skinny top',   row:'top',   pos:sim.posLetters.map(function(l){return l+'T'})},
+    B: {name:'skinny bottom',row:'bottom',pos:sim.posLetters.map(function(l){return l+'B'})},
+    CT:{name:'banjo top',    row:'top',   pos:nums(18,'CT')},
+    CB:{name:'banjo bottom', row:'bottom',pos:nums(18,'CB')},
+    WT:{name:'tank top',     row:'top',   pos:nums(14,'WT')},
+    WB:{name:'tank bottom',  row:'bottom',pos:nums(14,'WB')},
+    GT:{name:'sandwich top', row:'top',   pos:nums(12,'GT')},
+    GB:{name:'sandwich bottom',row:'bottom',pos:nums(12,'GB')}
+  };
+  sim.RACKORDER=['T','B','CT','CB','WT','WB','GT','GB'];
+  sim.allPos={};      /* every position on every rack, spread across 570 mm of travel; each rack type sits at a slightly different height */
+  var YOFF={T:0,B:0,C:3,W:6,G:9};
+  sim.RACKORDER.forEach(function(r){var R=sim.RACKS[r],n=R.pos.length;R.pos.forEach(function(q,i){sim.allPos[q]={x:+(40+i*570/(n-1)).toFixed(3),y:(R.row==='top'?75:135)+YOFF[r.charAt(0)],rack:r}})});
+  sim.rack='T';      /* the rack currently loaded on the sample changer */
+  var positions=sim.positions={};
+  function rebuildPositions(){
+    Object.keys(positions).forEach(function(k){delete positions[k]});
+    sim.RACKS[sim.rack].pos.forEach(function(q){positions[q]=sim.allPos[q]});
+  }
+  rebuildPositions();
+  sim.loadRack=function(r){
+    r=String(r).toUpperCase();var R=sim.RACKS[r];
+    if(!R)throw Exc("Rack '"+r+"' is not defined. The racks are "+sim.RACKORDER.join(', ')+".");
+    sim.rack=r;rebuildPositions();sim.log('Rack '+r+' ('+R.name+') loaded');emit('rack');
+  };
+  sim.posHelp=function(){var q=sim.RACKS[sim.rack].pos;return q[0]+' to '+q[q.length-1]+' (rack '+sim.rack+')'};
+  sim.allHelp=function(){return sim.RACKORDER.map(function(r){var q=sim.RACKS[r].pos;return q[0]+' to '+q[q.length-1]}).join(', ')};
+  sim.posError=function(name){return"'"+name+"' is not a defined sample position. The positions are "+sim.allHelp()+".";};
   sim.samplePos=function(){
     var x=byName.Sample_Changer_X.v,y=byName.Sample_Changer_Y.v;
-    for(var k in positions)if(Math.abs(positions[k].x-x)<0.05&&Math.abs(positions[k].y-y)<0.05)return k;
+    for(var k in sim.allPos)if(Math.abs(sim.allPos[k].x-x)<0.05&&Math.abs(sim.allPos[k].y-y)<0.05)return k;
     return'';
   };
   sim.isMoving=function(b){
-    if(b.kind==='motor')return Math.abs(b.v-b.sp)>1e-6;
+    if(b.kind==='motor'||b.kind==='fe')return Math.abs(b.v-b.sp)>1e-6;
     if(b.kind==='enum')return b.pending!=null;
     return false;
   };
@@ -1459,8 +1619,8 @@ function create(opts){
   sim.movingNames=function(){return blocks.filter(sim.isMoving).map(function(b){return b.n})};
   /* state as IBEX shows it: a run that cannot count (beam off, shutter closed) is WAITING */
   sim.dispState=function(){return R.state==='RUNNING'&&!sim.counting()?'WAITING':R.state};
-  sim.counting=function(){return sim.beam.on&&byName.Main_shutter.v==='OPEN'&&byName.Fast_Shutter.v==='OPEN'};
-  sim.stopMotors=function(){blocks.forEach(function(b){if(b.kind==='motor')b.sp=b.v;if(b.kind==='enum'&&b.pending!=null){b.pending=null}})};
+  sim.counting=function(){return sim.beam.on&&byName.Main_shutter.v==='OPEN'&&byName.Fast_Shutter.v==='OPEN'&&sim.chopInSync()};
+  sim.stopMotors=function(){blocks.forEach(function(b){if(b.kind==='motor'||b.kind==='fe')b.sp=b.v;if(b.kind==='enum'&&b.pending!=null){b.pending=null}})};   /* an interrupted collimation change keeps its old name */
 
   /* journal, log, history */
   sim.journal=[
@@ -1503,6 +1663,23 @@ function create(opts){
     sim.log(on?'Beam on':'Beam off');emit('news');
   };
   sim.hist={};
+  /* Experiment Details: the team (used for the Users line) and the sample and beamline parameters
+     written into the data file. do_sans / do_trans fill in some of the sample parameters. */
+  sim.team=[{name:'Dr Alex Demo',inst:'Example University',role:'PI'},{name:'Dr Sam Sample',inst:'ISIS Neutron and Muon Source',role:'Contact'}];
+  sim.dashboard=true;
+  sim.params={
+    sample:[['Angle of Incidence','','0.0'],['Comments','',''],['Magnetic Field Label','',''],['Measurement ID','',''],['Measurement Label','',''],
+      ['Measurement SubID','',''],['Measurement Type','',''],['Sample Geometry','','Disc'],['Sample Height','mm','8.0'],['Sample ID','',''],
+      ['Sample Name','',''],['Sample Phi Angle','','0.0'],['Sample Thickness','mm','1.0'],['Sample Type','',''],['Sample Width','mm','8.0']],
+    beamline:[['Aperture 1 Diameter','mm','0.0'],['Aperture 2 Diameter','mm','0.0'],['Aperture 3 Diameter','mm','8.0'],['Beam Centre X','mm','0.0'],
+      ['Beam Centre Y','mm','0.0'],['Beamstop Position','',''],['Chopper Opening Angle','','0.0'],['Current Configuration','','Sample_Changer'],
+      ['FOE Mirror Angle','','0.0'],['Instrument Geometry','',''],['Journal Blocks','',''],['Primary Flight Path (L1)','m','0.0'],['Sample Detector Distance','m','0.0']]
+  };
+  sim.setParam=function(name,val){['sample','beamline'].forEach(function(g){sim.params[g].forEach(function(r){if(r[0]===name)r[2]=String(val)})})};
+  sim.teamUsers=function(){   /* surnames, as IBEX writes them: "Demo and Sample", "A, B and C" */
+    var n=sim.team.filter(function(m){return m.name.trim()}).map(function(m){return m.name.trim().split(/\s+/).pop()});
+    return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1];
+  };
 
   /* ---- setting blocks ---- */
   function fmtV(v){return typeof v==='number'?String(+v.toFixed(5)):String(v)}
@@ -1513,11 +1690,11 @@ function create(opts){
     var n=Core.num(val);
     switch(b.kind){
       case'pos':{
-        var p=positions[String(val).toUpperCase()];
-        if(!p)throw Exc("SamplePos: '"+val+"' is not a defined sample position ("+POSHELP+").");
+        var p=sim.allPos[String(val).toUpperCase()];   /* from a script any position on any rack can be used */
+        if(!p)throw Exc("SamplePos: "+sim.posError(String(val).toUpperCase()));
         byName.Sample_Changer_X.sp=p.x;byName.Sample_Changer_Y.sp=p.y;break;
       }
-      case'motor':if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));sim.checkRail(name,n);b.sp=n;break;
+      case'motor':if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));sim.checkHV(name);sim.checkRail(name,n);b.sp=n;break;
       case'jsp':{
         if(n===null||typeof val==='boolean')throw Exc("Block '"+name+"' needs a number, but got a "+Core.typeName(val));
         if(n<sim.SPMIN||n>sim.SPMAX)throw Exc("Block '"+name+"': "+n+" C is outside the range this Julabo can reach ("+sim.SPMIN+" to "+sim.SPMAX+" C).");
@@ -1530,8 +1707,15 @@ function create(opts){
         var u=String(val).toUpperCase(),m=b.opts.filter(function(o){return o.toUpperCase()===u})[0];
         if(!m)throw Exc("Block '"+name+"': '"+val+"' is not one of "+b.opts.join(', '));
         if(m!==b.v){b.pending=m;b.tEnd=sim.t+b.delay}
+        if(name==='Aperture_Guide'){            /* drive the front end to this configuration */
+          var cf=sim.COLL[m];
+          sim.FE.forEach(function(fn,k){byName[fn].sp=cf.pos[k]});
+          var s6=byName.S6;if(s6.v!==cf.s6||s6.pending){s6.pending=cf.s6===s6.v?null:cf.s6;s6.tEnd=sim.t+s6.delay}
+          if(b.pending==null&&sim.feMoving()){b.pending=m;b.tEnd=sim.t}
+        }
         break;
       }
+      case'fe':throw Exc(name+" is part of the front-end collimation and is moved by changing the configuration, e.g. g.cset(Aperture_Guide=\"8m_20_8mm\").");
       default:throw Exc("Block '"+name+"' is read-only");
     }
     sim.log('cset '+name+' = '+(typeof val==='string'?val:fmtV(val)));
@@ -1550,19 +1734,29 @@ function create(opts){
     if(sim.clock>=BI.reset){BI.ts1uah=BI.ts2uah=0;BI.reset+=86400e3}
     BI.acc+=dt;if(BI.acc>=30){BI.acc=0;pushBeam(sim.clock,bv)}
     blocks.forEach(function(b){
-      if(b.kind==='motor'){
+      if(b.kind==='motor'||b.kind==='fe'){
         var d=b.sp-b.v;
         if(Math.abs(d)>1e-9){var st=b.rate*dt;b.v=Math.abs(d)<=st?b.sp:b.v+(d>0?1:-1)*st}
-      }else if(b.kind==='enum'&&b.pending!=null&&sim.t>=b.tEnd){b.v=b.pending;b.pending=null}
+      }else if(b.kind==='enum'&&b.pending!=null&&sim.t>=b.tEnd&&!(b.n==='Aperture_Guide'&&sim.feMoving())){b.v=b.pending;b.pending=null}
     });
     /* Julabo baths: each reading relaxes towards its calibrated value for the set point */
     [1,2].forEach(function(i){
-      var sp=byName['JULABO'+i+'_SP'].v,c=sim.calib(sp);
+      var c=sim.julTarget(i),j=sim.jul[i],bath=byName['Julabo_'+i+'_Temp'];
       function relax(b,target,tau){b.v+=(target-b.v)*(1-Math.exp(-dt/tau));if(Math.abs(target-b.v)<0.004)b.v=target}
-      relax(byName['Julabo_'+i+'_Temp'],c.bath,sim.TAU.bath);
-      relax(byName['Julabo_'+i+'_Ext'],sp,sim.TAU.ext);
+      relax(bath,c.bath,sim.TAU.bath);
+      relax(byName['Julabo_'+i+'_Ext'],c.ext,sim.TAU.ext);
       relax(byName['TEMP_'+i],c.tc,sim.TAU.tc);
+      /* heater power: enough to hold the bath above room temperature, plus more while it is still heating up */
+      j.power=j.circ?Math.max(0,Math.min(100,(c.bath-sim.ROOM)*1.2+25*(c.bath-bath.v))):0;
     });
+    /* chopper: spins up or down at 0.5 Hz/s; the phase moves at 400 us/s */
+    sim.chops.forEach(function(c){
+      var df=c.fsp-c.f,dp=c.psp-c.ph;
+      c.f=Math.abs(df)<=0.5*dt?c.fsp:c.f+(df>0?1:-1)*0.5*dt;
+      if(c.f>0)c.ph=Math.abs(dp)<=400*dt?c.psp:c.ph+(dp>0?1:-1)*400*dt;
+      c.err=c.f>0?Math.round(c.ph-c.psp+(Math.random()*2-1)):0;
+    });
+    sim.thAcc+=dt;if(sim.thAcc>=5){sim.thAcc=0;sim.thPush()}
     /* pressures: pumped down when the pumps run, creeping back up to atmosphere when they are off */
     (function(){
       var p=byName.Guide_Pressure,base=0.023;   /* only the guide pressure follows the pumps; the tank stays at vacuum */
@@ -1629,7 +1823,7 @@ function create(opts){
       R.sample=sim.samplePos()||'';R.good=R.raw=R.uah=R.time=R.mon=R.duah=R.tuah=0;R.start=sim.clock;R.state='RUNNING';
       sim.log('Run '+pad8(R.number)+' begun: '+R.title);emit('state');
       it.out('Start time: '+hms(sim.clock),'out');
-      if(!sim.counting())sim.note('Run begun, but the beam is off or a shutter is closed, so no data will be counted yet.');
+      if(!sim.counting())sim.note('Run begun, but the beam is off, a shutter is closed or the chopper is not in sync, so no data will be counted yet.');
       return null;
     };
     A.end=async function(){
@@ -1717,7 +1911,7 @@ function create(opts){
     };
     function countHint(){
       if(R.state==='SETUP')sim.note('No run is in progress (state is SETUP), so this will wait until you stop it (Ctrl+C or the Stop button). Did you forget g.begin()?');
-      else if(R.state==='RUNNING'&&!sim.counting())sim.note('The beam is off or a shutter is closed, so nothing is being counted. Check the Beam Status page.');
+      else if(R.state==='RUNNING'&&!sim.counting())sim.note('The beam is off, a shutter is closed or the chopper is not in sync, so nothing is being counted. Check the Beam Status page.');
     }
     A.waitfor_uamps=async function(a,kw){
       var t=Core.num(arg(a,kw,0,'uamps'));if(t===null)throw new PyErr('TypeError','waitfor_uamps() needs a number of uAmps');
@@ -1795,7 +1989,8 @@ function create(opts){
       else{var sec=secsOf([],kw);if(sec>0)cnt=['seconds',sec]}
       if(!cnt||cnt[1]===null||!(cnt[1]>0))throw new PyErr('TypeError',fn+'() needs to know how long to count, e.g. '+fn+'("'+title+'", uamps=5)  or  frames=1000  or  seconds=300 (also minutes=, hours=)');
       if(pos!==null&&typeof pos==='string')pos=pos.toUpperCase();
-      if(pos!==null&&(typeof pos!=='string'||!positions[pos]))throw new PyErr('TypeError','Cannot understand position '+Core.repr(pos)+' (sample changer positions are '+POSHELP+')');
+      if(pos!==null&&typeof pos!=='string')throw new PyErr('TypeError','Cannot understand position '+Core.repr(pos)+' (the positions are '+sim.allHelp()+')');
+      if(pos!==null&&!sim.allPos[pos])throw new PyErr('ValueError','Cannot move to '+pos+': '+sim.posError(pos));
       var th=kw.thickness!==undefined?Core.num(kw.thickness):1.0;
       if(th===null||!(th>0))throw new PyErr('TypeError','thickness must be a positive number');
       var ap=kw.aperture!==undefined?String(kw.aperture).toUpperCase():null;
@@ -1833,6 +2028,8 @@ function create(opts){
       it.out('Geometry=Flat Plate','out');it.out('Width=10','out');it.out('Height=10','out');
       it.out('Thick='+(th%1===0?th.toFixed(1):String(th)),'out');
       var full=title+(kw.blank===true?'_BLANK':'')+suffix;
+      sim.setParam('Sample Geometry','Flat Plate');sim.setParam('Sample Width','10.0');sim.setParam('Sample Height','10.0');
+      sim.setParam('Sample Thickness',th.toFixed(1));sim.setParam('Measurement Type',isT?'transmission':'sans');sim.setParam('Measurement Label',title);
       A.change([],{title:full});
       var what=cnt[0]==='uamps'?cnt[1]+' uamps':cnt[0]==='frames'?cnt[1]+' frames':cnt[1]+' seconds';
       it.out('Measuring '+full+' for '+what,'out');
@@ -2112,8 +2309,8 @@ var SAMPLES=(function(){
   /* bottom row: random mixed samples */
   function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   var KINDS=['spheres','micelles','cylinders','aligned rods','lamellar','hexagonal','cubic','dense spheres'];
-  letters.forEach(function(l,i){
-    var r=rng(1000+i*77),n=1+(r()<0.45?1:0),comps=[],desc=[];
+  function mixed(pos,seed,label){
+    var r=rng(seed),n=1+(r()<0.45?1:0),comps=[],desc=[];
     function pick(){
       var k=KINDS[Math.floor(r()*KINDS.length)],u=function(a,b){return a+(b-a)*r()};
       if(k==='spheres'){var R=u(30,400);comps.push(sphere(R,u(0.05,0.2),u(0.005,0.06),u(1.5,5),false));desc.push('spheres')}
@@ -2126,8 +2323,12 @@ var SAMPLES=(function(){
       else{comps.push(cubic(u(350,700),u(0.3,1)));desc.push('cubic phase')}
     }
     for(var j=0;j<n;j++)pick();
-    var pos=l+'B';
-    add(pos,'Mixed sample '+(i+1),desc.join(' + '),{comps:comps,inc:0.05+0.1*r(),trans:0.7+0.25*r()});
+    add(pos,label,desc.join(' + '),{comps:comps,inc:0.05+0.1*r(),trans:0.7+0.25*r()});
+  }
+  letters.forEach(function(l,i){mixed(l+'B',1000+i*77,'Mixed sample '+(i+1))});
+  /* banjo, tank and sandwich racks: random mixed samples too */
+  [['CT',18,'Banjo cell','top'],['CB',18,'Banjo cell','bottom'],['WT',14,'Tank cell','top'],['WB',14,'Tank cell','bottom'],['GT',12,'Sandwich cell','top'],['GB',12,'Sandwich cell','bottom']].forEach(function(rk,ri){
+    for(var i=1;i<=rk[1];i++)mixed(i+rk[0],3000+ri*500+i*37,rk[2]+' '+i+' ('+rk[3]+')');
   });
   /* ---- public: evaluator for a sample at a temperature ---- */
   var cache={};
@@ -2247,15 +2448,15 @@ function counting(){return sim.run.state==='RUNNING'&&sim.counting()}
    (a boxed value with no heading, like the set-point boxes on the real synoptic). Style 'r' right-aligns
    the box, 'bad' outlines it in pink as IBEX does for an invalid reading. */
 var COMPS=[
- {g:'FRONT END',id:'Chopper',ico:'chopper',ro:[['Frequency',function(){return'0 Hz'}],['Disc 1',function(){return'3000 us'}],[null,function(){return'3000'},'r'],['Disc 2',function(){return'94000 us'}],[null,function(){return'94000'},'r']]},
+ {g:'FRONT END',id:'Chopper',ico:'chopper',ro:[['Frequency',function(){return(+sim.chop.f.toFixed(1))+' Hz'}],['Disc 1',function(){return Math.round(sim.chop.ph)+' us'}],[null,function(){return String(sim.chop.psp)},'r'],['Disc 2',function(){return Math.round(sim.chops[1].ph)+' us'}],[null,function(){return String(sim.chops[1].psp)},'r']]},
  {g:'FRONT END',id:'FastShutter',ico:'shutter',ro:[['Status',function(){return B('Fast_Shutter').pending?'MOVING':B('Fast_Shutter').v}]]},
  {g:'FRONT END',id:'Vacuum',ico:'gauge',ro:[['Status',function(){return sim.guideState()}]]},
  {g:'FRONT END',id:'Collimation',ico:'guide',ro:[['Aperture Guide',function(){return B('Aperture_Guide').v}],[null,function(){return B('Aperture_Guide').pending||B('Aperture_Guide').v}]]},
- {g:'SAMPLE AREA',id:'M2',ico:'mirror',ro:[]},
+ {g:'SAMPLE AREA',id:'M2',ico:'mirror',ro:[['Pos',function(){return sim.m2In()?'IN':'OUT'}]]},
  {g:'SAMPLE AREA',id:'S6',ico:'slit',ro:[['Size',function(){return B('S6').v}],[null,function(){return B('S6').pending||B('S6').v}]]},
  {g:'SAMPLE AREA',id:'Sample_Changer',ico:'changer',ro:[['SamplePos',function(){return sim.samplePos()||''},'box']]},
- {g:'SAMPLE AREA',id:'Julabo_1',ico:'julabo',ro:[['Julabo_1_Ext',function(){return fv(B('Julabo_1_Ext'))},'box'],['status',function(){return'ON'}]]},
- {g:'SAMPLE AREA',id:'Julabo_2',ico:'julabo',ro:[['Julabo_2_Ext',function(){return fv(B('Julabo_2_Ext'))},'box'],['status',function(){return'ON'}]]},
+ {g:'SAMPLE AREA',id:'Julabo_1',ico:'julabo',ro:[['Julabo_1_Ext',function(){return fv(B('Julabo_1_Ext'))},'box'],['status',function(){return sim.jul[1].circ?'ON':'OFF'}]]},
+ {g:'SAMPLE AREA',id:'Julabo_2',ico:'julabo',ro:[['Julabo_2_Ext',function(){return fv(B('Julabo_2_Ext'))},'box'],['status',function(){return sim.jul[2].circ?'ON':'OFF'}]]},
  {g:'SAMPLE AREA',id:'Eurotherm',ico:'euro',ro:[['TEMP_1',function(){return fv(B('TEMP_1'))},'box'],['TEMP_2',function(){return fv(B('TEMP_2'))},'box'],['TEMP_3',function(){return'1529.0 C'},'box bad']]},
  {g:'TANK',id:'M3',ico:'mirror',ro:[['Pos',function(){return B('M3').pending?'MOVING':B('M3').v}]]},
  {g:'TANK',id:'Jaws',ico:'slit',ro:[]},
@@ -2378,29 +2579,90 @@ function numField(block,withMove){
   inp.onkeydown=function(e){if(e.key==='Enter'){trySet(block,parseFloat(inp.value))}};
   return inp;
 }
+var dtSub='User',DTPEND={};   /* requested positions typed in the tank screen, applied by MOVE ALL */
 PANEL['Detector']=function(c){
   title(c,'SANS2D Vacuum Tank');
-  var X=function(z){return 60+z/12500*470};
-  var svg='<svg viewBox="0 0 590 140" class="pn-svg"><text x="4" y="82" class="big">Front</text><text x="588" y="82" class="big" text-anchor="end">Rear</text>';
-  svg+='<rect x="'+X(0)+'" y="62" width="'+(X(12500)-X(0))+'" height="26" style="fill:var(--i-ic)" stroke="#666"/>';
-  [0,2500,5000,7500,10000,12500].forEach(function(z){svg+='<path d="M'+X(z)+' 96v6" stroke="currentColor"/><text x="'+X(z)+'" y="116" text-anchor="middle">'+z.toFixed(1)+'</text>'});
-  function tri(id,label,z,col){return'<g id="tri-'+id+'" data-z="'+z+'"><text x="'+X(0)+'" y="28" text-anchor="middle" font-weight="700">'+label+'</text><polygon points="'+(X(0)-14)+',34 '+(X(0)+14)+',34 '+X(0)+',64" fill="'+col+'" stroke="#333"/></g>'}
-  svg+=tri('FD','FD',0,'#7a2be2')+tri('FB','FB',0,'#f2e100')+tri('RB','RB',0,'#f2e100')+tri('RD','RD',0,'#7a2be2')+'</svg>';
-  var holder=h('div',{html:svg});c.appendChild(holder);
-  function place(id,z){var g=holder.querySelector('#tri-'+id);if(g)g.setAttribute('transform','translate('+(X(z)-X(0))+',0)')}
-  plive.push(function(){place('FD',B('Front_Det_Z').v);place('FB',B('Front_Baffle_Z').v);place('RB',B('Rear_Baffle_Z').v);place('RD',B('Rear_Det_Z').v)});
-  var g=h('div',{class:'dt'});
-  var warn=h('div',{class:'dt-warn'});
-  function mv(n,v){try{sim.setBlock(n,v);warn.textContent=''}catch(e){warn.textContent='⚠ '+(e.msg||e.message);toast(e.msg||e.message)}}
-  [['Front Detector','Front_Det_Z'],['Front Baffle','Front_Baffle_Z'],['Rear Baffle','Rear_Baffle_Z'],['Rear Detector','Rear_Det_Z']].forEach(function(r){
-    var inp=numField(r[1]);inp.onkeydown=function(e){if(e.key==='Enter')mv(r[1],parseFloat(inp.value))};
-    g.appendChild(h('div',{class:'dt-b'},[h('b',{text:r[0]}),h('div',{class:'dt-r'},[h('span',{text:'Z:'}),plv(h('span',{class:'v'}),function(){return fv(B(r[1]))}),inp,btn('Move',function(){mv(r[1],parseFloat(inp.value))})])]));
-  });
-  g.appendChild(h('div',{class:'dt-b'},[h('b',{text:'Detector high voltage:'}),plv(h('span',{class:'v'}),function(){return sim.hvOn()?'ON (movement locked)':'OFF (movement allowed)'}),h('span',{class:'n',text:' Turn it off in the CAEN screen to move the detectors and baffles.'})]));
-  g.appendChild(warn);
-  g.appendChild(h('div',{class:'dt-b'},[h('b',{text:'Vacuum Status:'}),h('span',{text:' AT VACUUM'}),h('div',{class:'dt-r'},[btn('STOP MOTION',function(){sim.stopMotors();toast('Motion stopped.')},'ib-red'),led(function(){return['Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'].some(function(n){return sim.isMoving(B(n))})},'amb'),h('span',{class:'n',text:'moving'})])]));
-  c.appendChild(g);
-  c.appendChild(h('p',{class:'ph-n',text:'Type a Z position and press Enter or Move. The detectors and baffles share one rail and must stay at least 250 mm apart, so a move that would make them crash is refused with a warning. They also cannot move while the detector high voltage is on. From a script: g.cset("Rear_Det_Z", 6000).'}));
+  var tabsHost=h('div'),body=h('div'),pbase=plive.length;c.appendChild(tabsHost);c.appendChild(body);
+  function render(){
+    plive.length=pbase;
+    tabsHost.innerHTML='';tabsHost.appendChild(tabStrip(['User','Advanced'],dtSub,function(n){dtSub=n;render()}));
+    body.innerHTML='';
+    if(dtSub==='Advanced'){body.appendChild(h('p',{class:'ph-n',text:'The Advanced tab holds motor and limit settings for instrument staff. It is not simulated here.'}));return}
+    user();
+  }
+  var RAILN=['Front_Det_Z','Front_Baffle_Z','Rear_Baffle_Z','Rear_Det_Z'];
+  function f3(v){return(+v).toFixed(3)}
+  function user(){
+    /* intervals between neighbours on the rail */
+    var it=h('div',{class:'vt-int'},[h('span',{class:'k',text:'Requested intervals:'})]);
+    function rq(n){return n in DTPEND?DTPEND[n]:B(n).sp}
+    [0,1,2].forEach(function(i){it.appendChild(plv(h('span'),function(){return Math.round(rq(RAILN[i+1])-rq(RAILN[i]))+' mm'}))});
+    it.appendChild(h('span',{class:'k',text:'Current intervals:'}));
+    [0,1,2].forEach(function(i){it.appendChild(plv(h('span'),function(){return Math.round(B(RAILN[i+1]).v-B(RAILN[i]).v)+' mm'}))});
+    body.appendChild(it);
+    /* the rail */
+    var X=function(z){return 60+z/12500*470};
+    var svg='<svg viewBox="0 0 590 140" class="pn-svg"><text x="4" y="82" class="big">Front</text><text x="588" y="82" class="big" text-anchor="end">Rear</text>';
+    svg+='<rect x="'+X(0)+'" y="62" width="'+(X(12500)-X(0))+'" height="26" style="fill:var(--i-ic)" stroke="#666"/>';
+    svg+='<path d="M'+X(0)+' 100H'+X(12500)+'" stroke="currentColor"/>';
+    [0,2500,5000,7500,10000,12500].forEach(function(z){svg+='<path d="M'+X(z)+' 94v6" stroke="currentColor"/><text x="'+X(z)+'" y="116" text-anchor="middle">'+z.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1})+'</text>'});
+    function tri(id,col){return'<g id="tri-'+id+'"><text x="'+X(0)+'" y="28" text-anchor="middle" font-weight="700">'+id+'</text><polygon points="'+(X(0)-14)+',34 '+(X(0)+14)+',34 '+X(0)+',64" fill="'+col+'" stroke="#333"/></g>'}
+    svg+=tri('FD','#7a2be2')+tri('FB','#f2e100')+tri('RB','#f2e100')+tri('RD','#7a2be2')+'</svg>';
+    var holder=h('div',{html:svg});body.appendChild(holder);
+    function place(id,z){var g=holder.querySelector('#tri-'+id);if(g)g.setAttribute('transform','translate('+(X(z)-X(0))+',0)')}
+    plive.push(function(){place('FD',B('Front_Det_Z').v);place('FB',B('Front_Baffle_Z').v);place('RB',B('Rear_Baffle_Z').v);place('RD',B('Rear_Det_Z').v)});
+    var warn=h('div',{class:'dt-warn'});body.appendChild(warn);
+    function fail(e){warn.textContent='⚠ '+(e.msg||e.message);toast(e.msg||e.message)}
+    function mv(n,v){if(!(v===v)){fail({msg:'Type a number.'});return}try{sim.setBlock(n,v);warn.textContent=''}catch(e){fail(e)}}
+    /* one axis: heading, a set-point box (Enter moves it) and the read-back underneath */
+    var inputs={};
+    function axis(label,n){
+      var b=B(n),inp=h('input',{type:'text',class:'ib-in vt-in','aria-label':n+' set point'});inputs[n]=inp;
+      /* the box shows the requested position: yellow while it differs from where the axis has been sent */
+      plive.push(function(){if(document.activeElement===inp)return;var pend=n in DTPEND;inp.classList.toggle('dirty',pend);var t=f3(pend?DTPEND[n]:B(n).sp)+' '+b.u;if(inp.value!==t)inp.value=t});
+      inp.onkeydown=function(e){
+        if(e.key==='Enter'){var v=parseFloat(inp.value);if(!(v===v)){fail({msg:'Type a number.'});return}
+          if(Math.abs(v-B(n).sp)<1e-9)delete DTPEND[n];else DTPEND[n]=v;warn.textContent='';inp.blur()}
+        if(e.key==='Escape'){delete DTPEND[n];inp.blur()}
+      };
+      return[h('div',{class:'vt-lb',text:label}),inp,plv(h('div',{class:'vt-rb'}),function(){return f3(B(n).v)+' '+b.u})];
+    }
+    function box(legend,kids,pos){var f=h('fieldset',{class:'vt-f',style:pos},[h('legend',{text:legend})]);kids.forEach(function(k){(Array.isArray(k)?k:[k]).forEach(function(x){f.appendChild(x)})});return f}
+    function ps(w){return h('div',{class:'vt-ps'},[h('span',{text:'PS Energised'}),led(function(){return sim.hvOn(w)})])}
+    function msg(w,pos){
+      var m=h('div',{class:'vt-msg',style:pos,text:(w==='front'?'Front':'Rear')+' detector motion inhibited as '+w+' detector power supplies are on.'});
+      plive.push(function(){m.style.visibility=sim.hvOn(w)?'visible':'hidden'});return m;
+    }
+    var g=h('div',{class:'vt-g'});
+    g.appendChild(box('Beam Stop',[axis('Rotation:','Beam_Stop_Rot')],'grid-column:1;grid-row:1'));
+    g.appendChild(msg('front','grid-column:1;grid-row:2'));
+    g.appendChild(box('Front Detector',[axis('Z:','Front_Det_Z'),axis('X:','Front_Det_X'),axis('Rotation:','Front_Det_Rot'),ps('front')],'grid-column:2;grid-row:1 / span 2'));
+    g.appendChild(box('Front Baffle',[axis('Z:','Front_Baffle_Z')],'grid-column:3;grid-row:1'));
+    g.appendChild(box('Rear Baffle',[axis('Z:','Rear_Baffle_Z')],'grid-column:4;grid-row:1'));
+    g.appendChild(box('Rear Detector',[axis('Z:','Rear_Det_Z'),axis('X:','Rear_Det_X'),ps('rear')],'grid-column:5;grid-row:1'));
+    g.appendChild(msg('rear','grid-column:5;grid-row:2'));
+    g.appendChild(box('Beam Stops',[axis('No 1 Y:','Beamstop_1_Y'),axis('No 2 Y:','Beamstop_2_Y'),axis('No 3 Y:','Beamstop_3_Y'),axis('Pillar X:','Beamstop_Pillar_X')],'grid-column:6;grid-row:1 / span 2'));
+    var moveAll=btn('MOVE ALL',function(){
+      var t={},other=[];
+      Object.keys(DTPEND).forEach(function(n){if(RAILN.indexOf(n)>=0)t[n]=DTPEND[n];else other.push([n,DTPEND[n]])});
+      if(!Object.keys(t).length&&!other.length){toast('Type new positions in the boxes and press Enter first (they turn yellow), then press MOVE ALL.');return}
+      try{
+        other.forEach(function(o){sim.checkHV(o[0])});
+        if(Object.keys(t).length)sim.moveRail(t);
+        other.forEach(function(o){sim.setBlock(o[0],o[1])});
+        DTPEND={};warn.textContent='';
+      }catch(e){fail(e)}
+    },'vt-btn');
+    g.appendChild(h('div',{class:'vt-vac',style:'grid-column:3 / span 2;grid-row:2'},[
+      h('div',{class:'row'},[h('span',{text:'Vacuum Status:'}),h('span',{text:'AT VACUUM'})]),
+      btn('STOP MOTION',function(){sim.stopMotors();DTPEND={};toast('Motion stopped.')},'ib-red vt-btn'),
+      moveAll,
+      h('div',{class:'row'},[h('span',{text:'Motors:'}),plv(h('span'),function(){return sim.motors.slice(2).some(function(n){return sim.isMoving(B(n))})?'MOVING':'STATIONARY'})])
+    ]));
+    body.appendChild(h('div',{class:'vt-wrap'},[g]));
+    body.appendChild(h('p',{class:'ph-n',text:'Type a position in a box and press Enter to request it: the box turns yellow and the Requested intervals update, but nothing moves yet. Request as many positions as you need, then press MOVE ALL to move them together (Esc clears a request). The detectors and baffles share one rail and must stay at least 250 mm apart, so a move that would make them crash is refused. Each detector also cannot move while its own power supplies are on (turn them off in the CAEN screen). From a script: g.cset("Rear_Det_Z", 6000).'}));
+  }
+  render();
 };
 PANEL['Vacuum']=function(c){
   title(c,'SANS2D Vacuum System','Vacuum');
@@ -2445,7 +2707,21 @@ function enumPanel(c,t,block,sub){
   var sel=h('select',{class:'ib-in'},B(block).opts.map(function(o){return h('option',{text:o,value:o})}));
   c.appendChild(kvGrid([['Target position',function(){return B(block).pending||B(block).v}],['Current position',function(){return B(block).pending?'moving…':B(block).v}]]));
   c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'In position:'}),led(function(){return!B(block).pending}),sel,btn('Select position',function(){trySet(block,sel.value)}),btn('STOP Motion',function(){sim.stopMotors()},'ib-red')]));
-  c.appendChild(h('p',{class:'ph-n',text:'The positions listed here are illustrative. From a script: g.cset('+block+'="'+B(block).opts[0]+'").'+(block==='Aperture_Guide'?' The collimation cannot move until the guide system is stopped (Guide System, Stop, in the Vacuum screen): Galil permission to move must show CAN MOVE.':'')}));
+  c.appendChild(h('p',{class:'ph-n',text:(block==='Aperture_Guide'?'Choosing a configuration moves the front-end slits (S1 to S5) and guides (G1 to G5) to the positions in the SANS2D set-up tables and sets S6. Aperture_Guide only shows the new name once they have all arrived. From a script: g.cset(Aperture_Guide="8m_20_8mm"), then g.waitfor_move(). The collimation cannot move until the guide system is stopped (Guide System, Stop, in the Vacuum screen): Galil permission to move must show CAN MOVE.':'The positions listed here are illustrative. From a script: g.cset('+block+'="'+B(block).opts[0]+'").')}));
+  if(block==='Aperture_Guide'){
+    var cfg=function(){return sim.COLL[B('Aperture_Guide').pending||B('Aperture_Guide').v]};
+    c.appendChild(kvGrid([['Configuration',function(){return cfg().desc}],['M2',function(){return sim.m2In()?'IN':'OUT (removed for 8 m and 12 m)'}]]));
+    var tb=h('table',{class:'ib-tbl'}),hd=h('tr',{},[h('th',{text:''})]),tr1=h('tr',{},[h('th',{text:'Target'})]),tr2=h('tr',{},[h('th',{text:'Current'})]);
+    sim.FE.concat(['S6']).forEach(function(n,k){
+      hd.appendChild(h('th',{text:n}));
+      tr1.appendChild(plv(h('td'),function(){var c2=cfg();return n==='S6'?c2.s6.charAt(0)+c2.s6.slice(1).toLowerCase():c2.pos[k].toFixed(1)}));
+      var td=plv(h('td'),function(){var b=B(n);return n==='S6'?(b.pending?'moving…':b.v.charAt(0)+b.v.slice(1).toLowerCase()):b.v.toFixed(1)});
+      plive.push(function(){td.style.color=sim.isMoving(B(n))?'#c2410c':''});
+      tr2.appendChild(td);
+    });
+    tb.appendChild(hd);tb.appendChild(tr1);tb.appendChild(tr2);
+    c.appendChild(h('div',{style:'overflow-x:auto;margin:6px 0'},[tb]));
+  }
   if(block==='Aperture_Guide')c.appendChild(kvGrid([['Guide system',function(){return sim.guideState()}],['Galil permission to move',function(){return sim.vacOn()?'CANNOT MOVE':'CAN MOVE'}]]));
 }
 PANEL['S6']=function(c){enumPanel(c,'SANS2D Scraper Aperture','S6','S6')};
@@ -2455,24 +2731,64 @@ PANEL['M3']=function(c){
   c.appendChild(kvGrid([['Position',function(){return B('M3').pending?'moving…':B('M3').v}]]));
   c.appendChild(h('div',{class:'pn-row'},[btn('Insert (IN)',function(){trySet('M3','IN')}),btn('Extract (OUT)',function(){trySet('M3','OUT')})]));
 };
+var scSub='User',SCLOG=[],SCERR='No error';
+function scLog(m){SCLOG.push(fmtDT(sim.clock).slice(11)+'  '+m);if(SCLOG.length>50)SCLOG.shift()}
 PANEL['Sample_Changer']=function(c){
-  title(c,'Sample changer','Click a position to move there');
-  var grid=h('div',{class:'sc-grid'});
-  ['T','B'].forEach(function(r){sim.posLetters.forEach(function(l){(function(n){
-    var b=h('button',{type:'button',class:'ib-btn pos',text:n,title:n+': '+SAMPLES.get(n).name,onclick:function(){trySet('SamplePos',n)}});
-    plive.push(function(){b.className='ib-btn pos'+(sim.samplePos()===n?' cur':'')});grid.appendChild(b);
-  })(l+r)})});
-  c.appendChild(grid);
-  c.appendChild(kvGrid([['SamplePos',function(){return sim.samplePos()||'(between positions)'}],['Sample',function(){var p=sim.samplePos();return p?SAMPLES.get(p).name:'—'}],['Sample_Changer_X',function(){return fv(B('Sample_Changer_X'))+'   (target '+(+B('Sample_Changer_X').sp.toFixed(3))+')'}],['Sample_Changer_Y',function(){return fv(B('Sample_Changer_Y'))+'   (target '+(+B('Sample_Changer_Y').sp.toFixed(3))+')'}]]));
-  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Moving:'}),led(function(){return sim.isMoving(B('Sample_Changer_X'))||sim.isMoving(B('Sample_Changer_Y'))},'amb'),btn('STOP Motion',function(){sim.stopMotors()},'ib-red')]));
-  c.appendChild(h('p',{class:'ph-n',text:'From a script: g.cset(SamplePos="BB") then g.waitfor_move().'}));
-  var rk=h('table',{class:'ib-tbl rack'},[h('tr',{},['Position','Sample','What to expect'].map(function(t){return h('th',{text:t})}))]);
-  SAMPLES.order.forEach(function(p){
-    var sm=SAMPLES.get(p),tr=h('tr',{},[h('td',{text:p}),h('td',{text:sm.name}),h('td',{text:sm.note})]);
-    plive.push(function(){tr.className=sim.samplePos()===p?'cur':''});rk.appendChild(tr);
-  });
-  c.appendChild(h('p',{class:'ph-n',text:'What is in the rack. Top row AT to TT: teaching samples. Bottom row AB to TB: random mixed samples.'}));
-  c.appendChild(rk);
+  var tabsHost=h('div'),body=h('div'),pbase=plive.length;c.appendChild(tabsHost);c.appendChild(body);
+  function render(){
+    plive.length=pbase;
+    tabsHost.innerHTML='';tabsHost.appendChild(tabStrip(['User','Advanced'],scSub,function(n){scSub=n;render()}));
+    body.innerHTML='';
+    if(scSub==='Advanced')advanced();else user();
+  }
+  function go(name){
+    name=String(name).trim().toUpperCase();
+    try{
+      /* the screen only navigates within the loaded rack (a script can go anywhere) */
+      var a=sim.allPos[name];
+      if(a&&!sim.positions[name])throw{msg:name+' is on rack '+a.rack+' ('+sim.RACKS[a.rack].name+'), but rack '+sim.rack+' is loaded. Load rack '+a.rack+' first, or move there from a script.'};
+      sim.setBlock('SamplePos',name);SCERR='No error';scLog('Moving to '+name)}
+    catch(e){SCERR='Invalid position';scLog('ERROR: '+(e.msg||e.message));toast(e.msg||e.message)}
+  }
+  function target(){var X=B('Sample_Changer_X').sp,Y=B('Sample_Changer_Y').sp;for(var k in sim.allPos){var q=sim.allPos[k];if(Math.abs(q.x-X)<0.05&&Math.abs(q.y-Y)<0.05)return k}return''}
+  function mled(n){var l=h('span',{class:'ib-led'});plive.push(function(){l.className='ib-led '+(sim.isMoving(B(n))?'amb':'on')});return l}
+  function user(){
+    /* Select Position: a drop-down of the positions on the loaded rack */
+    var sel=h('select',{class:'ib-in sc-sel','aria-label':'Select position',onchange:function(){if(this.value)go(this.value);this.value=''}},[h('option',{text:'Select Position...',value:''})]);
+    sim.RACKS[sim.rack].pos.forEach(function(q){var sm=SAMPLES.get(q);sel.appendChild(h('option',{text:q+(sm?'  -  '+sm.name:''),value:q}))});
+    function axisIn(n){return entry(function(){return(+B(n).sp.toFixed(2))+' mm'},function(v){v=parseFloat(v);try{sim.setBlock(n,v);SCERR='No error';scLog(n+' -> '+v+' mm')}catch(e){SCERR='Invalid set point';scLog('ERROR: '+(e.msg||e.message));toast(e.msg||e.message)}})}
+    var g=h('div',{class:'sc-g'},[
+      sel,h('span',{class:'hd',text:'x / mm'}),h('span',{class:'hd',text:'y / mm'}),
+      entry(target,go),axisIn('Sample_Changer_X'),axisIn('Sample_Changer_Y'),
+      plv(h('div',{class:'sc-rb'}),function(){return sim.samplePos()}),
+      plv(h('div',{class:'sc-rb'}),function(){return B('Sample_Changer_X').v.toFixed(2)+' mm'}),
+      plv(h('div',{class:'sc-rb'}),function(){return B('Sample_Changer_Y').v.toFixed(2)+' mm'}),
+      h('span',{style:'font-weight:600;text-align:right',text:'Moving:'}),h('span',{style:'text-align:center'},[mled('Sample_Changer_X')]),h('span',{style:'text-align:center'},[mled('Sample_Changer_Y')])
+    ]);
+    body.appendChild(fs('Load Position',[g],'max-width:420px'));
+    var rk=h('select',{class:'ib-in','aria-label':'Rack to load'},sim.RACKORDER.map(function(r){return h('option',{text:r+' ('+sim.RACKS[r].name+')',value:r})}));
+    rk.value=sim.rack;
+    body.appendChild(fs('Load Rack',[
+      h('div',{class:'pn-row'},[h('b',{text:'Rack:'}),btn('Select Rack...',function(){try{sim.loadRack(rk.value);scLog('Loaded rack '+rk.value+' ('+sim.RACKS[rk.value].name+')');render()}catch(e){toast(e.msg||e.message)}},'sc-sel'),rk]),
+      h('div',{class:'pn-row'},[h('b',{text:'Loaded:'}),plv(h('span'),function(){return sim.rack+' ('+sim.RACKS[sim.rack].name+')'})]),
+      h('div',{class:'pn-row',style:'justify-content:center'},[btn('Reload config',function(){scLog('Config reloaded (rack '+sim.rack+')');toast('Sample changer config reloaded.')})])
+    ],'max-width:420px;margin-top:8px'));
+    var log=h('div',{class:'sc-log'}),n=-1;
+    plive.push(function(){if(n===SCLOG.length)return;n=SCLOG.length;log.textContent=SCLOG.join('\n');log.scrollTop=log.scrollHeight});
+    log.style.whiteSpace='pre-wrap';
+    body.appendChild(fs('Errors',[h('b',{text:'Log:'}),log,h('div',{class:'pn-row'},[h('b',{text:'Motion setpoints:'}),plv(h('span'),function(){return SCERR})])],'max-width:420px;margin-top:8px'));
+    body.appendChild(h('p',{class:'ph-n',text:'Choose a position from Select Position… or type its name and press Enter. You can also type x and y directly. One rack is loaded at a time, and this screen only moves within it: to use another rack here, pick it under Load Rack and press Select Rack…. From a script you can move to any position on any rack, e.g. g.cset(SamplePos="3CT"). Positions: AT to TT (T), AB to TB (B), 1CT to 18CT, 1CB to 18CB, 1WT to 14WT, 1WB to 14WB, 1GT to 12GT and 1GB to 12GB. The green boxes are the read-backs. From a script: g.cset(SamplePos="BT") then g.waitfor_move(). The Advanced tab lists what is in each position.'}));
+  }
+  function advanced(){
+    var rk=h('table',{class:'ib-tbl rack'},[h('tr',{},['Position','Sample','What to expect'].map(function(t){return h('th',{text:t})}))]);
+    sim.RACKS[sim.rack].pos.forEach(function(p){
+      var sm=SAMPLES.get(p),tr=h('tr',{},[h('td',{text:p}),h('td',{text:sm.name}),h('td',{text:sm.note})]);
+      plive.push(function(){tr.className=sim.samplePos()===p?'cur':''});rk.appendChild(tr);
+    });
+    body.appendChild(h('p',{class:'ph-n',text:'On the instrument this tab holds settings for staff. In the simulation it lists what is in the loaded rack ('+sim.rack+', '+sim.RACKS[sim.rack].name+'). Rack T (AT to TT) holds the teaching samples; the other racks hold random mixed samples.'}));
+    body.appendChild(rk);
+  }
+  render();
 };
 PANEL['Eurotherm']=function(c){
   title(c,'Eurotherm','Rack thermocouples (read only)');
@@ -2482,28 +2798,134 @@ PANEL['Eurotherm']=function(c){
   c.appendChild(h('div',{class:'dt-b'},[h('b',{text:'TEMP_3'}),h('div',{class:'dt-r'},[h('span',{text:'Reading:'}),h('span',{class:'v',text:'1529.0 C'}),h('span',{class:'n',text:'  No thermocouple is plugged into this channel, so the reading is meaningless. IBEX outlines it in pink on the synoptic.'})])]));
   c.appendChild(h('p',{class:'ph-n',text:'TEMP_1 and TEMP_2 are thermocouples on the sample racks. They are not used to control anything, and they do not read exactly the sample temperature: the rack sits a little closer to the bath temperature. To change the temperature, set the Julabo: g.cset("JULABO1_SP", 40.0).'}));
 };
+/* trend plot from sim.thist: series = [{v:function(point){...}, color, axis:'l'|'r'}] */
+function trend(cv,series,opt){
+  if(!sim.thist.length)sim.thPush();
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,C=lvColors(cv),M={l:62,r:opt.yr?62:16,t:12,b:40},pw=W-M.l-M.r,ph=H-M.t-M.b;
+  g.fillStyle=C.pn;g.fillRect(0,0,W,H);
+  var t1=sim.clock,t0=t1-opt.win*1000,pts=sim.thist.filter(function(p){return p.t>=t0});
+  function range(ax){
+    var lo=Infinity,hi=-Infinity;
+    series.forEach(function(sr){if((sr.axis||'l')!==ax)return;pts.forEach(function(p){var v=sr.v(p);if(v<lo)lo=v;if(v>hi)hi=v})});
+    if(lo===Infinity){lo=0;hi=1}
+    var pad=Math.max((hi-lo)*0.08,opt.minSpan||0.01);return[lo-pad,hi+pad];
+  }
+  var R={l:range('l')};if(opt.yr)R.r=range('r');
+  g.font='11px Segoe UI,IBM Plex Sans,sans-serif';g.lineWidth=1;
+  /* grid and axes */
+  g.strokeStyle=C.ln;g.setLineDash([3,3]);
+  for(var i=0;i<=4;i++){var y=M.t+ph*i/4;g.beginPath();g.moveTo(M.l,y);g.lineTo(M.l+pw,y);g.stroke()}
+  for(i=0;i<=6;i++){var x=M.l+pw*i/6;g.beginPath();g.moveTo(x,M.t);g.lineTo(x,M.t+ph);g.stroke()}
+  g.setLineDash([]);g.strokeStyle=C.ink;g.strokeRect(M.l+.5,M.t+.5,pw,ph);
+  g.fillStyle=C.ink;
+  function fmt(v,r){var sp=r[1]-r[0];return v.toFixed(sp<0.2?3:sp<2?2:sp<20?1:0)}
+  for(i=0;i<=4;i++){
+    var yy=M.t+ph-ph*i/4;
+    g.textAlign='right';g.fillText(fmt(R.l[0]+(R.l[1]-R.l[0])*i/4,R.l),M.l-5,yy+4);
+    if(R.r){g.textAlign='left';g.fillText(fmt(R.r[0]+(R.r[1]-R.r[0])*i/4,R.r),M.l+pw+5,yy+4)}
+  }
+  g.textAlign='center';
+  for(i=0;i<=6;i++){var tt=new Date(t0+(t1-t0)*i/6);g.fillText(p2(tt.getHours())+':'+p2(tt.getMinutes()),M.l+pw*i/6,M.t+ph+14)}
+  g.font='bold 11px Segoe UI,IBM Plex Sans,sans-serif';g.fillText('Time',M.l+pw/2,H-6);
+  g.save();g.translate(13,M.t+ph/2);g.rotate(-Math.PI/2);g.fillText(opt.yl,0,0);g.restore();
+  if(opt.yr){g.save();g.translate(W-10,M.t+ph/2);g.rotate(Math.PI/2);g.fillText(opt.yr,0,0);g.restore()}
+  /* traces */
+  g.save();g.beginPath();g.rect(M.l,M.t,pw,ph);g.clip();
+  series.forEach(function(sr){
+    var r=R[sr.axis||'l'];g.strokeStyle=sr.color;g.lineWidth=1.5;g.beginPath();
+    pts.forEach(function(p,k){var x=M.l+(p.t-t0)/(t1-t0)*pw,y=M.t+ph-(sr.v(p)-r[0])/(r[1]-r[0])*ph;if(k===0)g.moveTo(x,y);else g.lineTo(x,y)});
+    g.stroke();
+  });
+  g.restore();
+}
+function trendLegend(items){return h('div',{class:'tr-lg'},items.map(function(it){var i=h('i');i.style.borderColor=it[1];return h('span',{},[i,it[0]])}))}
+function fs(legend,kids,style){var f=h('fieldset',{class:'vt-f',style:style||''},[h('legend',{text:legend})]);kids.forEach(function(k){if(k)f.appendChild(k)});return f}
+/* a text box that shows a live value (when not being edited) and calls fn(number) on Enter */
+function entry(get,fn,cls){
+  var inp=h('input',{type:'text',class:'ib-in'+(cls?' '+cls:'')});
+  plive.push(function(){if(document.activeElement!==inp){var t=get();if(inp.value!==t)inp.value=t}});
+  inp.onkeydown=function(e){if(e.key==='Enter'){fn(inp.value);inp.blur()}if(e.key==='Escape')inp.blur()};
+  return inp;
+}
+
 function julabo(c,i){
-  var id='Julabo_'+i,spn='JULABO'+i+'_SP';
-  title(c,id,'Water bath, external control');
-  var inp=numField(spn);inp.onkeydown=function(e){if(e.key==='Enter')trySet(spn,parseFloat(inp.value))};
-  c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Set point (C):'}),inp,btn('Set',function(){trySet(spn,parseFloat(inp.value))})]));
-  c.appendChild(kvGrid([
-    [spn+' (set point)',function(){return fv(B(spn))}],
-    [id+'_Ext (probe in the rack)',function(){return fv(B(id+'_Ext'))}],
-    [id+'_Temp (bath)',function(){return fv(B(id+'_Temp'))}],
-    ['TEMP_'+i+' (rack thermocouple)',function(){return fv(B('TEMP_'+i))}],
-    ['Control mode',function(){return'External: the bath is adjusted until '+id+'_Ext reaches the set point'}],
-    ['Status',function(){return sim.settled(i)?'ON, settled':'ON, '+(B(id+'_Ext').v<B(spn).v?'heating':'cooling')}]
-  ]));
-  var t=h('table',{class:'ib-tbl',style:'max-width:460px'},[h('tr',{},['Set point','TEMP_'+i,id+'_Temp',id+'_Ext'].map(function(x){return h('th',{text:x})}))]);
-  sim.CAL.slice().sort(function(a,b){return a[0]-b[0]}).forEach(function(r){t.appendChild(h('tr',{},[r[0]+' C',r[1]+' C',r[2]+' C',r[0]+' C'].map(function(x){return h('td',{text:x})})))});
-  c.appendChild(h('p',{class:'ph-n',text:'Typical readings once everything has settled. The bath has to run colder than the set point at low temperatures and hotter at high ones, because the rack loses or gains heat to the room. The probe settles in a few simulated minutes. From a script: g.cset("'+spn+'", 50.0), then g.waitfor_block("'+id+'_Ext", lowlimit=49.8, highlimit=50.2).'}));
-  c.appendChild(t);
+  var id='Julabo_'+i,spn='JULABO'+i+'_SP',j=sim.jul[i];
+  c.appendChild(h('h3',{class:'pn-big',text:'Julabo'}));c.appendChild(h('h3',{class:'pn-sub',text:id}));
+  /* temperature trend: bath (blue), set point (red), external probe (green) */
+  var cv=h('canvas',{width:700,height:260,class:'tr-cv','aria-label':id+' temperature history'});
+  plive.push(function(){trend(cv,[
+    {v:function(p){return p.j[i-1].b},color:'#1f3fd0'},
+    {v:function(p){return p.j[i-1].sp},color:'#e03030'},
+    {v:function(p){return p.j[i-1].e},color:'#22a33a'}],{yl:'Temperature',win:900,minSpan:0.4})});
+  var spIn=entry(function(){return(+B(spn).v).toFixed(1)+' C'},function(v){trySet(spn,parseFloat(v))});
+  var mode=h('select',{class:'ib-in',onchange:function(){j.mode=this.value;sim.log(id+' control mode: '+j.mode)}},['External','Internal'].map(function(m){return h('option',{text:m,value:m})}));
+  mode.value=j.mode;
+  var g=h('div',{class:'jl-g'},[
+    h('span',{class:'k',text:'Temperature:'}),plv(h('span'),function(){return(+B(id+'_Temp').v).toFixed(1)+' C'}),
+    h('span',{class:'k',text:'Setpoint:'}),plv(h('span'),function(){return(+B(spn).v).toFixed(1)+' C'}),spIn,
+    h('span',{class:'k',text:'External temperature:'}),plv(h('span'),function(){return(+B(id+'_Ext').v).toFixed(1)+' C'}),
+    h('span',{class:'k',text:'Circulating:'}),h('span',{},[led(function(){return j.circ})]),
+    h('span',{},[btn('On',function(){j.circ=true;sim.log(id+' circulation on')}),' ',btn('Off',function(){j.circ=false;sim.log(id+' circulation off')})]),
+    h('span',{class:'k',text:'Power:'}),plv(h('span'),function(){return j.power.toFixed(1)+' %'}),
+    h('span',{class:'k',text:'Control mode:'}),plv(h('span'),function(){return j.mode}),mode
+  ]);
+  c.appendChild(fs('Temperature',[cv,trendLegend([['Temperature','#1f3fd0'],['Set Point','#e03030'],['Ext. Temperature','#22a33a']]),h('hr'),g]));
+  c.appendChild(fs('Status',[h('div',{class:'jl-g',style:'grid-template-columns:max-content auto'},[h('span',{class:'k',text:'Status:'}),plv(h('span'),function(){return j.circ?'03 REMOTE START':'02 REMOTE STOP'})])],'margin-top:8px'));
+  /* PID settings: shown as on the instrument (they do not change the simulated control) */
+  var t=h('table',{class:'pid'},[h('tr',{},[h('th'),h('th',{text:'P',colspan:'2'}),h('th',{text:'I',colspan:'2'}),h('th',{text:'D',colspan:'2'})])]);
+  ['Internal','External'].forEach(function(m){
+    var tr=h('tr',{},[h('th',{text:m+':',style:'text-align:right'})]);
+    [0,1,2].forEach(function(k){
+      tr.appendChild(plv(h('td',{class:'sep'}),function(){return j.pid[m][k].toFixed(1)}));
+      var inp=h('input',{type:'text',class:'ib-in',value:'0.0'});
+      inp.onkeydown=function(e){if(e.key==='Enter'){var v=parseFloat(inp.value);if(v===v){j.pid[m][k]=v;toast('PID values are shown but do not change the simulated control.')}}};
+      tr.appendChild(h('td',{},[inp]));
+    });
+    t.appendChild(tr);
+  });
+  c.appendChild(fs('PID Settings',[t],'margin-top:8px'));
+  c.appendChild(h('p',{class:'ph-n',text:'In External mode the bath is driven until the probe in the rack ('+id+'_Ext) reaches the set point, so the bath itself has to run colder or hotter. In Internal mode the bath is held at the set point and the sample ends up wherever that takes it. Turning circulation Off lets everything drift to room temperature. TEMP_'+i+' on the Eurotherm screen is a thermocouple on the rack. From a script: g.cset("'+spn+'", 50.0), then g.waitfor_block("'+id+'_Ext", lowlimit=49.8, highlimit=50.2).'}));
 }
 PANEL['Julabo_1']=function(c){julabo(c,1)};
 PANEL['Julabo_2']=function(c){julabo(c,2)};
-PANEL['Chopper']=function(c){title(c,'Chopper');c.appendChild(kvGrid([['Frequency',function(){return'0 Hz'}],['Disc 1 phase',function(){return'3000 us'}],['Disc 2 phase',function(){return'94000 us'}]]));c.appendChild(h('p',{class:'ph-n',text:'Read-only in this simulation.'}))};
-PANEL['M2']=function(c){title(c,'M2');c.appendChild(h('p',{class:'ph-n',text:'Read-only in this simulation.'}))};
+
+var chopTab='Chopper 1';
+PANEL['Chopper']=function(c){
+  c.appendChild(h('h3',{class:'pn-big',text:'Mk3 Chopper'}));c.appendChild(h('h3',{class:'pn-sub',text:'Chopper'}));
+  var tabsHost=h('div'),body=h('div',{class:'ch-box'}),pbase=plive.length;c.appendChild(tabsHost);c.appendChild(body);
+  function render(){
+    plive.length=pbase;
+    tabsHost.innerHTML='';tabsHost.appendChild(tabStrip(['Chopper 1','Chopper 2','Chopper 3','Chopper 4','Chopper 5','Chopper 6'],chopTab,function(n){chopTab=n;render()}));
+    body.innerHTML='';
+    var k=chopTab==='Chopper 1'?0:chopTab==='Chopper 2'?1:-1;
+    if(k<0){body.appendChild(h('p',{class:'ph-n',text:'No chopper is fitted in this position on the simulated SANS2D. Chopper 1 (target disc, phase 3000 us) and Chopper 2 (phase 94000 us) are the two choppers.'}));return}
+    var C=sim.chops[k],nm='Chopper '+C.n;
+    body.appendChild(h('div',{style:'font-weight:700;font-size:15px;margin:2px 0 6px',text:C.title}));
+    var cv=h('canvas',{width:620,height:240,class:'tr-cv','aria-label':'Chopper frequency and phase history'});
+    var f1=function(){trend(cv,[{v:function(p){return p.c?p.c[k].f:C.f},color:'#1f3fd0'},{v:function(p){return p.c?p.c[k].ph:C.ph},color:'#e03030',axis:'r'}],{yl:'Frequency (Hz)',yr:'Phase (us)',win:3600,minSpan:0.01})};f1.chop=true;plive.push(f1);
+    body.appendChild(cv);body.appendChild(trendLegend([['Frequency','#1f3fd0'],['Phase','#e03030']]));
+    var fsel=h('select',{class:'ib-in',onchange:function(){C.fsp=+this.value;sim.log(nm+' frequency set point: '+C.fsp+' Hz')}},[0,5,10].map(function(f){return h('option',{text:f+' Hz',value:String(f)})}));
+    fsel.value=String(C.fsp);
+    var dsel=h('select',{class:'ib-in',onchange:function(){if(C.f>0){toast('Stop the chopper (0 Hz) before changing its direction.');this.value=C.dir;return}C.dir=this.value;sim.log(nm+' direction: '+C.dir)}},['CCW','CW'].map(function(d){return h('option',{text:d,value:d})}));
+    dsel.value=C.dir;
+    var ph=entry(function(){return String(C.psp)},function(v){v=parseFloat(v);if(v>=0&&v<=100000){C.psp=v;sim.log(nm+' phase set point: '+v+' us')}else toast('Phase must be between 0 and 100000 us.')});
+    var tol=entry(function(){return String(C.tol)},function(v){v=parseFloat(v);if(v>0){C.tol=v}else toast('The phase error window must be a positive number of us.')});
+    var cur=fs('Current Values',[h('div',{class:'ch-g'},[
+      h('span',{class:'k',text:'Frequency:'}),plv(h('span'),function(){return(+C.f.toFixed(1))+' Hz'}),fsel,
+      h('span',{class:'k',text:'Phase:'}),plv(h('span'),function(){return Math.round(C.ph)+' us'}),ph,
+      h('span',{class:'k',text:'Phase error:'}),plv(h('span'),function(){return String(C.err)}),tol,
+      h('span',{class:'k',text:'Direction:'}),plv(h('span'),function(){return C.dir}),dsel])]);
+    var st=fs('Status',[h('div',{class:'ch-s'},[
+      h('span',{class:'k',text:'Ready:'}),h('span',{},[led(function(){return true})]),
+      h('span',{class:'k',text:'In sync:'}),h('span',{},[led(function(){return sim.chopInSync(k)})]),
+      h('span',{class:'k',text:'Veto:'}),h('span',{},[led(function(){return!sim.chopInSync(k)},'err')]),
+      h('span',{class:'k',text:'Mode:'}),h('span',{style:'color:#2e8b57',text:'Remote'})])]);
+    body.appendChild(h('div',{class:'ch-row'},[cur,st]));
+    body.appendChild(h('p',{class:'ph-n',text:'SANS2D has two choppers, both running at 10 Hz: Chopper 1 at a phase of 3000 us and Chopper 2 at 94000 us. Both must be in sync for data to be counted. The box next to Phase error is the allowed window (us). While the chopper is speeding up, slowing down or moving to a new phase it is not in sync: the Veto light comes on and the DAE stops counting, so a running run shows WAITING. Changing the direction needs the chopper stopped first.'}));
+  }
+  render();
+};
+PANEL['M2']=function(c){title(c,'Monitor 2 (M2)');c.appendChild(kvGrid([['Position',function(){return sim.m2In()?'IN':'OUT'}],['Collimation',function(){return B('Aperture_Guide').pending||B('Aperture_Guide').v}]]));c.appendChild(h('p',{class:'ph-n',text:'M2 is in the beam for the 4 m collimations and removed for the 8 m and 12 m ones. In this simulation it follows the collimation.'}))};
 PANEL['Jaws']=function(c){
   title(c,'Jaw Set MOT:BIGJAWS');
   var w=373,hh=176;
@@ -2579,7 +3001,7 @@ PANEL['CAEN']=function(c){
   });
   c.appendChild(t);
   c.appendChild(h('div',{class:'pn-row'},[btn('All detector channels Off',function(){caen.forEach(function(ch){if(/^(Rear|Front)_P/.test(ch.n))ch.on=false})}),btn('All detector channels On',function(){caen.forEach(function(ch){if(/^(Rear|Front)_P/.test(ch.n))ch.on=true})})]));
-  c.appendChild(h('p',{class:'ph-n',text:'The detectors and baffles cannot be moved while any Front or Rear channel is On.'}));
+  c.appendChild(h('p',{class:'ph-n',text:'The front detector cannot move while any Front_P channel is On, and the rear detector cannot move while any Rear_P channel is On. The baffles are not interlocked.'}));
 };
 
 /* ---------- live detector screens (Device Screens: Rear_Detector, Front_Detector) ----------
@@ -2707,7 +3129,7 @@ function lvCompute(which,st){
   st.max=mx;st.min=mn===Infinity?0:mn;
   if(!anyOn)st.msg='Detector high voltage is off: turn the '+(which==='front'?'Front':'Rear')+'_P channels on in CAENHV.';
   else if(!on.every(Boolean))st.note='Some tubes have no high voltage, so they show no counts. ';
-  if(run&&!sim.counting())st.note+='The beam is off or a shutter is closed: only background counts. ';
+  if(run&&!sim.counting())st.note+='The beam is off, a shutter is closed or the chopper is not in sync: only background counts. ';
   else if(run&&!m3out)st.note+='M3 is IN (transmission): no scattering reaches the detector. ';
 }
 function jetC(t){                  /* the classic jet colour map, as on the instrument */
@@ -2936,7 +3358,7 @@ DAE['Run Summary']=function(c){
   var ti=h('input',{class:'ib-in wide',type:'text',value:R.title});
   c.appendChild(h('div',{class:'pn-row'},[h('span',{text:'Title:'}),ti,btn('Change title',function(){guiChange(ti.value)})]));
   var k=h('div',{class:'pn-kv'});
-  [['Run state',function(){return R.state}],['Run number',function(){return Sim.pad8(R.number)}],['Good frames',function(){return String(Math.floor(R.good))}],['Raw frames',function(){return String(Math.floor(R.raw))}],['Current uAmps (uAh)',function(){return R.uah.toFixed(3)}],['Run time',function(){return fmtHMS(R.time)}],['Monitor counts',function(){return String(Math.floor(R.mon))}],['Counting?',function(){return counting()?'Yes':'No (beam off or a shutter is closed)'}]].forEach(function(r){
+  [['Run state',function(){return R.state}],['Run number',function(){return Sim.pad8(R.number)}],['Good frames',function(){return String(Math.floor(R.good))}],['Raw frames',function(){return String(Math.floor(R.raw))}],['Current uAmps (uAh)',function(){return R.uah.toFixed(3)}],['Run time',function(){return fmtHMS(R.time)}],['Monitor counts',function(){return String(Math.floor(R.mon))}],['Counting?',function(){return counting()?'Yes':'No (beam off, a shutter closed or the chopper not in sync)'}]].forEach(function(r){
     k.appendChild(h('span',{class:'k',text:r[0]}));k.appendChild(live(h('span',{class:'v'}),r[1]));
   });
   c.appendChild(k);
@@ -3013,12 +3435,55 @@ function drawMon(cv,mon){
 }
 
 /* other views */
+var xdSel=-1;
 VIEW['Experiment Details']=function(c){
-  var R=sim.run,rb=h('input',{class:'ib-in wide',type:'text',value:R.rb,placeholder:'e.g. 2400123'}),us=h('input',{class:'ib-in wide',type:'text',value:R.users});
-  c.appendChild(h('h3',{class:'pn-t',text:'Experiment Details'}));
-  c.appendChild(h('div',{class:'pn-kv big'},[h('span',{class:'k',text:'RB number'}),rb,h('span',{class:'k',text:'Users'}),us]));
-  c.appendChild(h('div',{class:'pn-row'},[btn('Apply',function(){R.rb=rb.value;R.users=us.value;sim.emit('state');sim.log('Experiment details updated');toast('Experiment details applied.')})]));
-  c.appendChild(h('p',{class:'ph-n',text:'The users appear in the Instrument status panel at the top. A script can set them too: g.change(users="A. Name").'}));
+  var R=sim.run,wrap=h('div',{class:'xd'});c.appendChild(wrap);
+  /* left: RB number and experiment team */
+  var rb=h('input',{class:'ib-in',type:'text',value:R.rb,placeholder:'e.g. 2400123','aria-label':'RB number'});
+  rb.onkeydown=function(e){if(e.key==='Enter')setRB()};
+  function setRB(){R.rb=rb.value.trim();sim.emit('state');sim.log('RB number set: '+(R.rb||'(none)'));toast('RB number set.')}
+  var tw=h('div',{class:'xd-tw'}),dash=h('input',{type:'checkbox',onchange:function(){sim.dashboard=this.checked}});dash.checked=sim.dashboard;
+  function drawTeam(){
+    tw.innerHTML='';
+    var t=h('table',{class:'xd-t'},[h('colgroup',{},[h('col',{style:'width:40%'}),h('col',{style:'width:40%'}),h('col',{style:'width:20%'})]),h('tr',{},['Name','Institute','Role'].map(function(x){return h('th',{text:x})}))]);
+    sim.team.forEach(function(m,i){
+      function cell(k){var inp=h('input',{type:'text',value:m[k],'aria-label':k+' '+(i+1)});inp.oninput=function(){m[k]=inp.value};inp.onfocus=function(){select(i)};return h('td',{},[inp])}
+      var role=h('select',{'aria-label':'Role '+(i+1),onchange:function(){m.role=this.value},onfocus:function(){select(i)}},['User','PI','Contact'].map(function(r){return h('option',{text:r,value:r})}));role.value=m.role;
+      var tr=h('tr',{class:i===xdSel?'sel':'',onclick:function(){select(i)}},[cell('name'),cell('inst'),h('td',{},[role])]);
+      t.appendChild(tr);
+    });
+    for(var k=sim.team.length;k<20;k++)t.appendChild(h('tr',{},[h('td'),h('td'),h('td')]));
+    tw.appendChild(t);
+  }
+  function select(i){xdSel=i;[].forEach.call(tw.querySelectorAll('tr'),function(tr,k){tr.classList.toggle('sel',k-1===i)})}
+  var btns=h('div',{class:'xd-btns'},[
+    btn('Add',function(){sim.team.push({name:'',inst:'',role:'User'});xdSel=sim.team.length-1;drawTeam();var f=tw.querySelectorAll('input')[xdSel*2];if(f)f.focus()}),
+    btn('Remove',function(){if(xdSel<0||xdSel>=sim.team.length){toast('Click a row in the team list first.');return}sim.team.splice(xdSel,1);xdSel=-1;drawTeam()}),
+    btn('Clear',function(){sim.team=[];xdSel=-1;drawTeam()}),
+    btn('Set',function(){R.users=sim.teamUsers();sim.emit('state');sim.log('Experiment team set: '+R.users);toast('Users set to: '+(R.users||'(none)'))}),
+    h('label',{style:'gap:4px;cursor:pointer'},[dash,'Show Title and Users in Dataweb Dashboard Page'])
+  ]);
+  drawTeam();
+  wrap.appendChild(h('div',{},[h('span',{class:'xd-lab',text:'Experiment Details'}),h('div',{class:'xd-box'},[
+    h('div',{class:'xd-rb'},[h('span',{text:'RB Number:'}),rb,btn('Set',setRB),btn('Search',function(){toast('Searching the proposal database is not simulated: type the RB number and press Set.')})]),
+    h('div',{style:'margin-bottom:3px',text:'Experiment Team:'}),
+    h('div',{class:'xd-team'},[tw,btns]),
+    h('div',{style:'margin-top:8px'},[btn('?',function(){toast('Type the RB number and press Set. Add the team (Name, Institute, Role) and press Set: the surnames become the Users line on the run. A script can also do it: g.change(users="...").')},'dv-help')])
+  ])]));
+  /* right: sample and beamline parameters (click a value to edit it) */
+  function ptable(label,rows){
+    var t=h('table',{class:'xd-t xd-p'},[h('colgroup',{},[h('col',{style:'width:56%'}),h('col',{style:'width:14%'}),h('col',{style:'width:30%'})]),h('tr',{},['Name','Units','Value'].map(function(x){return h('th',{text:x})}))]);
+    rows.forEach(function(r){
+      var inp=h('input',{type:'text','aria-label':r[0]});
+      plive.push(function(){if(document.activeElement!==inp&&inp.value!==r[2])inp.value=r[2]});
+      inp.onkeydown=function(e){if(e.key==='Enter'){r[2]=inp.value;sim.log(r[0]+' = '+r[2]);inp.blur()}if(e.key==='Escape'){inp.value=r[2];inp.blur()}};
+      inp.onblur=function(){inp.value=r[2]};
+      t.appendChild(h('tr',{},[h('td',{text:r[0]}),h('td',{text:r[1]}),h('td',{},[inp])]));
+    });
+    return h('div',{style:'margin-bottom:8px'},[h('span',{class:'xd-lab',text:label}),h('div',{class:'xd-box'},[h('div',{class:'xd-pw'},[t])])]);
+  }
+  wrap.appendChild(h('div',{},[ptable('Sample Parameters',sim.params.sample),ptable('Beamline Parameters',sim.params.beamline),
+    h('p',{class:'ph-n',text:'These values are written into the data file. Click a value, type and press Enter to change it. do_sans and do_trans fill in the Measurement Type, Measurement Label, Sample Geometry, size and thickness for you.'})]));
 };
 var BSWIN='hour';
 VIEW['Beam Status']=function(c){
@@ -3406,7 +3871,7 @@ function refresh(){glive.forEach(function(f){f()});vlive.forEach(function(f){f()
 function init(){
   sim=Sim.create({files:loadFiles()});sim.speed=speed;
   caen=[];['Rear_P1','Rear_P2','Rear_P3','Rear_P4','Rear_P5','Front_P1','Front_P2','Front_P3','Front_P4','Front_P5','MON1','MON2','MON3','MON4'].forEach(function(n,i){caen.push({n:n,on:true,v:i<10?1452.5:[631.5,751,701,851.25][i-10]})});
-  sim.hvOn=function(){return caen.some(function(ch){return ch.on&&/^(Rear|Front)_P/.test(ch.n)})};
+  sim.hvOn=function(w){var re=w==='front'?/^Front_P/:w==='rear'?/^Rear_P/:/^(Rear|Front)_P/;return caen.some(function(ch){return ch.on&&re.test(ch.n)})};
   con=makeConsole();
   it=sim.makeInterp(con.print);
   con.print('Python console. g (genie_python) is already imported. Type help() to list the commands that work here.','note');
