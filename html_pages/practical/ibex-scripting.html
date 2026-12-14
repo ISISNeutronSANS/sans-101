@@ -65,6 +65,8 @@ code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:.9em}
 .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 18px;font-weight:500;color:var(--mute);margin-bottom:-1px}
 .tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
 footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+.go{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--bg);border-radius:6px;padding:9px 16px;font-weight:600;text-decoration:none}
+.go:hover{filter:brightness(1.08)}
 
 /* ---------- simulated IBEX window ---------- */
 .ibw{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
@@ -254,6 +256,7 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 .vac.w{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.vac.w .vr{flex-wrap:wrap}.perm{white-space:nowrap}
 .mon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mon-grid .plot{max-width:none}
 .cs-out .lnk{color:#6db3ff;text-decoration:underline}
+.cs-out .tb-f{color:#6db3ff;text-decoration:underline}
 
 .bs{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}
 .bs-tabs{display:flex;gap:30px;justify-content:center;font-size:14px;margin:2px 0 4px}
@@ -370,17 +373,18 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 <body>
 <nav><div class="in">
 <a href="../practical_course.html">← Practical course</a>
-<a href="#ibex">IBEX simulator</a><a href="#script">Running a script</a><a href="#commands">Commands</a><a href="#errors">When it goes wrong</a>
+<a href="#ibex">IBEX simulator</a><a href="ibex-activities.html" target="_blank" rel="noopener">Activities ↗</a><a href="#script">Running a script</a><a href="#commands">Commands</a><a href="#errors">When it goes wrong</a>
 <button id="theme" class="themebtn" type="button" aria-label="Switch between light and dark mode"><span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark mode</span></button></div></nav>
 <header>
 <h1>Running scripts in IBEX</h1>
-<p class="lede">IBEX is the software that controls the instrument. You can click your way around it, but most of the time you will run a prepared <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python</a> script from its Scripting console, which moves the sample changer, starts and ends runs and waits for enough beam. <strong>Here is a practice copy of IBEX for a simulated SANS2D: click through the screens, then load and run a script and watch the instrument respond.</strong></p>
+<p class="lede"><a href="https://github.com/ISISComputingGroup/IBEX?googsrc=ai-uk" target="_blank" rel="noopener noreferrer">IBEX</a> is the software that we use to control our ISIS instruments! You are able to operate different parts of the instrument, send off scripts to start your measurements, and visualise your incoming data. <strong>Use this simulated copy of IBEX to operate SANS2D: click through the screens, then load and run a script and watch the data come in.</strong></p>
 </header>
 <main>
 
 <section id="ibex" style="border-top:0;padding-top:0">
 <h2>A simulated IBEX</h2>
-<p>Use the buttons down the left to change screens, and click a component in the Synoptic to open its screen. <b>Device Screens</b> lists the same screens by name, including live views of the front and rear detectors that show where the neutrons land while a run is counting. Then open <b>Scripting</b> and type commands, just as you would on the instrument.</p>
+<p>Here's our IBEX simulation. Use it to run some measurements by following the <a href="ibex-activities.html" target="_blank" rel="noopener">IBEX activities</a>, which open in a new tab so you can keep the simulator alongside them.</p>
+<p style="margin:0 0 18px"><a class="go" href="ibex-activities.html" target="_blank" rel="noopener">Open the activities in a new tab ↗</a></p>
 <div class="box wide">
 <div class="ib-bar"><span class="lab">Simulation speed</span><div class="steps" id="spd" role="tablist" aria-label="Simulation speed"></div><button type="button" id="simPause" aria-pressed="false">Pause simulation</button><button type="button" id="simReset">Reset simulation</button><span class="pz" id="pauseNote" hidden>Time is stopped: motors, temperatures, counting and script waits are frozen.</span></div>
 <div class="ibw"><div class="ibx" id="ibx" role="group" aria-label="Simulated IBEX window"></div></div>
@@ -412,7 +416,7 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 
 <section id="errors">
 <h2>When it goes wrong</h2>
-<p>Errors print in red in the console, with the file and line they came from. Load <code>typo_example.py</code> and run it to see one, then open the Script editor, fix the spelling, and press Save &amp; load. If a script is stuck waiting, for instance because you forgot <code>g.begin()</code> or a shutter is closed, press Stop or Ctrl+C.</p>
+<p>Errors print in red in the console, with the file and line they came from. They look like the real genie_python messages, so read them from the bottom up: the last line says what went wrong. A mistyped file name gives a long chain of tracebacks ending in <code>Script file was not found</code>; a syntax error (a missing comma or bracket) stops the script loading at all, so its functions do not exist yet; and a misspelt name often ends with Python's own <code>Did you mean: …?</code>. Load <code>typo_example.py</code> and run it to see one, then open the Script editor, fix the spelling, and press Save &amp; load. If a script is stuck waiting, for instance because you forgot <code>g.begin()</code> or a shutter is closed, press Stop or Ctrl+C.</p>
 <div class="box"><div class="tryrow" style="margin:0"><button type="button" class="pri" data-try='g.load_script("typo_example.py")'>Load typo_example.py</button><button type="button" class="pri" data-try='script()'>Run script()</button><button type="button" data-try='g.get_runstate()'>g.get_runstate()</button><button type="button" data-try='g.abort()'>g.abort()</button><button type="button" data-stop>Stop</button></div>
 <p class="note" style="margin-bottom:0">The error stops the script part way, so the run it had begun is still going. Use <code>g.abort()</code> (or <code>g.end()</code> to keep the data) before you try again.</p></div>
 </section>
@@ -544,7 +548,7 @@ function strFormat(tpl,args,kw){
 /* ---------- source -> logical lines ---------- */
 function splitLogical(src){
   src=String(src).replace(/\r\n?/g,'\n');
-  var out=[],n=src.length,i=0,line=1,atStart=true,indent=0,cur='',depth=0,stmtLine=1,q=null,qlen=0;
+  var out=[],n=src.length,i=0,line=1,atStart=true,indent=0,cur='',depth=0,stmtLine=1,q=null,qlen=0,qline=1,stack=[];
   function err(m,l){throw new PyErr('SyntaxError',m,l||line)}
   while(i<n){
     var c=src[i];
@@ -559,13 +563,17 @@ function splitLogical(src){
     if(q){
       if(c==='\\'){cur+=c+(src[i+1]||'');if(src[i+1]==='\n')line++;i+=2;continue}
       if(src.substr(i,qlen)===q){cur+=q;i+=qlen;q=null;continue}
-      if(c==='\n'){if(qlen===1)err('EOL while scanning string literal',line);line++}
+      if(c==='\n'){if(qlen===1)err('unterminated string literal (detected at line '+line+')',line);line++}
       cur+=c;i++;continue;
     }
     if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue}
-    if(c==='"'||c==="'"){if(src.substr(i,3)===c+c+c){q=c+c+c;qlen=3}else{q=c;qlen=1}cur+=q;i+=qlen;continue}
-    if(c==='('||c==='['||c==='{')depth++;
-    else if(c===')'||c===']'||c==='}'){depth--;if(depth<0)err("unmatched '"+c+"'",line)}
+    if(c==='"'||c==="'"){if(src.substr(i,3)===c+c+c){q=c+c+c;qlen=3}else{q=c;qlen=1}qline=line;cur+=q;i+=qlen;continue}
+    if(c==='('||c==='['||c==='{'){depth++;stack.push({c:c,line:line})}
+    else if(c===')'||c===']'||c==='}'){
+      depth--;if(depth<0)err("unmatched '"+c+"'",line);
+      var op=stack.pop(),want={'(':')','[':']','{':'}'}[op.c];
+      if(want!==c)err("closing parenthesis '"+c+"' does not match opening parenthesis '"+op.c+"'"+(op.line!==line?' on line '+op.line:''),line);
+    }
     if(c==='\\'&&src[i+1]==='\n'){i+=2;line++;cur+=' ';continue}
     if(c==='\n'){
       if(depth>0){cur+=' ';line++;i++;continue}
@@ -574,8 +582,8 @@ function splitLogical(src){
     }
     cur+=c;i++;
   }
-  if(q)err('EOF while scanning triple-quoted string literal',stmtLine);
-  if(depth>0)err('unexpected EOF while parsing',stmtLine);
+  if(q)err('unterminated triple-quoted string literal (detected at line '+line+')',qline);
+  if(depth>0){var top=stack[stack.length-1];err("'"+top.c+"' was never closed",top.line)}
   if(!atStart&&cur.trim())out.push({line:stmtLine,indent:indent,text:cur.trim()});
   return out;
 }
@@ -594,7 +602,7 @@ function tokenize(s,line){
     if(m){
       var pre=m[1].toLowerCase(),qq=m[2],j=i+m[0].length,body='';
       for(;;){
-        if(j>=n)throw new PyErr('SyntaxError','EOL while scanning string literal',line);
+        if(j>=n)throw new PyErr('SyntaxError','unterminated string literal (detected at line '+line+')',line);
         if(s[j]==='\\'){body+=s[j]+(s[j+1]||'');j+=2;continue}
         if(s.substr(j,qq.length)===qq){j+=qq.length;break}
         body+=s[j];j++;
@@ -627,7 +635,13 @@ P.isOp=function(v){var t=this.peek();return t.t==='op'&&t.v===v};
 P.isName=function(v){var t=this.peek();return t.t==='name'&&t.v===v};
 P.acceptOp=function(v){if(this.isOp(v)){this.i++;return true}return false};
 P.syn=function(m){throw new PyErr('SyntaxError',m||'invalid syntax',this.line)};
-P.expectOp=function(v){if(!this.acceptOp(v))this.syn("invalid syntax (expected '"+v+"')")};
+P.expectOp=function(v){
+  if(this.acceptOp(v))return;
+  var t=this.peek();
+  /* two values side by side inside brackets: Python's own hint */
+  if((v===')'||v===']'||v==='}')&&(t.t==='name'||t.t==='num'||t.t==='str'||t.t==='fstr'))this.syn('invalid syntax. Perhaps you forgot a comma?');
+  this.syn("invalid syntax (expected '"+v+"')");
+};
 P.expectName=function(v){if(!this.isName(v))this.syn("invalid syntax (expected '"+v+"')");this.i++};
 P.expectEOF=function(){if(this.peek().t!=='eof')this.syn()};
 P.endOfList=function(){var t=this.peek();return t.t==='eof'||(t.t==='op'&&(t.v===')'||t.v===']'||t.v==='}'||t.v==='='||t.v===':'||AUG.indexOf(t.v)>=0))};
@@ -864,7 +878,10 @@ function parseBlock(lines,pos,indent,file){
   return stmts;
 }
 function subBlock(L,lines,pos,file){
-  if(pos.i>=lines.length||lines[pos.i].indent<=L.indent)throw new PyErr('IndentationError','expected an indented block',L.line);
+  if(pos.i>=lines.length||lines[pos.i].indent<=L.indent){
+    var w=(/^(\w+)/.exec(L.text)||[])[1],what=w==='def'?'function definition':"'"+w+"' statement";
+    throw new PyErr('IndentationError','expected an indented block after '+what+' on line '+L.line,pos.i<lines.length?lines[pos.i].line:L.line+1);
+  }
   return parseBlock(lines,pos,lines[pos.i].indent,file);
 }
 function headBody(p,L,lines,pos,file){
@@ -968,7 +985,9 @@ I.lookup=function(env,name){
   var v=env.get(name);
   if(v!==undefined)return v;
   if(name in this.builtins)return this.builtins[name];
-  throw new PyErr('NameError',"name '"+name+"' is not defined");
+  var cands=Object.keys(this.builtins);for(var e2=env;e2;e2=e2.parent)cands=cands.concat(Object.keys(e2.v));
+  var sg=suggest(name,cands);
+  throw new PyErr('NameError',"name '"+name+"' is not defined"+(sg?". Did you mean: '"+sg+"'?":''));
 };
 I.runSource=async function(src,file,opt){
   opt=opt||{};
@@ -1149,13 +1168,16 @@ I.callUser=async function(f,args,kw){
 I.getattr=function(o,n){
   if(o&&o.pymod){
     if(n in o.attrs)return o.attrs[n];
-    throw new PyErr('AttributeError',"module '"+o.name+"' has no attribute '"+n+"'"+(o.miss?o.miss(n):''));
+    var sgm=suggest(n,Object.keys(o.attrs));
+    throw new PyErr('AttributeError',"module '"+o.name+"' has no attribute '"+n+"'"+(sgm?". Did you mean: '"+sgm+"'?":(o.miss?o.miss(n):'')));
   }
   var tbl=null;
   if(typeof o==='string')tbl=strMethods(o);
   else if(Array.isArray(o))tbl=listMethods(o,this);
   else if(o instanceof Map)tbl=dictMethods(o);
   if(tbl&&n in tbl)return tbl[n];
+  var sga=tbl?suggest(n,Object.keys(tbl)):null;
+  if(sga)throw new PyErr('AttributeError',"'"+typeName(o)+"' object has no attribute '"+n+"'. Did you mean: '"+sga+"'?");
   throw new PyErr('AttributeError',"'"+typeName(o)+"' object has no attribute '"+n+"'");
 };
 function sliceIdx(len,a,b,c){
@@ -1370,7 +1392,61 @@ function dictMethods(m){
     update:function(a){a[0].forEach(function(v,k){m.set(k,v)});return null}
   };
 }
-function formatError(e){
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){var c=a[i-1]===b[j-1]?0:(a[i-1].toLowerCase()===b[j-1].toLowerCase()?0.5:1);d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c)}
+  return d[m][n];
+}
+function suggest(name,cands){
+  var best=null,bd=Infinity;
+  (cands||[]).forEach(function(c){
+    if(typeof c!=='string'||c===name||(c[0]==='_'&&name[0]!=='_'))return;
+    var max=Math.max(1,Math.floor((name.length+c.length+3)/6));
+    if(Math.abs(c.length-name.length)>max)return;
+    var d=lev(name,c);if(d<=max&&d<bd){bd=d;best=c}
+  });
+  return best;
+}
+/* Python 3.11+ marks the failing part of a line: ^ under it, ~ under the function being called */
+function carets(t,e,inner){
+  var m,i;
+  if(inner&&e.type==='NameError'&&(m=/name '([^']+)'/.exec(e.msg||''))){i=t.search(new RegExp('(^|[^\\w.])'+m[1]+'\\b'));if(i>=0){if(!/^\w/.test(t.slice(i)))i++;return new Array(i+1).join(' ')+new Array(m[1].length+1).join('^')}}
+  if(inner&&e.type==='AttributeError'&&(m=/attribute '([^']+)'/.exec(e.msg||''))){var mm=new RegExp('[A-Za-z_][\\w.]*\\.'+m[1]+'\\b').exec(t);if(mm)return new Array(mm.index+1).join(' ')+new Array(mm[0].length+1).join('^')}
+  if((m=/^([A-Za-z_][\w.]*)(\(.*\))\s*$/.exec(t)))return new Array(m[1].length+1).join('~')+new Array(m[2].length+1).join('^');
+  return null;
+}
+/* ctx (all optional): ipython (add IPython's own frame), input (name for console input), consoleSrc,
+   fileSrc(file) and path(file) for script frames. e.chain: earlier exceptions printed first ("During handling
+   of the above exception…"); e.extra: frames inside genie_python, printed after the user's frames. */
+function formatError(e,ctx){
+  ctx=ctx||{};
+  if(!(e instanceof PyErr))return'InternalError: '+(e&&e.message||e);
+  function nameOf(f){return f==='<console>'?(ctx.input||'<console>'):(ctx.path&&f.charAt(0)!=='<'?ctx.path(f):f)}
+  function srcOf(f,l){var s=f==='<console>'?ctx.consoleSrc:(ctx.fileSrc?ctx.fileSrc(f):null);if(s==null)return null;var a=String(s).split('\n')[l-1];return a==null||!a.trim()?null:a.trim()}
+  var L=[];
+  if(e.type==='SyntaxError'||e.type==='IndentationError'){
+    var sf=e.file||'<console>';L.push('  File "'+nameOf(sf)+'", line '+e.line);
+    var sl=srcOf(sf,e.line);if(sl)L.push('    '+sl);
+    L.push(e.type+': '+e.msg);return L.join('\n');
+  }
+  if(e.chain)L.push(e.chain,'','During handling of the above exception, another exception occurred:','');
+  L.push('Traceback (most recent call last):');
+  if(ctx.ipython){
+    L.push('  File "C:\\Instrument\\Apps\\Python3\\Lib\\site-packages\\IPython\\core\\interactiveshell.py", line 3579, in run_code');
+    L.push('    exec(code_obj, self.user_global_ns, self.user_ns)');L.push('    ~~~~'+new Array(47).join('^'));
+  }
+  var tb=e.tb||[],ex=e.extra||[];
+  tb.forEach(function(f,k){
+    L.push('  File "'+nameOf(f.file)+'", line '+f.line+', in '+f.fn);
+    var t=srcOf(f.file,f.line);
+    if(t){L.push('    '+t);var c=carets(t,e,k===tb.length-1&&!ex.length);if(c)L.push('    '+c)}
+  });
+  ex.forEach(function(f){L.push('  File "'+f.file+'", line '+f.line+', in '+f.fn);if(f.code)L.push('    '+f.code)});
+  L.push(e.msg?e.type+': '+e.msg:e.type);
+  return L.join('\n');
+}
+function formatErrorOld(e){
   if(!(e instanceof PyErr))return'InternalError: '+(e&&e.message||e);
   var L=[];
   if(e.type==='SyntaxError'||e.type==='IndentationError'){L.push('  File "'+(e.file||'<console>')+'", line '+e.line);L.push(e.type+': '+e.msg)}
@@ -1381,7 +1457,7 @@ function formatError(e){
   }
   return L.join('\n');
 }
-return{PyErr:PyErr,Interp:Interp,mkInterrupt:mkInterrupt,formatError:formatError,splitLogical:splitLogical,repr:repr,str:str,typeName:typeName,num:num,T:T,truthy:truthy,fmtSpec:fmtSpec};
+return{PyErr:PyErr,Interp:Interp,mkInterrupt:mkInterrupt,formatError:formatError,suggest:suggest,parse:parseProgram,splitLogical:splitLogical,repr:repr,str:str,typeName:typeName,num:num,T:T,truthy:truthy,fmtSpec:fmtSpec};
 })();
 
 /* ===== Simulated SANS2D instrument + a subset of genie_python (g.*) ===== */
@@ -1686,7 +1762,7 @@ function create(opts){
   sim.setBlock=function(name,val){
     var b=byName[name],tm=/^TEMP_([12])_SP$/i.exec(name);
     if(tm)throw Exc(name+" no longer exists: TEMP_"+tm[1]+" is a thermocouple on the sample rack and is not controlled. Set the Julabo water bath instead, e.g. g.cset(\"JULABO"+tm[1]+"_SP\", 35.0), and wait for Julabo_"+tm[1]+"_Ext to settle.");
-    if(!b)throw Exc("Block '"+name+"' does not exist. Use g.get_blocks() to see the block names.");
+    if(!b){var sgb=Core.suggest(name,blocks.map(function(x){return x.n}));throw Exc("Block '"+name+"' does not exist."+(sgb?" Did you mean '"+sgb+"'?":'')+" Use g.get_blocks() to see the block names.")}
     var n=Core.num(val);
     switch(b.kind){
       case'pos':{
@@ -1721,7 +1797,7 @@ function create(opts){
     sim.log('cset '+name+' = '+(typeof val==='string'?val:fmtV(val)));
   };
   sim.getValue=function(name){
-    var b=byName[name];if(!b)throw Exc("Block '"+name+"' does not exist. Use g.get_blocks() to see the block names.");
+    var b=byName[name];if(!b){var sgb=Core.suggest(String(name),blocks.map(function(x){return x.n}));throw Exc("Block '"+name+"' does not exist."+(sgb?" Did you mean '"+sgb+"'?":'')+" Use g.get_blocks() to see the block names.")}
     if(b.kind==='pos')return sim.samplePos();
     return typeof b.v==='number'?+b.v.toFixed(5):b.v;
   };
@@ -1949,12 +2025,52 @@ function create(opts){
       await sim.waitUntil(function(){return(hasT&&sim.t>=end)||(fr!==null&&R.good>=fr)||(ua!==null&&R.uah>=ua)},'waitfor(...)',function(){return'waiting'});
       return null;
     };
+    /* how genie_python reports a script that cannot be found, or whose name clashes with a Python module */
+    var GENIE='C:\\Instrument\\Apps\\Python3\\Lib\\site-packages\\genie_python\\';
+    var STDMODS=['math','time','os','sys','re','json','random','string','test','abc','code','copy','csv','glob','io','logging','queue','select','socket','struct','types','typing','unittest','datetime','calendar','collections','functools','itertools','operator','pathlib','shutil','statistics','threading','token','tokenize','inspect','keyword','numpy','scipy','genie','genie_python','site','signal','platform','pickle','array','enum','decimal','fractions','numbers','heapq','bisect','secrets','uuid','tempfile','traceback','warnings','weakref','zipfile'];
+    function loadNotFound(name,base){
+      var WE="(2, 'GetShortPathNameW', 'The system cannot find the file specified.')",U=GENIE+'utilities.py',G=GENIE+'genie.py';
+      var call='win32api.GetLongPathName(win32api.GetShortPathName(path))',ci=call.indexOf('win32api.GetShortPathName');
+      var casing=['Traceback (most recent call last):','  File "'+U+'", line 189, in _correct_path_casing_existing','    return '+call,
+        '    '+new Array(8+ci).join(' ')+new Array(26).join('~')+'^^^^^^','pywintypes.error: '+WE];
+      function os(line,code){return['Traceback (most recent call last):','  File "'+G+'", line '+line+', in load_script','    full_name = '+code,
+        '  File "'+U+'", line 232, in get_correct_filepath_existing','    return _correct_path_casing_existing(path)',
+        '  File "'+U+'", line 191, in _correct_path_casing_existing','    raise OSError("Invalid file path entered: %s" % err)','OSError: Invalid file path entered: '+WE]}
+      var DH=['','During handling of the above exception, another exception occurred:',''];
+      var e=new PyErr('Exception','Script file was not found ('+name+')');
+      e.chain=casing.concat(DH,os(1475,'get_correct_filepath_existing(name)'),DH,casing,DH,os(1479,'get_correct_filepath_existing(os.path.join(get_user_script_dir(), name))')).join('\n');
+      e.extra=[{file:G,line:1481,fn:'load_script',code:'raise Exception("Script file was not found (%s)" % get_correct_path(name))'}];
+      var sg=Core.suggest(base,Object.keys(sim.fs))||Core.suggest(base.replace(/\.py$/i,'')+'.py',Object.keys(sim.fs));
+      e.simNote='[simulator] There is no '+base+' in '+sim.scriptDir+'.'+(sg?' Did you mean '+sg+'?':'')+' Files here: '+Object.keys(sim.fs).join(', ');
+      return e;
+    }
+    function loadClash(mod){
+      var builtin=['math','time','sys','itertools','array','_thread'].indexOf(mod.toLowerCase())>=0;
+      var e=new PyErr('ValueError',"Cannot load script '"+mod+"' as its name clashes with a standard python module or with a module accessible elsewhere on the python path.\nThe conflicting module was '<module '"+mod+"' "+(builtin?'(built-in)':"from 'C:\\\\Instrument\\\\Apps\\\\Python3\\\\Lib\\\\"+mod+".py'")+">'.\nIf this is a user script, rename the user script to avoid the clash.");
+      e.extra=[{file:GENIE+'genie.py',line:1494,fn:'load_script',code:'__load_module(name, directory)'},{file:GENIE+'genie.py',line:1583,fn:'__load_module',code:'raise ValueError(err_msg)'}];
+      e.simNote='[simulator] Rename the script: open it in the Script editor and use Save as… with a name that is not a Python module, e.g. my_'+mod+'.py.';
+      return e;
+    }
     A.load_script=async function(a,kw){
       var name=arg(a,kw,0,'name');
       if(typeof name!=='string')throw new PyErr('TypeError','load_script() needs the script file name, e.g. g.load_script("my_first_run.py")');
       var base=name.split(/[\\/]/).pop();
-      if(!(base in sim.fs)&&(base+'.py') in sim.fs)base+='.py';
-      if(!(base in sim.fs))throw Exc("Script file '"+name+"' was not found. Files here: "+Object.keys(sim.fs).join(', '));
+      /* Windows file names are not case-sensitive */
+      function find(b){if(b in sim.fs)return b;var l=b.toLowerCase();return Object.keys(sim.fs).filter(function(k){return k.toLowerCase()===l})[0]||null}
+      var real=find(base)||(!/\.py$/i.test(base)?find(base+'.py'):null);
+      if(!real)throw loadNotFound(name,base);
+      base=real;
+      var mod=base.replace(/\.py$/i,'');
+      if(STDMODS.indexOf(mod.toLowerCase())>=0)throw loadClash(mod);
+      /* genie_python checks the whole script before loading it: a syntax error means nothing is loaded */
+      try{Core.parse(sim.fs[base],base)}
+      catch(pe){
+        if(pe.type!=='SyntaxError'&&pe.type!=='IndentationError')throw pe;
+        var fe=new PyErr('Exception',"script not loaded as errors found in script:\n        E: "+pe.line+": Parsing failed: '"+pe.msg+" ("+mod+", line "+pe.line+")' (syntax-error)");
+        fe.extra=[{file:GENIE+'genie.py',line:1503,fn:'load_script',code:'raise Exception(combined)'}];
+        fe.simNote='[simulator] Open '+base+' in the Script editor and look at line '+pe.line+'. The previously loaded script is still loaded.';
+        throw fe;
+      }
       /* forget whatever the previously loaded script defined, so only the new script's functions can be called */
       var env=it.root.v;
       (sim.loadedNames||[]).forEach(function(k){delete env[k]});
@@ -1982,6 +2098,12 @@ function create(opts){
       if(typeof title!=='string')throw new PyErr('TypeError',fn+'(): the sample name must be a string in quotes, e.g. '+fn+'("Sample 1", "AT", uamps=5)');
       var pos=a.length>1?a[1]:('pos' in kw?kw.pos:('position' in kw?kw.position:null));
       var used={title:1,pos:1,position:1,thickness:1,uamps:1,frames:1,seconds:1,minutes:1,hours:1,aperture:1,blank:1,dae:1,trans:1};
+      /* a misspelt keyword (uamp= for uamps=) is reported first, as Python does */
+      Object.keys(kw).forEach(function(k){
+        if(used[k]||byName[k]||/^TEMP_[12]_SP$/i.test(k))return;
+        var sg=Core.suggest(k,Object.keys(used).concat(blocks.map(function(x){return x.n})));
+        throw new PyErr('TypeError',fn+"() got an unexpected keyword argument '"+k+"'"+(sg?". Did you mean '"+sg+"'?":'. It is not an option or a block name (see g.get_blocks()).'));
+      });
       /* counting amount */
       var cnt=null;
       if(kw.uamps!==undefined)cnt=['uamps',Core.num(kw.uamps)];
@@ -1997,7 +2119,7 @@ function create(opts){
       if(ap!==null&&byName.S6.opts.indexOf(ap)<0)throw new PyErr('ValueError',"Unknown aperture "+Core.repr(kw.aperture)+". Choose from: "+byName.S6.opts.map(function(o){return o.charAt(0)+o.slice(1).toLowerCase()}).join(', '));
       /* other keywords are blocks (checked before anything moves) */
       var extra=Object.keys(kw).filter(function(k){return!used[k]});
-      extra.forEach(function(k){if(/^TEMP_[12]_SP$/i.test(k))sim.setBlock(k,0);if(!byName[k])throw new PyErr('NameError',"'"+k+"' is not a known option or block. Use g.get_blocks() to see the block names.")});
+      extra.forEach(function(k){if(/^TEMP_[12]_SP$/i.test(k))sim.setBlock(k,0);if(!byName[k]){var sgk=Core.suggest(k,Object.keys(used).concat(blocks.map(function(x){return x.n})));throw new PyErr('NameError',"'"+k+"' is not a known option or block."+(sgk?" Did you mean '"+sgk+"'?":'')+" Use g.get_blocks() to see the block names.")}});
       needState(['SETUP'],'begin');
       var isT=kind==='trans'||kw.trans===true;
       var mode=kw.dae!==undefined?Core.str(kw.dae):(isT?'transmission':'event');
@@ -2470,6 +2592,7 @@ var GROUPS=['FRONT END','SAMPLE AREA','TANK','Live View'];
 /* ---------- console ---------- */
 function clEl(t,k){
   if(k==='from'){var d=h('div',{class:'cl k-out'});d.appendChild(document.createTextNode('From: '));d.appendChild(h('span',{class:'lnk',text:t.slice(6)}));return d}
+  if(k==='err'&&/^\s*File "/.test(t))return h('div',{class:'cl tb-f',text:t});
   return h('div',{class:'cl k-'+k,text:t===''?' ':t});
 }
 function makeConsole(){
@@ -2502,11 +2625,16 @@ function makeConsole(){
     c.buf=[];if(c.dom)c.dom.prompt.textContent='>>>';
     c.run(src);
   };
+  c.nIn=0;
   c.run=function(src){
     c.setBusy(true);
+    /* each input gets an IPython-style name, e.g. <ipython-input-12-3fa4c1d2b9e0> */
+    var hex='';for(var q=0;q<12;q++)hex+='0123456789abcdef'.charAt(Math.floor(Math.random()*16));
+    var inName='<ipython-input-'+(++c.nIn)+'-'+hex+'>';
     it.runSource(src,'<console>',{echo:true}).catch(function(e){
-      var msg=Core.formatError(e);
+      var msg=Core.formatError(e,{ipython:true,input:inName,consoleSrc:src,fileSrc:function(f){return sim.fs[f]},path:function(f){return sim.scriptDir+f}});
       c.print(msg,'err');
+      if(e&&e.simNote)c.print(e.simNote,'note');
       /* friendly hint: e.g. script() typed but the loaded file defines test() */
       var nm=e&&e.type==='NameError'&&/name '([^']+)'/.exec(e.msg||'');
       if(nm&&sim.loaded&&sim.loadedFns&&sim.loadedFns.length&&src.indexOf(nm[1]+'(')>=0)
@@ -3742,6 +3870,21 @@ function edRender(){
     btn('New',function(){var i=1,n;do{n='new_script_'+i+'.py';i++}while(n in sim.fs);sim.fs[n]='from genie_python import genie as g\n\ndef script():\n    print("Hello from IBEX")\n';ED.buf[n]=sim.fs[n];saveFiles();edOpen(n)}),
     op,
     btn('Save',function(){if(ED.active){edSave(ED.active);edRender();toast('Saved '+ED.active)}}),
+    (function(){
+      /* Save as: an inline name box (window.prompt is blocked when the page is embedded) */
+      var box=h('input',{type:'text',class:'ib-in',placeholder:'new_name.py',style:'width:130px;display:none','aria-label':'Save as file name'});
+      function done(){
+        var n=box.value.trim();box.style.display='none';if(!n||!ED.active)return;
+        if(!/\.py$/i.test(n))n+='.py';
+        if(!/^[A-Za-z0-9_.\- ]+$/.test(n)){toast('Use letters, numbers, _ and - in the file name.');return}
+        if(n in sim.fs&&n!==ED.active){toast(n+' already exists.');return}
+        sim.fs[n]=edText(ED.active);sim.mtime[n]=sim.clock;ED.buf[n]=sim.fs[n];ED.dirty[n]=false;saveFiles();edOpen(n);
+        if(cur==='Scripting')show('Scripting');toast('Saved as '+n);
+      }
+      box.onkeydown=function(e){if(e.key==='Enter')done();if(e.key==='Escape')box.style.display='none'};
+      var b=btn('Save as…',function(){box.style.display=box.style.display==='none'?'':'none';if(box.style.display===''){box.value=ED.active||'';box.focus();box.select()}});
+      return h('span',{style:'display:inline-flex;gap:4px'},[b,box]);
+    })(),
     btn('Save & load',function(){if(!ED.active)return;edSave(ED.active);edRender();runSeq(['g.load_script("'+ED.active+'")'])}),
     btn('▶ Run',function(){if(!ED.active)return;edSave(ED.active);edRender();if(cur!=='Scripting')show('Scripting');var file=ED.active;runSeq(['g.load_script("'+file+'")',function(){return entryCall(file)}])},'ib-run'),
     ED.active&&!(ED.active in DEFAULT_SCRIPTS)?(function(){
