@@ -80,8 +80,7 @@ ol.todo{list-style:none;counter-reset:s;margin:0;padding:0}
 ol.todo>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
 ol.todo>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center}
 ol.todo>li>b:first-child{font-weight:600}
-ol.todo .q{display:block;margin-top:6px;color:var(--accent2);font-weight:500}
-ol.todo .q::before{content:"? ";font-weight:700}
+ol.todo .q{display:block;margin-top:6px;color:white;}
 
 /* reveal boxes */
 details{border:1px solid var(--line);border-radius:6px;background:var(--panel);margin:12px 0}
@@ -169,25 +168,25 @@ details.ans>summary{color:var(--mute)}
 <p class="goal">Goal: know where to look for the run state, the sample, the temperature, the beam and your data.</p>
 <div class="screens">Screens: <span>Status panel</span><span>Synoptic</span><span>Beam Status</span><span>DAE</span><span>Device Screens</span><span>Experiment Details</span><span>Journal Viewer</span></div>
 <ol class="todo">
-<li><b>Status panel</b> (top left). This box is always on screen. It changes colour with the run state.<span class="q">What state is SANS2D in, and what is the run number?</span></li>
-<li><b>Blocks</b> (top right). These are the values a script can read and set, such as <code>SamplePos</code>, <code>Julabo_1_Ext</code> and <code>TEMP_1</code>. A value turns orange while it is moving.</li>
-<li><b>Synoptic</b> (left-hand menu). This shows the beamline from the choppers to the detectors. Click a component to open its screen.<span class="q">Click Collimation: which collimation is set? Then click Sample_Changer and open its Advanced tab: what is in position FT?</span></li>
-<li><b>Julabo_1</b> (on the Synoptic). The water bath that heats or cools the top rack.<span class="q">What are the set point, the bath temperature and the external (rack) temperature? Why isn't the bath at the set point?</span></li>
-<li><b>Beam Status.</b> SANS2D is on Target Station 2 (TS2).<span class="q">What is the TS2 beam current?</span></li>
-<li><b>DAE → Spectra Plots.</b> The DAE collects the data. These plots show the beam monitors.<span class="q">Which monitors are in the beam right now?</span></li>
-<li><b>Device Screens → Rear_Detector.</b> This is the live view of the rear detector.<span class="q">Why is it blank?</span></li>
-<li><b>Experiment Details.</b> Type an RB number (make one up, e.g. 2610001) and press Set. Add yourself to the team, choose a role and press Set. Check the Users line in the status panel.</li>
-<li><b>Journal Viewer.</b> Every saved run is listed here.<span class="q">How many runs are there so far?</span></li>
-<li><b>Scripting.</b> Type <code>help()</code> in the console and press Enter to list the commands you can use.</li>
+<li>Find the <strong>Status Panel</strong>, this panel is always on screen. It displays a selection of important information for the user, including the scan number, run title, and run state – which changes colour depending on the state. <span class="q"><b style="color: var(--accent2);">Question 1:</b> What state is SANS2D in as the simulation is opened and which colour is that state? What is the run number?</span></li>
+<li>Find the <strong>Blocks</strong>, a selection of blocks are also always on screen. The blocks display relevant parameters for the instrument and sample environment, which have been pre-defined. These values are ones that can be scripted, to set and read values, such as <code>SamplePos</code>, <code>Sample_Changer_X</code> and <code>TEMP_1</code>. <span class="q"><b style="color: var(--accent2);">Mini-activity 1:</b> Find the scripting tab. Use the following command to change the sample position, and watch the "SamplePos" block update: <code>g.cset("SamplePos","CT")</code>.</span></li>
+<li>Find the <strong>Synoptic</strong> tab, which shows the layout of the beamline including the sample environment – here we are simulating a typical sample changer layout. Click through the components to open their screens. <span class="q"><b style="color: var(--accent2);">Question 2:</b> Open the Detector component, when the rear detector sits at 12 m, where approximately does the front detector sit? The M2 monitor by default is out, when is it put in?</span></li>
+<li>Find the <strong>Julabo water baths</strong> within the Synoptic, these are the baths that control the temperature of the sample changer. Julabo 1 is the water bath that controls the top rack temperature and Julabo 2 the bottom rack temperature. <span class="q"><b style="color: var(--accent2);">Question 3:</b> Look at the Julabo 1 component, what is the current set point? Aside from the set point, what is the external temperature, and the Eurotherm temperature TEMP_1? Why is the TEMP_1 temperature different to the others?</span></li>
+<li>Find the <strong>Beam Status</strong> tab, the tab contains information about the beam current to target station 1 (TS1) and target station 2 (TS2). This a very important tab during your experiment, as it will be updated regularly in case of a beam loss. You can simulate a beam loss by pressing the "Beam off" button and watch the "MCR News" get a new update. Reestablish the beam with the "Beam on" button. <span class="q"><b style="color: var(--accent2);">Question 4:</b> On which target station is SANS2D located? What is approximately the beam current on this target station?</span></li>
+<li>Find the <strong>DAE</strong> tab, and navigate to the <strong>Spectra Plots</strong> tab. This is where you'll find your transmission data as it is being collected, you can see that SANS2D has four monitors, which are in depending on the instrument configuration. In the simulation, the monitors have a label to inform of when they are in place. Monitor 1 is always in place, as this is our incident beam monitor. <span class="q"><b style="color: var(--accent2);">Question 5:</b> For a SANS measurement at a 4 m configuration, which monitors are in?</span></li>
+<li>Find the <strong>Device Screens</strong> tab and navigate to the <strong>Rear_Detector</strong> device screen, here is where the live view of the detector can be seen. There is also a <strong>Front_Detector</strong> device screen, as on SANS2D, we have two detectors. <span class="q"><b style="color: var(--accent2);">Question 6:</b> Compare it with the <strong>Rear Det</strong> component in the synoptic. What do you notice?</span></li>
+<li>Find the <strong>Experimental Details</strong> tab, here we have specific details about the experiment, for instance: the RB number of the experiment, the experiment team, and the aperture shape/size. The "Sample Parameters" are important details for the data reduction process and are saved into the file itself. The RB number and team are also fields saved within the data. <span class="q"><b style="color: var(--accent2);">Mini-activity 2:</b> Try entering an RB number and pressing set. Then, create an experiment team and adding them to the experiment. After pressing set, the title and users in the status panel should update with the new entries.</span></li>
+<li>Find the <strong>Journal Viewer</strong> tab, here we have a list of runs that have been performed on the instrument. We also have a separate <strong>Journal Viewer</strong> programme that has the same list of runs. These are vital when performing data reduction. <span class="q"><b style="color: var(--accent2);">Question 7:</b> How many runs have been performed on our simulation so far?</span></li>
+<li>Find the <strong>Scripting</strong> tab, here is where we control the instrument to run measurements of our samples. We already have seen this tab in Step 2. <span class="q"><b style="color: var(--accent2);">Mini-activity 3:</b> Type "help()" or press the "help()" button at the bottom of the window to see a list of the typically used commands in genie python.</span></li>
 </ol>
 <details class="ans"><summary>Check your answers</summary><div class="in"><ul>
-<li><b>Status:</b> SETUP (no run going), run number 00090958, title "Demo run - water".</li>
-<li><b>Collimation:</b> <code>12m_20_8mm</code>, a 12 m collimation length with an 8 mm sample aperture. <b>FT</b> holds latex spheres in D<sub>2</sub>O (radius 100 nm, 5 % by volume).</li>
-<li><b>Julabo_1:</b> set point 20.0 °C, rack probe (<code>Julabo_1_Ext</code>) about 20.0 °C, bath (<code>Julabo_1_Temp</code>) about 17.4 °C. The Julabo is in External mode: it controls the temperature of the probe in the rack, not of the bath. The room (21 °C) warms the rack, so the bath has to run a little colder to keep the sample at 20 °C.</li>
-<li><b>Beam:</b> about 40 µA on TS2.</li>
-<li><b>Monitors:</b> only Monitor 1. Monitors 2 and 4 come into the beam with a 4 m collimation, and Monitor 3 only during a transmission measurement.</li>
-<li><b>Rear detector:</b> no run is counting, so there is no data yet.</li>
-<li><b>Journal:</b> two runs, 00090956 and 00090957.</li>
+<li><b style="color: var(--accent2);">Question 1:</b> SANS2D is in the "setup" state and the colour is blue. The run number is 90958 – though if you have played with running any scripts this will change. </li>
+<li><b style="color: var(--accent2);">Question 2:</b> The front detector sits approximately at 5 m, specifically this simulation shows 4.989 m. The M2 monitor is out for 12 m and 8 m configurations; it is for 4 m configurations.</li>
+<li><b style="color: var(--accent2);">Question 3:</b> The set point is 20.0 C, the external temperature is 20.0 C, and the Eurotherm temperature TEMP_1 is 19.1 C. The difference is that the Eurotherm temperature is the one measured in the sample changer rack closest to the sample position, whereas the external temperature is the external temperature probe connected to the water bath.  The Julabo is in External mode: it controls the temperature of the probe in the rack, not of the bath.</li>
+<li><b style="color: var(--accent2);">Question 4:</b> SANS2D is located on TS2, which typically has a current of around 40 uAh at full operation. </li>
+<li><b style="color: var(--accent2);">Question 5:</b> For a 4 m configuration on SANS2D: monitor 1, monitor 2, and monitor 4 are in place. Monitor 4 is the beam stop monitor and is always in for a 4 m configuration.</li>
+<li><b style="color: var(--accent2);">Question 6:</b> The two views are the same. on SANS2D, we typically use the detector views in the synoptic, however on ZOOM and Larmor, we typically use the device screen instead.</li>
+<li><b style="color: var(--accent2);">Question 7:</b> The journal viewer shows two runs only 90957 and 90956, however, technically 90957 runs exist.</li>
 </ul></div></details>
 </section>
 
@@ -197,7 +196,12 @@ details.ans>summary{color:var(--mute)}
 <p class="goal">Goal: load and run a script, move the sample changer, and measure a sample with <code>do_trans</code> and <code>do_sans</code>.</p>
 <div class="screens">Screens: <span>Scripting</span><span>Script editor</span><span>Journal Viewer</span><span>Device Screens</span></div>
 <ol class="todo">
-<li><b>Open the editor first.</b> On the Scripting screen, press <b>Script editor…</b> so you can see each line highlighted as it runs. Drag the editor aside so the status panel stays visible.</li>
+<li><strong>Open the Scripting tab.</strong> Here is where we will run our scripts for controlling the measurements.</li>
+<li><strong>Control the instrument.</strong> Using the Scripting Window, you can move the sample position or change the temperature. We typically use these commands in longer scripts, but you can also change these parameters directly in the scripting window with a command such as: <code> g.cset("SamplePos","CT")</code>. <span class="q"><b style="color: var(--accent2);">Question 1:</b> Change the temperature of the top rack to 40.0 C and the bottom rack to 65.0 C.</span></li>
+<details><summary>Hint for Question 1</summary><div class="in">
+<div>Julabo 1 controls the top rack and Julabo 2 controls the bottom rack. Find the Julabo set point names in the Blocks.</div>
+</div></details>
+<li><strong>Open the editor first.</strong> On the Scripting screen, press <b>Script editor…</b> so you can see each line highlighted as it runs. Drag the editor aside so the status panel stays visible.</li>
 <li><b>Load, then run.</b> A script runs in two steps: loading the file makes its functions available, and calling the function runs it.
 <div class="code"><pre>g.load_script("my_first_run.py")
 script()</pre></div>
@@ -224,6 +228,7 @@ def script():
 <p class="intro" style="margin:0">This makes four runs. In the Journal Viewer their titles end in _TRANS and _SANS.</p>
 </div></details>
 <details class="ans"><summary>Check your answers</summary><div class="in"><ul>
+<li><b style="color: var(--accent2);">Question 1:</b> Use the following code for changing the top rack temperature: <code>g.cset("JULABO1_SP","40.0")</code>, and for the bottom rack temperature: <code>g.cset("JULABO2_SP","65.0")</code>.</li>
 <li><b>M3</b> goes IN for <code>do_trans</code> and OUT for <code>do_sans</code>. M3 is the transmission monitor behind the sample: it measures how much of the direct beam gets through, which you need to correct the scattering for absorption by the sample.</li>
 <li>In transmission mode the DAE reads only the monitors, so the detector screen isn't updated. It flicks between the last front and rear images until the next SANS run begins.</li>
 <li>The <b>latex</b> gives sharp rings: the spheres are all nearly the same size, so their form factor has clear minima. The <b>micelles</b> are much smaller and give weak, broad scattering with a gentle peak from how they pack together.</li>

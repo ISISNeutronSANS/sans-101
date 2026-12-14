@@ -244,10 +244,13 @@ pre.src{margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:4
 .ed-tab{padding:2px 8px;border:1px solid var(--i-ln);border-bottom:0;background:var(--i-bt);cursor:pointer;display:inline-flex;gap:6px;font-size:12px}
 .ed-tab.on{background:var(--i-pn);font-weight:600;border-top:2px solid #e8a21a}
 .ed-tab .x{font-weight:400;opacity:.6}.ed-tab .x:hover{opacity:1;color:#d33}
-.ed-body{flex:1;min-height:0;display:flex;border-top:1px solid var(--i-ln)}
-.ed-g{flex:none;width:42px;overflow:hidden;background:var(--i-bt);color:var(--i-mute);text-align:right;font:12px/18px Consolas,"Courier New",monospace;padding:4px 6px 0 0;user-select:none}
-.ed-g div{height:18px}.ed-g .cur{background:#ffe08a;color:#7a5a00;font-weight:700}
-.ed-ta{flex:1;min-width:0;border:0;outline:0;resize:none;background:var(--i-pn);color:var(--i-ink);font:12px/18px Consolas,"Courier New",monospace;padding:4px 6px;white-space:pre;overflow:auto;tab-size:4}
+.ed-body{flex:1;min-height:0;display:flex;border-top:1px solid var(--i-ln);position:relative;background:var(--i-pn)}
+.ed-g{flex:none;width:42px;overflow:hidden;background:var(--i-bt);color:var(--i-mute);text-align:right;font:12px/18px Consolas,"Courier New",monospace;padding:0;user-select:none}
+.ed-gi{padding:4px 6px 0 0}
+.ed-gi div{height:18px}.ed-gi .cur{background:#ffe08a;color:#7a5a00;font-weight:700}
+.ed-hw{position:absolute;overflow:hidden;pointer-events:none}
+.ed-hl{position:absolute;left:0;right:0;height:18px;background:rgba(232,162,26,.25);display:none}
+.ed-ta{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;position:relative;z-index:1;color:var(--i-ink);font:12px/18px Consolas,"Courier New",monospace;padding:4px 6px;white-space:pre;overflow:auto;tab-size:4}
 .ed-s{padding:2px 8px;background:var(--i-bt);border-top:1px solid var(--i-ln);color:var(--i-mute);font-size:11.5px}
 .ib-btn.shb{margin-left:6px;padding:2px 8px;font-size:12px}
 .ib-btn.shb.closed{background:#c0392b;color:#fff;border-color:#7b241c}
@@ -1473,6 +1476,7 @@ var CMDS=[
  ['g.begin()','Begin a run. The instrument must be in SETUP.','g.begin()'],
  ['g.end()','End the run (it is saved to the Journal Viewer).','g.end()'],
  ['g.abort()','Abort the run without saving it.','g.abort()'],
+ ['begin()  /  end()  /  abort()','Every g. command also works without the g., because genie_python is imported for you: begin() is g.begin(), cset(SamplePos="BT") is g.cset(SamplePos="BT"), and so on. begin(), end() and abort() do the same as the Begin run, End run and Abort run buttons in the DAE window.','begin()'],
  ['g.pause()  /  g.resume()','Pause or resume data collection.'],
  ['g.change(title="Water")','Change the run title (users="..." works too).','g.change(title="Water")'],
  ['do_sans("Sample 1", "AT", uamps=5)','Measure a sample: move to the position, set the title (adds _SANS), begin, count, end. Count with uamps=, frames= or seconds= (minutes=, hours=). Also thickness=, aperture="Small"/"Medium"/"Large", and block settings such as JULABO1_SP=35 (it waits until Julabo_1_Ext has settled).','do_sans("Sample 1", "AT", uamps=1)'],
@@ -2167,6 +2171,15 @@ function create(opts){
     it.setGlobal('load_script',A.load_script);
     it.setGlobal('do_sans',doSans);
     it.setGlobal('do_trans',doTrans);
+    /* Every g. command also works without the g. in front, as in the real IBEX scripting console,
+       which runs "from genie_python.genie import *" at start-up: begin() is g.begin(), cset(...) is
+       g.cset(...), and so on. begin(), end() and abort() are the Begin run, End run and Abort run buttons
+       in the DAE window. A script that assigns one of these names (e.g. end = 10) hides that command,
+       just as it would in Python; g.end() still works. */
+    Object.keys(A).forEach(function(n){
+      if(n in it.builtins)return;                 /* never hide a Python built-in such as print */
+      it.setGlobal(n,function(a,kw){return A[n](a,kw)});
+    });
     var gmod={pymod:true,name:'genie_python.genie',attrs:A,miss:function(n){return' (g.'+n+' is not available in this simulator; type help() to see what is)'}};
     it.setGlobal('g',gmod);
     it.addModule('genie_python',{pymod:true,name:'genie_python',attrs:{genie:gmod}});
@@ -3843,10 +3856,26 @@ function edDelete(n){
 function edSave(n){sim.fs[n]=edText(n);sim.mtime[n]=sim.clock;ED.dirty[n]=false;saveFiles()}
 function edGutter(){
   if(!EDW)return;
-  var ta=EDW.querySelector('textarea'),g=EDW.querySelector('.ed-g');if(!ta||!g)return;
+  var ta=EDW.querySelector('textarea'),g=EDW.querySelector('.ed-gi');if(!ta||!g)return;
   var n=ta.value.split('\n').length,html='';
   for(var i=1;i<=n;i++)html+='<div'+(ED.runFile===ED.active&&ED.line===i?' class="cur"':'')+'>'+i+'</div>';
-  g.innerHTML=html;g.scrollTop=ta.scrollTop;
+  g.innerHTML=html;edSync();
+}
+/* Keep the line numbers and the running-line band level with the text. The numbers are moved by
+   exactly the textarea's scroll, rather than scrolled themselves, because the textarea can scroll
+   further than the number strip (its padding, and a horizontal scrollbar when a line is long), which
+   used to leave the highlight one line below the statement that was actually running. */
+var ED_LH=18,ED_PAD=4;
+function edSync(){
+  if(!EDW)return;
+  var ta=EDW.querySelector('textarea'),g=EDW.querySelector('.ed-gi'),hw=EDW.querySelector('.ed-hw'),band=EDW.querySelector('.ed-hl');
+  if(!ta||!g)return;
+  g.style.transform='translateY('+(-ta.scrollTop)+'px)';
+  if(!hw||!band)return;
+  hw.style.left=ta.offsetLeft+'px';hw.style.top=ta.offsetTop+'px';hw.style.width=ta.clientWidth+'px';hw.style.height=ta.clientHeight+'px';
+  var on=ED.runFile===ED.active&&ED.line>0;
+  band.style.display=on?'block':'none';
+  if(on)band.style.top=(ED_PAD+(ED.line-1)*ED_LH-ta.scrollTop)+'px';
 }
 function edStatus(){
   if(!EDW)return;
@@ -3902,17 +3931,17 @@ function edRender(){
   ED.open.forEach(function(n){
     tabs.appendChild(h('span',{class:'ed-tab'+(n===ED.active?' on':''),onclick:function(){ED.active=n;edRender()}},[n+(ED.dirty[n]?' ●':''),h('b',{class:'x',text:'×',title:'Close tab',onclick:function(e){e.stopPropagation();ED.open=ED.open.filter(function(x){return x!==n});edRender()}})]));
   });
-  var body=h('div',{class:'ed-body'}),gut=h('div',{class:'ed-g'}),ta=h('textarea',{class:'ed-ta',spellcheck:'false',wrap:'off','aria-label':'Script text'});
+  var body=h('div',{class:'ed-body'}),gut=h('div',{class:'ed-g'},[h('div',{class:'ed-gi'})]),hw=h('div',{class:'ed-hw','aria-hidden':'true'},[h('div',{class:'ed-hl'})]),ta=h('textarea',{class:'ed-ta',spellcheck:'false',wrap:'off','aria-label':'Script text'});
   ta.value=ED.active?edText(ED.active):'';
   if(!ED.active)ta.disabled=true;
   ta.oninput=function(){ED.buf[ED.active]=ta.value;if(!ED.dirty[ED.active]){ED.dirty[ED.active]=true;var t=tabs.querySelector('.ed-tab.on');if(t)t.firstChild.nodeValue=ED.active+' ●'}edGutter();edStatus()};
-  ta.onscroll=function(){gut.scrollTop=ta.scrollTop};
+  ta.onscroll=edSync;
   ta.onkeyup=ta.onclick=edStatus;
   ta.onkeydown=function(e){
     if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;ta.oninput()}
     if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();edSave(ED.active);edRender();toast('Saved '+ED.active)}
   };
-  body.appendChild(gut);body.appendChild(ta);
+  body.appendChild(gut);body.appendChild(hw);body.appendChild(ta);
   EDW.appendChild(tl);EDW.appendChild(tools);EDW.appendChild(tabs);EDW.appendChild(body);EDW.appendChild(h('div',{class:'ed-s'}));
   edGutter();edStatus();
 }
@@ -3920,7 +3949,7 @@ function edBuild(){
   EDW=h('div',{class:'ed',role:'dialog','aria-label':'Script editor'});
   EDW.style.left=ED.x+'px';EDW.style.top=ED.y+'px';EDW.style.width=ED.w+'px';EDW.style.height=ED.h+'px';EDW.style.display=ED.shown?'flex':'none';
   root.appendChild(EDW);
-  if(window.ResizeObserver)new ResizeObserver(function(){if(EDW.offsetWidth>0){ED.w=EDW.offsetWidth;ED.h=EDW.offsetHeight}}).observe(EDW);
+  if(window.ResizeObserver)new ResizeObserver(function(){if(EDW.offsetWidth>0){ED.w=EDW.offsetWidth;ED.h=EDW.offsetHeight;edSync()}}).observe(EDW);
   edRender();
 }
 function hl(file,line){
@@ -3929,8 +3958,12 @@ function hl(file,line){
   ED.runFile=file;ED.line=line;
   if(ED.shown&&file!==ED.active){ED.open.indexOf(file)<0&&ED.open.push(file);ED.active=file;edRender()}
   else{edGutter();edStatus()}
-  var g=EDW&&EDW.querySelector('.ed-g .cur'),ta=EDW&&EDW.querySelector('textarea');
-  if(g&&ta){var top=g.offsetTop,bot=top+g.offsetHeight;if(top<ta.scrollTop)ta.scrollTop=top;else if(bot>ta.scrollTop+ta.clientHeight)ta.scrollTop=bot-ta.clientHeight}
+  var ta=EDW&&EDW.querySelector('textarea');
+  if(ta&&ED.shown&&file===ED.active){
+    var top=ED_PAD+(line-1)*ED_LH,bot=top+ED_LH;
+    if(top<ta.scrollTop)ta.scrollTop=Math.max(0,top-ED_PAD);else if(bot>ta.scrollTop+ta.clientHeight)ta.scrollTop=bot-ta.clientHeight+ED_PAD;
+    edSync();
+  }
 }
 
 /* ---------- window shell ---------- */
