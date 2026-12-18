@@ -81,6 +81,8 @@ ol.todo>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;bac
 ol.todo>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center}
 ol.todo>li>b:first-child{font-weight:600}
 ol.todo .q{display:block;margin-top:6px;color:white;}
+li.no-number {display: block; list-style: none; counter-increment: none !important;}
+li.no-number::before {display: none !important;}
 
 /* reveal boxes */
 details{border:1px solid var(--line);border-radius:6px;background:var(--panel);margin:12px 0}
@@ -196,42 +198,39 @@ details.ans>summary{color:var(--mute)}
 <p class="goal">Goal: load and run a script, move the sample changer, and measure a sample with <code>do_trans</code> and <code>do_sans</code>.</p>
 <div class="screens">Screens: <span>Scripting</span><span>Script editor</span><span>Journal Viewer</span><span>Device Screens</span></div>
 <ol class="todo">
-<li><strong>Open the Scripting tab.</strong> Here is where we will run our scripts for controlling the measurements.</li>
-<li><strong>Control the instrument.</strong> Using the Scripting Window, you can move the sample position or change the temperature. We typically use these commands in longer scripts, but you can also change these parameters directly in the scripting window with a command such as: <code> g.cset("SamplePos","CT")</code>. <span class="q"><b style="color: var(--accent2);">Question 1:</b> Change the temperature of the top rack to 40.0 C and the bottom rack to 65.0 C.</span></li>
+<li><strong>Open the Scripting tab</strong> Here is where we will run our scripts for controlling the measurements.</li>
+<li><strong>Control the instrument</strong> Using the Scripting Window, you can move the sample position or change the temperature. We typically use these commands in longer scripts, but you can also change these parameters directly in the scripting window with a command such as: <code> g.cset("SamplePos","CT")</code>. <span class="q"><b style="color: var(--accent2);">Question 1:</b> Change the temperature of the top rack to 40.0 C and the bottom rack to 65.0 C.</span></li>
 <details><summary>Hint for Question 1</summary><div class="in">
 <div>Julabo 1 controls the top rack and Julabo 2 controls the bottom rack. Find the Julabo set point names in the Blocks.</div>
 </div></details>
-<li><strong>Open the editor first.</strong> On the Scripting screen, press <b>Script editor…</b> so you can see each line highlighted as it runs. Drag the editor aside so the status panel stays visible.</li>
-<li><b>Load, then run.</b> A script runs in two steps: loading the file makes its functions available, and calling the function runs it.
-<div class="code"><pre>g.load_script("my_first_run.py")
-script()</pre></div>
-Watch the status panel go SETUP → BEGINNING → RUNNING → ENDING → SETUP, then find your run in the Journal Viewer.</li>
-<li><b>Move the sample changer.</b> Load <code>measure_samples.py</code> and run it. Watch <code>Sample_Changer_X</code> turn orange while it moves between AT, BT and CT.
-<div class="code"><pre>g.load_script("measure_samples.py")
-script()</pre></div></li>
-<li><b>The two commands you'll use most.</b> <code>do_trans</code> and <code>do_sans</code> each move the sample into position, set the title, begin, count and end the run. Run these one at a time and open Device Screens → Rear_Detector while <code>do_sans</code> is counting.
-<div class="code"><pre>do_trans("D2O", "BT", uamps=1)
-do_sans("D2O", "BT", uamps=2)</pre></div>
-<span class="q">What happens to M3 (in the Tank block group) during each one? Why doesn't the detector image change during do_trans?</span></li>
-<li><b>Your turn.</b> In the Script editor press <b>New</b>, then write a script that measures transmission and SANS for the latex (FT) and then the SDS micelles (ET). Press <b>Save as…</b> to give it a name, then <b>▶ Run</b>. Look at the rear detector during each SANS measurement.<span class="q">How do the latex and micelle patterns differ?</span></li>
-</ol>
-<details><summary>Show a solution for step 5</summary><div class="in">
-<div class="code"><pre># my_samples.py
-from genie_python import genie as g
-
-def script():
-    do_trans("Latex 5pc", "FT", uamps=1)
-    do_sans("Latex 5pc", "FT", uamps=2)
-    do_trans("SDS micelles", "ET", uamps=1)
-    do_sans("SDS micelles", "ET", uamps=2)
-    print("All done")</pre></div>
-<p class="intro" style="margin:0">This makes four runs. In the Journal Viewer their titles end in _TRANS and _SANS.</p>
-</div></details>
+<li><strong>Open the Script editor</strong> Open the Script Editor. This will open a small window for creating and editing scripts. Normally on our instruments we use Notepad++, but here we have this simulated script editor, which also enables you to load the run directly and watch the highlighted rows corresponding to which line is running.</li>
+<li><strong>Loading and running a simple script</strong> Close the script editor and return to the Python console. Change the simulation time to 10x to better see the changes to the status panel. To load a script, we first need to use the command:
+<div class="code"><pre>g.load_script("my_first_run.py")</pre></div>
+After using this command, IBEX will check for any python grammatical errors, and then spit out a loaded message if the script passes the checks. To run the script, you then need the script name, and then, run like this: 
+<div class="code"><pre>script()</pre></div>
+Watch the status panel change and head to the journal viewer to find your run. 
+<span class="q"><b style="color: var(--accent2);">Question 2:</b> How does the status panel change during the measurement?</span></li>
+<li><strong>SANS and TRANS</strong> The two commands you'll end up using the most are <code>do_sans</code> and <code>do_trans</code>, which run a scattering and a transmission measurement respectively. Each of these commands, set a measurement title, move to a stated sample position, start a measurement, set a specified acquisition time, and end the run. Try performing a SANS measurement:
+<div class="code"><pre>do_sans(title='{SDS_micelles}',pos='ET', uamps=10, thickness=2, dae='event', aperture='medium')</pre></div>
+<span class="q"><b style="color: var(--accent2);">Question 3:</b> Move to the rear detector gui in the synoptic. What do you see?</span>
+Next try a transmission measurement:
+<div class="code"><pre>do_trans(title='{SDS_micelles}',pos='ET', uamps=3, thickness=2, aperture='medium')</pre></div>
+<span class="q"><b style="color: var(--accent2);">Question 4:</b> Move to the rear detector gui in the synoptic. What do you see? Also what is the status of M3? (find M3 in the block)</span></li>
+<li><strong>Simple scripting</strong> Use the Script editor to create a new script to measure the transmission and scattering for a couple of samples. The samples to be measured are an example of latex nanoparticles (in position FT), and the SDS micelles (in position ET). Save it with any name you like, before loading and running it. 
+<span class="q"><b style="color: var(--accent2);">Question 5:</b> How do the rear detector images compare for the two samples? </span></li></ol>
 <details class="ans"><summary>Check your answers</summary><div class="in"><ul>
 <li><b style="color: var(--accent2);">Question 1:</b> Use the following code for changing the top rack temperature: <code>g.cset("JULABO1_SP","40.0")</code>, and for the bottom rack temperature: <code>g.cset("JULABO2_SP","65.0")</code>.</li>
-<li><b>M3</b> goes IN for <code>do_trans</code> and OUT for <code>do_sans</code>. M3 is the transmission monitor behind the sample: it measures how much of the direct beam gets through, which you need to correct the scattering for absorption by the sample.</li>
-<li>In transmission mode the DAE reads only the monitors, so the detector screen isn't updated. It flicks between the last front and rear images until the next SANS run begins.</li>
-<li>The <b>latex</b> gives sharp rings: the spheres are all nearly the same size, so their form factor has clear minima. The <b>micelles</b> are much smaller and give weak, broad scattering with a gentle peak from how they pack together.</li>
+<li><b style="color: var(--accent2);">Question 2:</b> The status panel before starting is blue in <b>SETUP</b>, then it will change to a light green colour and be in <b>BEGINNING</b>, next it will stay in a light green colour and be in <b>RUNNING</b>, finally it will return to a blue colour and be in <b>SETUP</b>.</li>
+<li><b style="color: var(--accent2);">Question 3:</b> When the rear detector view is opened for a SANS measurement, you can see the raw SANS data incoming, for the SDS micelles sample, you should see the appearance of a ring relating to the micelle structure factor.</li>
+<li><b style="color: var(--accent2);">Question 4:</b> When the rear detector view is opened for a TRANS measurement, you can see the flickering between the last SANS data from the rear and front detectors. In the simulation, we make a note that this is a transmission measurement. M3 should read as in during the TRANS measurement.</li>
+<li><b style="color: var(--accent2);">Code for activity 6:</b> The following code is an example script to run SANS and TRANS of the two samples
+<div class="code"><pre>def script():
+  do_trans(title='{SDS_micelles}',pos='ET', uamps=3, thickness=2, aperture='medium')
+  do_trans(title='{Latex_nanoparticles}',pos='FT', uamps=3, thickness=2, aperture='medium')
+  do_sans(title='{SDS_micelles}',pos='ET', uamps=10, thickness=2, dae='event', aperture='medium')
+  do_sans(title='{Latex_nanoparticles}',pos='FT', uamps=10, thickness=2, dae='event', aperture='medium')</pre></div>
+</li>
+<li><b style="color: var(--accent2);">Question 5:</b> The data for the latex nanoparticles contains many more rings than the SDS micelle sample data.</li>
 </ul></div></details>
 </section>
 
@@ -258,45 +257,50 @@ def script():
 
 <div class="note"><b>Before you start:</b> set the simulation speed to 10×, so a 3-minute count takes about 18 seconds and you have time to switch screens.</div>
 <ol class="todo">
-<li><b>Count in µAh.</b> Run this and wait for it to finish:
-<div class="code"><pre>do_sans("Latex uamps", "FT", uamps=2)</pre></div></li>
-<li><b>Count in minutes.</b> Then run this:
-<div class="code"><pre>do_sans("Latex minutes", "FT", minutes=3)</pre></div>
-<span class="q">Compare the two runs in the Journal Viewer (Duration and µAh). Why are they the same?</span></li>
-<li><b>Trip the beam during a µAh count.</b> Run the first command again with a new title. About halfway through, open Beam Status and press <b>Beam off</b>. Watch the status panel and the line under the console. After about a minute, press <b>Beam on</b>.
-<div class="code"><pre>do_sans("Latex uamps trip", "FT", uamps=2)</pre></div></li>
-<li><b>Trip the beam during a timed count.</b> Do the same with the timed count:
-<div class="code"><pre>do_sans("Latex minutes trip", "FT", minutes=3)</pre></div>
-<span class="q">Compare all four runs in the Journal Viewer. Which beam-trip run would give you worse data, and why?</span></li>
+<li><strong>Start a count in µAh</strong> Run this and wait for it to finish:
+<div class="code"><pre>do_sans(title='{Latex uamps}', pos="FT", uamps=4, thickness=2, dae='event', aperture='medium')</pre></div>
+<span class="q"><b style="color: var(--accent2);">Question 1:</b> How long does it take to finish the measurement in minutes? (Check the journal viewer)</span></li>
+<li><strong>Start a count in minutes</strong> Now try running this:
+<div class="code"><pre>do_sans(title='{Latex mins}', pos="FT", minutes=6, thickness=2, dae='event', aperture='medium')</pre></div>
+<span class="q"><b style="color: var(--accent2);">Question 2:</b> How long does it take to finish the measurement in µAh? (Check the journal viewer) What does this tell you about 4µA and 6 minutes.</span></li>
+<li><strong>Trip the beam during a µAh count</strong> Run the first command again. About halfway through, open Beam Status and press <b>Beam off</b>. Watch the status panel and the line under the console. After about a minute, press <b>Beam on</b>.
+<div class="code"><pre>do_sans(title='{Latex uamps}', pos="FT", uamps=4, thickness=2, dae='event', aperture='medium')</pre></div>
+<span class="q"><b style="color: var(--accent2);">Question 3:</b> How long does it take to finish the measurement in minutes?</span></li>
+<li><strong>Trip the beam during a minute count</strong> Run the second command again. About halfway through, open Beam Status and press <b>Beam off</b>. Watch the status panel and the line under the console. After about a minute, press <b>Beam on</b>.
+<div class="code"><pre>do_sans(title='{Latex mins}', pos="FT", minutes=6, thickness=2, dae='event', aperture='medium')</pre></div>
+<span class="q"><b style="color: var(--accent2);">Question 4:</b> How long does it take to finish the measurement in µAh? How do you think the data from this run would compare to the previous one?</span></li>
+<li class="no-number"><em style="margin-left: -0.3cm; color: #4cc3cf;"><b>From these activities, you see that to guarantee the same data quality we typically count in µAh rather than in minutes.</b></em>
+<em style="margin-left: -0.3cm; color: #4cc3cf;"><b>However, for kinetic measurements, time is more important and so we will count in minutes/seconds/hours.</b></em></li>
 </ol>
 <details class="ans"><summary>Check your answers</summary><div class="in"><ul>
-<li><b>With the beam on</b> both runs last 3 minutes and collect 2 µAh, because 40 µA × 3 minutes = 2 µAh.</li>
-<li><b>During the trip</b> the status panel shows WAITING: the run is still open but nothing is counted. The µAh count simply waits, so it finishes with the full 2 µAh, just later. The timed count stops after 3 minutes whatever happened, so with a 1-minute trip it only collects about 1.3 µAh. That means fewer neutrons, noisier data, and a sample measured for less than its neighbours.</li>
-<li><b>Normally use µAh</b>, so every sample gets the same number of neutrons however the beam behaves. Count in time only when time itself matters, for example when following a sample that changes as it is measured.</li>
-<li>Closing the safety shutter, or a chopper going out of phase, has the same effect as a beam trip. Try the <b>Close safety shutter</b> button in the status panel.</li>
+<li><b style="color: var(--accent2);">Question 1:</b> The length of the measurement in time should be about 6 minutes.</li>
+<li><b style="color: var(--accent2);">Question 2:</b> The length of the measurement in uamps should be about 4 µAh. This tells you, in the absence of any beam loss, 4 µAh is equivalent to 6 minutes of data quality.</li>
+<li><b style="color: var(--accent2);">Question 3:</b> The length of the measurement in time should be longer than 6 minutes.</li>
+<li><b style="color: var(--accent2);">Question 4:</b> The length of the measurement in time should less than 4 µAh. The data quality of the timed run should be worse data quality, as it will have had fewer neutrons than the one counting in µAh. </li>
 </ul></div></details>
 </section>
 
 <!-- ================= 4 ================= -->
 <section id="a4">
-<div class="ahead"><span class="num">4</span><h2>Temperature ramps and the double decker</h2></div>
-<p class="goal">Goal: write a script that steps through temperatures, then use both racks of the double decker so that heating overlaps with measuring.</p>
+<div class="ahead"><span class="num">4</span><h2>Temperature ramps and the double decker sample changer</h2></div>
+<p class="goal">Goal: write a script that steps through temperatures, then use both racks of the double decker to optimise measurements and temperature equilibration.</p>
 <div class="screens">Screens: <span>Julabo_1</span><span>Julabo_2</span><span>Blocks</span><span>Device Screens</span><span>Script editor</span></div>
+<h3>Using the Julabo waterbaths</h3>
+<p class="intro">We typically heat our sample changers with Julabo waterbaths, though they're filled with glycol to serve a wider temperature range. The following exercises give you an opportunity to use them and become more comfortable with scripting them.</p>
 <ol class="todo">
-<li><b>Read an example.</b> In the Script editor choose <b>Open… → temperature_series.py</b> and read it. It sets the Julabo, waits for the rack probe to settle, waits another 5 minutes, then counts.</li>
-<li><b>Watch the Julabo work.</b> Open Synoptic → Julabo_1 and run it:
-<div class="code"><pre>g.load_script("temperature_series.py")
-script()</pre></div>
-On the trend plot, blue is the bath, red the set point and green the probe in the rack.<span class="q">When the set point is 50 °C, which reads highest: Julabo_1_Temp (bath), TEMP_1 (thermocouple on the rack) or Julabo_1_Ext (rack probe)?</span><span class="q">Why wait 5 more minutes after Julabo_1_Ext has settled?</span></li>
-<li><b>Melt the gels.</b> The top rack holds three gel-like samples that melt at about 20 °C (QT), 50 °C (RT) and 80 °C (ST). Write a script that heats from 20 to 80 °C in 15 °C steps and measures transmission and SANS for all three gels at each temperature. Watch the rear detector: a gel's Bragg rings give way to micelle scattering once it melts.</li>
-</ol>
-<div class="note"><b>Shortcut:</b> <code>do_sans</code> and <code>do_trans</code> can set the temperature themselves and wait for <code>Julabo_1_Ext</code> to settle, for example <code>do_sans("Gel 1", "QT", uamps=2, JULABO1_SP=35)</code>. That doesn't add any extra time for the sample itself to equilibrate.</div>
+<li><strong>Follow an example</strong> In the Script editor open the "temperature_series.py" script and have a look through it. Note the following line: 
+<span class="q"><b style="color: var(--accent2);">Question 1:</b> What do you think this line does?</span></li>
+<li><strong>Try running the script</strong> Run the script, and watch the Julabo_1_ext block during the measurements - you can see the increase in temperature. This can also be seen in the Julabo_1 GUI in the synoptic - you can always run the script again watching the synoptic GUI. 
+<span class="q"><b style="color: var(--accent2);">Question 2:</b> After the script is finished, find the blocks relating to the Julabo waterbaths and Eurotherms, are the values as expected?</span></li>
+<li><strong>Melting samples</strong> We have some simulated gel-like materials, which melt at elevated temperatures. Try creating a script for these samples, which are located in positions: QT, RT, ST, and TT, and measure them using the temperature range 20 °C - 80 °C in steps of 15 °C.
+<span class="q"><b style="color: var(--accent2);">Question 3:</b> Watching the live detector view in the synoptic, what is the difference in the scattering pattern for the gel before and after melting?</span>
+<span class="q"><b style="color: var(--accent2);">Question 4:</b> Can you also determine an approximate melting point of the four gels?</span></li>
 <details><summary>Show a solution for step 3</summary><div class="in">
 <div class="code"><pre># gel_ramp.py
 from genie_python import genie as g
 
-gels = {"QT": "Gel 1", "RT": "Gel 2", "ST": "Gel 3"}
-temps = [20, 35, 50, 65, 80]
+gels = {"QT": "Gel 1", "RT": "Gel 2", "ST": "Gel 3", "TT" : "Gel 4"}
+temps = [10, 25, 40, 55, 70, 85]
 
 def script():
     for temp in temps:
@@ -304,15 +308,31 @@ def script():
         g.waitfor_block("Julabo_1_Ext", lowlimit=temp - 0.2, highlimit=temp + 0.2)
         g.waitfor_time(minutes=5)
         for pos in gels:
-            do_trans(f"{gels[pos]} {temp}C", pos, uamps=0.5)
-            do_sans(f"{gels[pos]} {temp}C", pos, uamps=2)
+            do_trans(f"{gels[pos]} {temp}C", pos, uamps=0.5, thickness=2, aperture='medium')
+            do_sans(f"{gels[pos]} {temp}C", pos, uamps=2, thickness=2, dae='event', aperture='medium')
     print("Ramp finished")</pre></div>
 </div></details>
 
 <h3>Using the double decker</h3>
-<p class="intro">The double decker holds two racks, one above the other, each on its own Julabo bath. In this simulation Julabo_1 (<code>JULABO1_SP</code>) controls the top rack, positions ending in T, and Julabo_2 (<code>JULABO2_SP</code>) the bottom rack, positions ending in B. In your ramp above, the instrument sits idle while the bath heats up. If you load the same samples in both racks, one rack can heat to the next temperature while the other is being measured.</p>
+<p class="intro">Our double decker racks at ISIS have two stages, the top and the bottom; each stage individually contains two racks that can be switched depending on sample holder type. The top and bottom stage are controlled separately by its own Julabo bath, where Julabo_1 (<code>JULABO1_SP</code>) controls the top rack, positions ending in T, and Julabo_2 (<code>JULABO2_SP</code>). Whilst we were looking at temperature control earlier, the instrument sat idle whilst the bath heats up and we needed to provide a temperature equilibration time. However, if you load half your samples in the top and half in the bottom, one rack can be equilibrating whilst the other is measuring, which we will explore in the next set of activities.</p>
 <ol class="todo" start="4" style="counter-reset:s 3">
-<li><b>Plan it.</b> With temperatures 20, 35, 50, 65 and 80 °C, the top rack is measured at 20, 50 and 80 °C, and the bottom rack at 35 and 65 °C. Set both baths at the start. After a rack is measured, send it on to its next temperature.</li>
+<li><strong>Simple script</strong> Using the script editor create a short script to measure two samples: RT and RB, these are both the same gel with the same melting point. Measure the sample at 20 °C and 80 °C only and count for 20 µA - you can put the simulation time to 60x.
+<span class="q"><b style="color: var(--accent2);">Question 5:</b> What happens to the scattering of the sample in RB whilst the top rack is heated?</span></li>
+<details><summary>Show an example script for step 4</summary><div class="in">
+<div class="code"><pre># double_decker_1.py
+from genie_python import genie as g
+
+def script():
+  do_sans(title='{Gel_2_top_20C}',pos='RT', uamps=20, thickness=2, dae='event', aperture='medium')
+  g.cset("JULABO1_SP",80.0)
+  do_sans(title='{Gel_2_bottom_20C}',pos='RB', uamps=20, thickness=2, dae='event', aperture='medium')
+  g.cset("JULABO2_SP",80.0)
+  do_sans(title='{Gel_2_top_80C}',pos='RT', uamps=20, thickness=2, dae='event', aperture='medium')
+  do_sans(title='{Gel_2_bottom_80C}',pos='RB', uamps=20, thickness=2, dae='event', aperture='medium')
+
+</pre></div>
+</div></details>
+
 <li><b>Write it.</b> Adapt your ramp so that it switches between the racks. Open Julabo_1 and Julabo_2 as two tabs on the Synoptic and watch one bath heat while the other rack is counting.<span class="q">How much time does it save compared with your one-rack ramp? (Compare the Inst. Time in the status panel at the start and the end.)</span></li>
 </ol>
 <div class="note">In the simulation, the bottom-rack positions hold mixed samples that don't change with temperature, so only the top-rack images will change as it heats. The point here is the script and the timing.</div>
@@ -320,15 +340,15 @@ def script():
 <div class="code"><pre># double_decker.py
 from genie_python import genie as g
 
-# the same three gels are loaded in both racks
-top = {"QT": "Gel 1", "RT": "Gel 2", "ST": "Gel 3"}       # heated by Julabo 1
-bottom = {"QB": "Gel 1", "RB": "Gel 2", "SB": "Gel 3"}    # heated by Julabo 2
-temps = [20, 35, 50, 65, 80]
+# the same four gels are loaded in both racks
+top = {"QT": "Gel 1", "RT": "Gel 2", "ST": "Gel 3", "TT" : "Gel 4"}       # heated by Julabo 1
+bottom = {"QB": "Gel 1", "RB": "Gel 2", "SB": "Gel 3", "TT" : "Gel 4"}    # heated by Julabo 2
+temps = [10, 25, 40, 55, 70, 85]
 
 def measure(samples, temp):
     for pos in samples:
-        do_trans(f"{samples[pos]} {temp}C", pos, uamps=0.5)
-        do_sans(f"{samples[pos]} {temp}C", pos, uamps=2)
+        do_trans(f"{samples[pos]} {temp}C", pos, uamps=0.5, thickness=2, aperture='medium')
+        do_sans(f"{samples[pos]} {temp}C", pos, uamps=2, thickness=2, dae='event', aperture='medium')
 
 def script():
     g.cset("JULABO1_SP", temps[0])     # top rack starts on the first temperature
@@ -345,10 +365,14 @@ def script():
     print("Ramp finished")</pre></div>
 </div></details>
 <details class="ans"><summary>Check your answers</summary><div class="in"><ul>
-<li><b>At 50 °C</b> the bath reads highest (about 52.2 °C), then TEMP_1 (about 50.4 °C), then Julabo_1_Ext (50.0 °C). The bath has to run hotter than the sample to make up for heat lost on the way to the rack and into the room.</li>
-<li><b>The extra wait</b> is because the probe sits in the rack, not in your sample. The liquid inside the cuvette takes a little longer to reach the same temperature.</li>
-<li><b>Time saved:</b> in the simulation the one-rack ramp takes about 2 h 20 min of instrument time and the double-decker ramp about 1 h 30 min. Heating now overlaps with counting, except at the very first temperature.</li>
-<li>The fourth gel (TT) melts at about 120 °C. A water bath can't get there: this simulation won't accept a set point above 90 °C.</li>
+<li><b style="color: var(--accent2);">Question 1:</b> This line ensures that the script pauses until the reading from the "Julabo_1_Ext" reaches the given setpoint within ± 0.2 °C. </li>
+<li><b style="color: var(--accent2);">Question 2:</b> The value of Julabo_1_Temp should be higher than the setpoint temperature, and the TEMP_1 temperature should be a little bit lower. This is sensible as TEMP_1 is the probe connected directly to the sample changer rack, the external temperature measures the sample changer temperature as a whole, and the Julabo temperature is the temperature of the ethylene glycol.</li>
+<li><b style="color: var(--accent2);">Question 3:</b> Before melting, the scattering has lots of Bragg peaks - which if you were to analyse them would turn out to be lamellar. After melting, the scattering loses the order and has a single ring - appearing closer to the micelle scattering we saw in a previous activity.</li>
+<li><b style="color: var(--accent2);">Question 4:</b> The melting point of gel 1 is ~ 20 °C, gel 2 is ~ 50 °C, gel 3 is ~ 80 °C, and gel 4 is still crystalline at the end of the script.  </li>
+<li><b style="color: var(--accent2);">Question 5:</b> Nothing happens, the sample remains solid as the bottom rack remains below the melting point of the gel.</li>
+</ul></div></details>
+</section>
+
 </ul></div></details>
 </section>
 
